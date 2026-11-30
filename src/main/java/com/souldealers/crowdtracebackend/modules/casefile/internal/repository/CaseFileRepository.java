@@ -21,6 +21,8 @@ public interface CaseFileRepository extends JpaRepository<CaseFile, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<CaseFile> findAllByIdInOrderByIdAsc(List<Long> ids);
 
+    List<CaseFile> findByCaseIdAndPurposeAndDeletedAtIsNull(Long caseId, CaseFilePurpose purpose);
+
     long countByCaseIdAndPurposeAndDeletedAtIsNull(Long caseId, CaseFilePurpose purpose);
 
     @Query(value = """
