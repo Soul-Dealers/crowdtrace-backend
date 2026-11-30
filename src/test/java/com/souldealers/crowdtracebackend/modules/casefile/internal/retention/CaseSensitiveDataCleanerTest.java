@@ -208,9 +208,8 @@ class CaseSensitiveDataCleanerTest extends CasePostgresTestSupport {
         seed.details(id);
         long report = seed.file(id, CaseFilePurpose.REPORT);
         assertThat(eligible()).contains(id);
-        jdbc.update("""
-                UPDATE cases SET review_status = 'APPROVED', takedown_reason = NULL, taken_down_by = NULL,
-                    taken_down_at = NULL, version = version + 1 WHERE id = ?""", id);
+        // As restoreAsAdmin does: the takedown fields stay, so the old takedown clock is still on the row.
+        jdbc.update("UPDATE cases SET review_status = 'APPROVED', version = version + 1 WHERE id = ?", id);
 
         assertThat(cleaner.clean(id, CUTOFFS)).isFalse();
 
