@@ -56,4 +56,27 @@ class CaseFileTest {
         assertThat(file.getCaseId()).isNull();
         assertThat(file.getAttachedAt()).isNull();
     }
+
+    @Test
+    void markingDeletedSetsTheTimeOnceAndRefusesASecondTime() {
+        CaseFile file = CaseFile.builder().build();
+        LocalDateTime at = LocalDateTime.of(2030, 2, 1, 12, 30);
+        file.markDeleted(at);
+        assertThat(file.getDeletedAt()).isEqualTo(at);
+        assertThatThrownBy(() -> file.markDeleted(at.plusMinutes(1))).isInstanceOf(IllegalStateException.class);
+        assertThat(file.getDeletedAt()).isEqualTo(at);
+    }
+
+    @Test
+    void markingDeletedWithoutATimeIsRejected() {
+        CaseFile file = CaseFile.builder().build();
+        assertThatThrownBy(() -> file.markDeleted(null)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(file.getDeletedAt()).isNull();
+    }
+
+    @Test
+    void storageDeletionIsNotPubliclySettable() {
+        assertThat(CaseFile.class.getMethods()).extracting(java.lang.reflect.Method::getName)
+                .contains("getStorageDeletedAt").doesNotContain("setStorageDeletedAt");
+    }
 }

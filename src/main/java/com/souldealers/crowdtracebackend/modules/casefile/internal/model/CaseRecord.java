@@ -95,6 +95,9 @@ public class CaseRecord {
     @Column(name = "taken_down_at")
     private LocalDateTime takenDownAt;
 
+    @Column(name = "sensitive_data_deleted_at")
+    private LocalDateTime sensitiveDataDeletedAt;
+
     @Column(name = "priority_minor", nullable = false)
     private boolean priorityMinor;
 

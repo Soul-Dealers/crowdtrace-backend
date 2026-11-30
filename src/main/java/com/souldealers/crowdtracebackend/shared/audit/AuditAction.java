@@ -43,8 +43,10 @@ public enum AuditAction {
     AUDIT_EVENT_CORRECTED("AUDIT_EVENT.CORRECTED", AuditTargetType.AUDIT_EVENT,
             schema(Set.of("replacementEventId"), "reason", AuditValueType.code(AuditCorrectionReason.class),
                     "replacementEventId", AuditValueType.ID)),
+    RETENTION_CASE_FILE_DELETED("RETENTION.CASE_FILE_DELETED", AuditTargetType.CASE_FILE,
+            required("caseId", AuditValueType.ID)),
     RETENTION_CASE_SENSITIVE_DATA_PURGED("RETENTION.CASE_SENSITIVE_DATA_PURGED", AuditTargetType.CASE,
-            required("filesDeleted", AuditValueType.COUNT));
+            required("filesDeleted", AuditValueType.COUNT, "detailsDeleted", AuditValueType.FLAG));
 
     private final String code;
     private final AuditTargetType targetType;
