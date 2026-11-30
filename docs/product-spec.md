@@ -302,6 +302,8 @@ CrowdTrace must be designed to support Ghana's Data Protection Act, 2012 (Act 84
 - Active cases retain all required data while the case is open.
 - Resolved or closed cases retain full data for 12 months after closure.
 - After 12 months, the system deletes sensitive admin-only fields and uploaded police reports.
+- Rejected cases: sensitive admin-only fields and police reports are deleted 7 days after rejection.
+- Taken-down cases: deleted 12 months after takedown (an admin may restore the case in that time).
 - Public historical fields remain available indefinitely as a public-interest archive.
 - Field-level deletion must produce an audit-log entry.
 
@@ -535,6 +537,7 @@ The current repository is a Spring Boot 4.1.0 / Java 21 starter with the web MVC
 **Acceptance criteria**
 
 - [ ] Given a case has been closed for more than 12 months, when the cleanup job runs, then sensitive fields and private report files are deleted.
+- [ ] Given a case was rejected more than 7 days ago, or taken down more than 12 months ago, when the cleanup job runs, then sensitive fields and private report files are deleted.
 - [ ] Public historical fields remain available after cleanup.
 - [ ] Each deletion records the case, fields/files affected, timestamp, and job execution identity.
 - [ ] A failed cleanup is observable and can be retried safely.
