@@ -1,5 +1,16 @@
 ## Unreleased
 
+- CT-032: retention deletion of sensitive case data. `CaseRetentionService.deleteExpiredSensitiveData()`
+  cleans cases that are APPROVED and resolved (found safe, deceased, closed) 12 months ago, TAKEN_DOWN 12 months
+  after `taken_down_at`, or REJECTED 7 days after the rejecting review. Missing, submitted and under-review cases
+  are never touched. Per case, in its own transaction under a row lock with eligibility re-checked: the
+  sensitive-details row is deleted, live REPORT files are marked deleted, `cases.sensitive_data_deleted_at` is
+  stamped, and `RETENTION.CASE_FILE_DELETED` (per file) plus `RETENTION.CASE_SENSITIVE_DATA_PURGED` are
+  audited. Public identity, status, history, photos and comments stay. Storage objects are removed after the
+  database commit by a sweep that stamps `case_files.storage_deleted_at`, so a failed object delete is retried
+  on the next run. Runs are idempotent and carry a run id in the log MDC. Migration V31 adds both markers.
+  Scheduling, dry-run, metrics and alerts are CT-033.
+
 - CT-022 (part): `GET /api/public/cases/{caseId}` now returns `photoIds`, the case's live PUBLIC PHOTO file IDs
   oldest first (ties by ID), using the same filter as list thumbnails, so each one resolves through
   `GET /api/public/cases/{caseId}/photos/{fileId}`. Empty array when there are none. The list endpoint is unchanged.
