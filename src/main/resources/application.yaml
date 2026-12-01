@@ -53,6 +53,11 @@ crowdtrace:
   case-files:
     max-size-bytes: 10485760
     max-photos-per-case: 5
+  # Retention cleanup (CT-033). OFF | DRY_RUN | DELETE. DRY_RUN reports what is due and deletes nothing; set
+  # DELETE only after a Super Admin has checked GET /api/v1/admin/retention/preview.
+  retention:
+    mode: ${CROWDTRACE_RETENTION_MODE:DRY_RUN}
+    cron: "0 30 3 * * *"
 
 management:
   endpoints:
