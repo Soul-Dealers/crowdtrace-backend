@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -47,4 +48,24 @@ public interface CaseRecordRepository extends JpaRepository<CaseRecord, Long>, J
     List<CaseDuplicateCandidate> findDuplicateCandidates(
             @Param("caseId") Long caseId, @Param("from") LocalDate from, @Param("to") LocalDate to);
 
+    /** The CT-032 retention windows; cutoffs come from {@code RetentionCutoffs}. */
+    String RETENTION_ELIGIBLE = """
+            c.sensitive_data_deleted_at IS NULL AND (
+                (c.review_status = 'APPROVED' AND c.resolved_at <= :resolvedBefore)
+                OR (c.review_status = 'TAKEN_DOWN' AND c.taken_down_at <= :takenDownBefore)
+                OR (c.review_status = 'REJECTED' AND EXISTS (
+                    SELECT 1 FROM case_reviews r
+                    WHERE r.case_id = c.id AND r.decision = 'REJECTED' AND r.created_at <= :rejectedBefore)))
+            """;
+
+    @Query(value = "SELECT c.id FROM cases c WHERE " + RETENTION_ELIGIBLE + " ORDER BY c.id", nativeQuery = true)
+    List<Long> findRetentionEligibleIds(@Param("resolvedBefore") LocalDateTime resolvedBefore,
+                                        @Param("takenDownBefore") LocalDateTime takenDownBefore,
+                                        @Param("rejectedBefore") LocalDateTime rejectedBefore);
+
+    @Query(value = "SELECT EXISTS (SELECT 1 FROM cases c WHERE c.id = :id AND " + RETENTION_ELIGIBLE + ")",
+            nativeQuery = true)
+    boolean isRetentionEligible(@Param("id") Long id, @Param("resolvedBefore") LocalDateTime resolvedBefore,
+                                @Param("takenDownBefore") LocalDateTime takenDownBefore,
+                                @Param("rejectedBefore") LocalDateTime rejectedBefore);
 }

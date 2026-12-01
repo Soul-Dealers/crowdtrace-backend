@@ -74,6 +74,11 @@ public class CaseFile {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
+    /** Written only by the retention sweep's update query, after the object is removed from storage. */
+    @Setter(AccessLevel.NONE)
+    @Column(name = "storage_deleted_at")
+    private LocalDateTime storageDeletedAt;
+
     public void attachTo(Long caseId, LocalDateTime at) {
         if (caseId == null || at == null) {
             throw new IllegalArgumentException("Case and attachment time are required");
@@ -86,6 +91,16 @@ public class CaseFile {
         }
         this.caseId = caseId;
         this.attachedAt = at;
+    }
+
+    public void markDeleted(LocalDateTime at) {
+        if (at == null) {
+            throw new IllegalArgumentException("Deletion time is required");
+        }
+        if (deletedAt != null) {
+            throw new IllegalStateException("File is already deleted");
+        }
+        this.deletedAt = at;
     }
 
     @PrePersist

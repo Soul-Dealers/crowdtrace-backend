@@ -1,5 +1,8 @@
 package com.souldealers.crowdtracebackend.modules.casefile.internal.repository;
 
+import java.time.LocalDateTime;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.jpa.repository.Modifying;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseFilePurpose;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.model.CaseFile;
 import jakarta.persistence.LockModeType;
@@ -20,6 +23,16 @@ public interface CaseFileRepository extends JpaRepository<CaseFile, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<CaseFile> findAllByIdInOrderByIdAsc(List<Long> ids);
+
+    List<CaseFile> findByCaseIdAndPurposeAndDeletedAtIsNull(Long caseId, CaseFilePurpose purpose);
+
+    /** Rows already deleted whose storage objects have not been removed yet: the retention sweep's work list. */
+    List<CaseFile> findByPurposeAndDeletedAtIsNotNullAndStorageDeletedAtIsNull(CaseFilePurpose purpose);
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE CaseFile f SET f.storageDeletedAt = :at WHERE f.id = :id AND f.storageDeletedAt IS NULL")
+    int markStorageDeleted(@Param("id") Long id, @Param("at") LocalDateTime at);
 
     long countByCaseIdAndPurposeAndDeletedAtIsNull(Long caseId, CaseFilePurpose purpose);
 
