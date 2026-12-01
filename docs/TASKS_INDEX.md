@@ -1,6 +1,6 @@
 # CrowdTrace — GitHub Task Index
 
-**Last updated:** 2026-09-13
+**Last updated:** 2026-12-01
 **Status:** Backlog prepared for review; no implementation task is marked complete  
 **Source of truth:** This index and the linked phase files
 
@@ -136,34 +136,34 @@ when its acceptance criteria and the relevant tests are verified.
 - [x] CT-016 — Create review, audit, and comment-report persistence
 - [x] CT-017 — Implement moderator review queue and decisions
 - [x] CT-018 — Implement case lifecycle transitions, status updates, and takedown
-- [ ] CT-019 — Implement comment reporting and moderation resolution
+- [x] CT-019 — Implement comment reporting and moderation resolution
 - [x] CT-020 — Centralize auditable state-change recording
 
 ### Phase 4 — Discovery
 
 - [x] CT-021 — Implement public case listing, filters, pagination, and indexes
-- [ ] CT-022 — Implement public case details and canonical sharing data
+- [x] CT-022 — Implement public case details and canonical sharing data
 - [x] CT-023 — Implement public photo delivery and private-report access boundary
 - [ ] CT-024 — Add public API safety and performance verification
 
 ### Phase 5 — Community
 
-- [ ] CT-025 — Implement pseudonymous case discussion threads
-- [ ] CT-026 — Implement idempotent case follows
-- [ ] CT-027 — Implement in-app notifications and unread state
-- [ ] CT-028 — Implement reporter status-change email delivery
-- [ ] CT-029 — Add event idempotency and notification failure handling
+- [x] CT-025 — Implement pseudonymous case discussion threads
+- [x] CT-026 — Implement idempotent case follows
+- [x] CT-027 — Implement in-app notifications and unread state
+- [x] CT-028 — Implement reporter status-change email delivery
+- [x] CT-029 — Add event idempotency and notification failure handling
 
 ### Phase 6 — Privacy
 
 - [x] CT-030 — Implement S3 storage service with generated keys and signed access
 - [x] CT-031 — Enforce consent, privacy-aware mapping, and sensitive-data logging rules
-- [ ] CT-032 — Implement retention eligibility and field/file deletion
+- [x] CT-032 — Implement retention eligibility and field/file deletion
 - [ ] CT-033 — Add retention dry-run, audit, metrics, retry, and alerting
 
 ### Phase 7 — Operations and release
 
-- [ ] CT-034 — Implement moderator and Super Admin operations
+- [x] CT-034 — Implement moderator and Super Admin operations
 - [ ] CT-035 — Implement admin case, moderation, audit, and support views
 - [ ] CT-036 — Implement privacy-safe aggregate analytics
 - [ ] CT-037 — Complete OpenAPI contract and frontend integration documentation
