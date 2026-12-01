@@ -18,7 +18,8 @@ import java.util.UUID;
 /**
  * Records each retention run in {@code retention_runs} and reports the latest DELETE run as two gauges. The gauges
  * read the table on every scrape, so all instances agree and a restart loses nothing. DRY_RUN rows never move them:
- * a clean preview run cannot hide a failed deletion.
+ * a clean preview run cannot hide a failed deletion. A DRY_RUN row holds the would-clean count in {@code scanned}
+ * and zeros elsewhere: nothing was skipped, because nothing was attempted.
  */
 @Component
 class RetentionRunLog {
@@ -43,14 +44,15 @@ class RetentionRunLog {
                 INSERT INTO retention_runs (run_id, mode, started_at, finished_at, scanned, cleaned, skipped, failed,
                     objects_deleted, objects_failed, outcome)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", runId, mode.name(), Timestamp.valueOf(startedAt),
-                Timestamp.valueOf(finishedAt), counts.scanned(), counts.cleaned(), counts.skipped(), counts.failed(),
+                Timestamp.valueOf(finishedAt), counts.scanned(), counts.cleaned(),
+                mode == RetentionMode.DRY_RUN ? 0 : counts.skipped(), counts.failed(),
                 counts.objectsDeleted(), counts.objectsFailed(), outcome.name());
     }
 
     private double lastDeleteFailed() {
         List<String> latest = jdbc.queryForList("""
                 SELECT outcome FROM retention_runs WHERE mode = 'DELETE'
-                ORDER BY finished_at DESC LIMIT 1""", String.class);
+                ORDER BY finished_at DESC, seq DESC LIMIT 1""", String.class);
         return !latest.isEmpty() && latest.getFirst().equals(RetentionRunOutcome.FAILED.name()) ? 1 : 0;
     }
 

@@ -57,13 +57,15 @@ class RetentionJobTest extends CasePostgresTestSupport {
     @MockitoSpyBean private AuditRecorder auditRecorder;
     @MockitoSpyBean private CaseFileRepository files;
     private RetentionFixtures seed;
+    private long earlierRuns;
 
     @BeforeEach
     void seed() {
         seed = new RetentionFixtures(jdbc, cases, NOW);
         service.deleteExpiredSensitiveData(new RetentionRunCounts());
         storage.reset();
-        jdbc.update("DELETE FROM retention_runs");
+        // retention_runs is append-only: each test reads only the rows written after this point.
+        earlierRuns = jdbc.queryForObject("SELECT count(*) FROM retention_runs", Long.class);
     }
 
     @AfterEach
@@ -77,7 +79,9 @@ class RetentionJobTest extends CasePostgresTestSupport {
         job.run();
     }
 
-    private List<Map<String, Object>> runs() { return jdbc.queryForList("SELECT * FROM retention_runs"); }
+    private List<Map<String, Object>> runs() {
+        return jdbc.queryForList("SELECT * FROM retention_runs ORDER BY seq OFFSET ?", earlierRuns);
+    }
 
     private double cases(String outcome) { return meters.counter("retention.cases", "outcome", outcome).count(); }
 
@@ -114,7 +118,8 @@ class RetentionJobTest extends CasePostgresTestSupport {
         assertThat(seed.hasDetails(id)).isTrue();
         assertThat(runs()).singleElement().satisfies(row -> assertThat(row)
                 .containsEntry("mode", "DRY_RUN").containsEntry("outcome", "SUCCEEDED")
-                .containsEntry("scanned", 1).containsEntry("cleaned", 0));
+                .containsEntry("scanned", 1).containsEntry("cleaned", 0).containsEntry("skipped", 0)
+                .containsEntry("failed", 0));
         assertThat(cases("would_clean")).isEqualTo(wouldClean + 1);
     }
 

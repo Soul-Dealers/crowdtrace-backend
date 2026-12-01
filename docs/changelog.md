@@ -6,7 +6,8 @@
   check what is due with `GET /api/v1/admin/retention/preview` (mode, cutoffs, totals per reason, each due case's
   id, reason, window start, whether details exist and live report count, plus report objects still to remove);
   ids and counts only, not audited. Each run gets a run id that is the correlation id of its logs and audit rows,
-  and inserts one `retention_runs` row (V32) with its counts and outcome. A failed case or object, or an
+  and inserts one `retention_runs` row (V32; append-only, enforced by trigger like `audit_events`) with its counts
+  and outcome. If the advisory lock cannot be released, its pooled connection is evicted so the lock dies with it. A failed case or object, or an
   exception escaping the run (including no database connection for the lock), logs ERROR `Retention run failed`
   with the run id and counts so far and records the run FAILED; failed items retry on the next run. Meters:
   `retention.cases{outcome}`, `retention.objects{outcome}`, and gauges `retention.last_run.failed` and

@@ -7,6 +7,7 @@ import com.souldealers.crowdtracebackend.modules.casefile.RetentionPreview;
 import com.souldealers.crowdtracebackend.modules.casefile.RetentionReason;
 import com.souldealers.crowdtracebackend.modules.casefile.RetentionRunCounts;
 import com.souldealers.crowdtracebackend.shared.config.CorrelationIdFilter;
+import com.zaxxer.hikari.HikariDataSource;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -137,12 +138,29 @@ class RetentionJob {
         }
     }
 
-    /** The lock is session-level: closing the connection releases it anyway, so a failed unlock is only a warning. */
+    /**
+     * The lock belongs to the database session, and closing a pooled connection keeps the session alive. If the
+     * release cannot be confirmed, the connection is evicted so the pool ends the session and the lock with it;
+     * otherwise every later run would skip. Not a run failure: the run itself finished and is already recorded.
+     */
     private void unlock(Connection lock) {
         try {
             advisory(lock, "SELECT pg_advisory_unlock(?)");
         } catch (SQLException e) {
-            log.warn("Retention lock release failed: {}", e.getClass().getSimpleName());
+            log.warn("Retention lock release failed, evicting its connection: {}", e.getClass().getSimpleName());
+            evict(lock);
+        }
+    }
+
+    private void evict(Connection lock) {
+        try {
+            if (dataSource.isWrapperFor(HikariDataSource.class)) {
+                dataSource.unwrap(HikariDataSource.class).evictConnection(lock);
+            } else {
+                lock.abort(Runnable::run);
+            }
+        } catch (SQLException e) {
+            log.error("Retention lock connection could not be evicted: {}", e.getClass().getSimpleName());
         }
     }
 
