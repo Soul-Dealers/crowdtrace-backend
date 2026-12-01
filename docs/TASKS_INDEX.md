@@ -144,7 +144,7 @@ when its acceptance criteria and the relevant tests are verified.
 - [x] CT-021 — Implement public case listing, filters, pagination, and indexes
 - [x] CT-022 — Implement public case details and canonical sharing data
 - [x] CT-023 — Implement public photo delivery and private-report access boundary
-- [ ] CT-024 — Add public API safety and performance verification
+- [x] CT-024 — Add public API safety and performance verification
 
 ### Phase 5 — Community
 

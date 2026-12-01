@@ -1,6 +1,8 @@
 package com.souldealers.crowdtracebackend;
 
+import com.souldealers.crowdtracebackend.modules.casefile.CaseRetentionService;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseStatus;
+import com.souldealers.crowdtracebackend.modules.casefile.RetentionRunCounts;
 import com.souldealers.crowdtracebackend.modules.casefile.ReviewStatus;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CasePostgresTestSupport;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseRecordRepository;
@@ -9,9 +11,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -51,6 +56,7 @@ class PublicApiLeakTest extends CasePostgresTestSupport {
 
     @Autowired private MockMvc mvc;
     @Autowired private CaseRecordRepository cases;
+    @Autowired private CaseRetentionService retention;
 
     private long approved;
     private long submitted;
@@ -87,6 +93,24 @@ class PublicApiLeakTest extends CasePostgresTestSupport {
                 "$.data.content[*].author"));
         violations.addAll(check(comments + "/count", 200, COMMENT_COUNT, "$.data"));
         assertThat(violations).isEmpty();
+    }
+
+    @Test
+    // Retention locks and stamps rows in its own transaction, so the seed must be committed.
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void aResolvedCaseCleanedByRetentionStillExposesOnlyThePublicProjection() throws Exception {
+        LocalDateTime resolved = LocalDateTime.now().minusYears(2);
+        long cleaned = cases.saveAndFlush(aCase(user("cleaned-" + UUID.randomUUID() + "@example.com"))
+                .reviewStatus(ReviewStatus.APPROVED).caseStatus(CaseStatus.FOUND_SAFE).approvedAt(resolved)
+                .resolvedAt(resolved).submittedAt(resolved).build()).getId();
+        jdbc.update("INSERT INTO case_sensitive_details (case_id, reporter_relationship, medical_conditions) "
+                + "VALUES (?, 'Sister', 'Asthma')", cleaned);
+
+        retention.deleteExpiredSensitiveData(new RetentionRunCounts());
+
+        assertThat(jdbc.queryForObject("SELECT sensitive_data_deleted_at IS NOT NULL FROM cases WHERE id = ?",
+                Boolean.class, cleaned)).as("retention cleaned the case").isTrue();
+        assertThat(check("/api/public/cases/" + cleaned, 200, CASE, "$.data")).isEmpty();
     }
 
     @Test
