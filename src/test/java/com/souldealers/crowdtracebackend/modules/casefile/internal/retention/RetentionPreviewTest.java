@@ -6,6 +6,7 @@ import com.souldealers.crowdtracebackend.modules.casefile.CaseStatus;
 import com.souldealers.crowdtracebackend.modules.casefile.RetentionDueCase;
 import com.souldealers.crowdtracebackend.modules.casefile.RetentionPreview;
 import com.souldealers.crowdtracebackend.modules.casefile.RetentionReason;
+import com.souldealers.crowdtracebackend.modules.casefile.RetentionRunCounts;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CasePostgresTestSupport;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseRecordRepository;
 import com.souldealers.crowdtracebackend.shared.audit.AuditRecorder;
@@ -39,7 +40,7 @@ class RetentionPreviewTest extends CasePostgresTestSupport {
     void seed() {
         seed = new RetentionFixtures(jdbc, cases, NOW);
         // Each test owns the whole table: earlier tests' due cases are cleaned here.
-        service.deleteExpiredSensitiveData();
+        service.deleteExpiredSensitiveData(new RetentionRunCounts());
         storage.reset();
     }
 
@@ -100,7 +101,7 @@ class RetentionPreviewTest extends CasePostgresTestSupport {
         seed.resolved(CaseStatus.CLOSED, NOW.minusMonths(11));
 
         List<Long> previewed = service.preview().cases().stream().map(RetentionDueCase::caseId).toList();
-        service.deleteExpiredSensitiveData();
+        service.deleteExpiredSensitiveData(new RetentionRunCounts());
 
         List<Long> stamped = jdbc.queryForList(
                 "SELECT id FROM cases WHERE sensitive_data_deleted_at IS NOT NULL AND id IN (?, ?) ORDER BY id",
