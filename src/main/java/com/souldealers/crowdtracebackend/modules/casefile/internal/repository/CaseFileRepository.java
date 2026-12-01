@@ -51,4 +51,6 @@ public interface CaseFileRepository extends JpaRepository<CaseFile, Long> {
             ORDER BY uploaded_at, id
             """, nativeQuery = true)
     List<Long> findPublicPhotoIds(@Param("caseId") Long caseId);
+
+    long countByPurposeAndDeletedAtIsNotNullAndStorageDeletedAtIsNull(CaseFilePurpose purpose);
 }

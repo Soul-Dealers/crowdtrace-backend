@@ -63,6 +63,31 @@ public interface CaseRecordRepository extends JpaRepository<CaseRecord, Long>, J
                                         @Param("takenDownBefore") LocalDateTime takenDownBefore,
                                         @Param("rejectedBefore") LocalDateTime rejectedBefore);
 
+    /** One due case for the retention preview; built on the same predicate as the run. */
+    interface RetentionDueRow {
+        Long getCaseId();
+        String getReason();
+        LocalDateTime getDueSince();
+        Boolean getHasDetails();
+        Integer getReportFiles();
+    }
+
+    @Query(value = """
+            SELECT c.id AS caseId,
+                   CASE c.review_status WHEN 'APPROVED' THEN 'RESOLVED' ELSE c.review_status END AS reason,
+                   CASE c.review_status
+                       WHEN 'APPROVED' THEN c.resolved_at
+                       WHEN 'TAKEN_DOWN' THEN c.taken_down_at
+                       ELSE (SELECT MAX(r.created_at) FROM case_reviews r
+                             WHERE r.case_id = c.id AND r.decision = 'REJECTED') END AS dueSince,
+                   EXISTS (SELECT 1 FROM case_sensitive_details d WHERE d.case_id = c.id) AS hasDetails,
+                   (SELECT CAST(count(*) AS INTEGER) FROM case_files f
+                    WHERE f.case_id = c.id AND f.purpose = 'REPORT' AND f.deleted_at IS NULL) AS reportFiles
+            FROM cases c WHERE\s""" + RETENTION_ELIGIBLE + " ORDER BY c.id", nativeQuery = true)
+    List<RetentionDueRow> findRetentionDue(@Param("resolvedBefore") LocalDateTime resolvedBefore,
+                                           @Param("takenDownBefore") LocalDateTime takenDownBefore,
+                                           @Param("rejectedBefore") LocalDateTime rejectedBefore);
+
     @Query(value = "SELECT EXISTS (SELECT 1 FROM cases c WHERE c.id = :id AND " + RETENTION_ELIGIBLE + ")",
             nativeQuery = true)
     boolean isRetentionEligible(@Param("id") Long id, @Param("resolvedBefore") LocalDateTime resolvedBefore,

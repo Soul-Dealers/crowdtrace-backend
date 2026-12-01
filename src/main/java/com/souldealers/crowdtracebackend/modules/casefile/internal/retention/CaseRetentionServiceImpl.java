@@ -2,6 +2,10 @@ package com.souldealers.crowdtracebackend.modules.casefile.internal.retention;
 
 import com.souldealers.crowdtracebackend.modules.casefile.CaseFilePurpose;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseRetentionService;
+import com.souldealers.crowdtracebackend.modules.casefile.RetentionCutoffsView;
+import com.souldealers.crowdtracebackend.modules.casefile.RetentionDueCase;
+import com.souldealers.crowdtracebackend.modules.casefile.RetentionPreview;
+import com.souldealers.crowdtracebackend.modules.casefile.RetentionReason;
 import com.souldealers.crowdtracebackend.modules.casefile.RetentionRunResult;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.files.StorageKey;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.model.CaseFile;
@@ -79,5 +83,19 @@ public class CaseRetentionServiceImpl implements CaseRetentionService {
                 MDC.put(MDC_KEY, previous);
             }
         }
+    }
+
+    @Override
+    public RetentionPreview preview() {
+        RetentionCutoffs cutoffs = RetentionCutoffs.at(LocalDateTime.now(clock));
+        List<RetentionDueCase> due = caseRepository.findRetentionDue(cutoffs.resolvedBefore(),
+                        cutoffs.takenDownBefore(), cutoffs.rejectedBefore()).stream()
+                .map(row -> new RetentionDueCase(row.getCaseId(), RetentionReason.valueOf(row.getReason()),
+                        row.getDueSince(), row.getHasDetails(), row.getReportFiles()))
+                .toList();
+        long pending = fileRepository.countByPurposeAndDeletedAtIsNotNullAndStorageDeletedAtIsNull(
+                CaseFilePurpose.REPORT);
+        return new RetentionPreview(new RetentionCutoffsView(cutoffs.resolvedBefore(), cutoffs.takenDownBefore(),
+                cutoffs.rejectedBefore()), due, Math.toIntExact(pending));
     }
 }
