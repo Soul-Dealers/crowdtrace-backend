@@ -3,18 +3,16 @@ package com.souldealers.crowdtracebackend.modules.casefile.internal.retention;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseFilePurpose;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseRetentionService;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseStatus;
-import com.souldealers.crowdtracebackend.modules.casefile.RetentionRunResult;
+import com.souldealers.crowdtracebackend.modules.casefile.RetentionRunCounts;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CasePostgresTestSupport;
+import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseFileRepository;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseRecordRepository;
 import com.souldealers.crowdtracebackend.shared.audit.AuditAction;
 import com.souldealers.crowdtracebackend.shared.audit.AuditActor;
 import com.souldealers.crowdtracebackend.shared.audit.AuditMetadata;
 import com.souldealers.crowdtracebackend.shared.audit.AuditRecorder;
-import com.souldealers.crowdtracebackend.shared.config.CorrelationIdFilter;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -30,11 +28,12 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -46,6 +45,7 @@ class CaseRetentionServiceTest extends CasePostgresTestSupport {
     @Autowired private CaseRecordRepository cases;
     @Autowired private RecordingFileStorage storage;
     @MockitoSpyBean private AuditRecorder auditRecorder;
+    @MockitoSpyBean private CaseFileRepository files;
     private RetentionFixtures seed;
 
     @TestConfiguration
@@ -58,12 +58,10 @@ class CaseRetentionServiceTest extends CasePostgresTestSupport {
     void seed() {
         seed = new RetentionFixtures(jdbc, cases, NOW);
         // Each test owns the whole table: earlier tests' eligible cases are already cleaned.
-        service.deleteExpiredSensitiveData();
+        run();
         storage.reset();
     }
 
-    @AfterEach
-    void clearMdc() { MDC.clear(); }
 
     private long report(long caseId) {
         long id = seed.file(caseId, CaseFilePurpose.REPORT);
@@ -85,10 +83,10 @@ class CaseRetentionServiceTest extends CasePostgresTestSupport {
         long photo = seed.file(resolved, CaseFilePurpose.PHOTO);
         storage.store(key(photo));
 
-        RetentionRunResult result = service.deleteExpiredSensitiveData();
+        RetentionRunCounts result = run();
 
-        assertThat(result).extracting(RetentionRunResult::scanned, RetentionRunResult::cleaned,
-                RetentionRunResult::failed, RetentionRunResult::objectsDeleted, RetentionRunResult::objectsFailed)
+        assertThat(result).extracting(RetentionRunCounts::scanned, RetentionRunCounts::cleaned,
+                RetentionRunCounts::failed, RetentionRunCounts::objectsDeleted, RetentionRunCounts::objectsFailed)
                 .containsExactly(2, 2, 0, 3, 0);
         for (long report : List.of(r1, r2, r3)) {
             assertThat(storage.contains(key(report))).isFalse();
@@ -109,10 +107,10 @@ class CaseRetentionServiceTest extends CasePostgresTestSupport {
         doThrow(new IllegalStateException("audit down")).when(spy()).record(any(AuditActor.class),
                 eq(AuditAction.RETENTION_CASE_SENSITIVE_DATA_PURGED), eq(failing), any(AuditMetadata.class));
 
-        RetentionRunResult result = service.deleteExpiredSensitiveData();
+        RetentionRunCounts result = run();
 
-        assertThat(result).extracting(RetentionRunResult::scanned, RetentionRunResult::cleaned,
-                RetentionRunResult::failed).containsExactly(2, 1, 1);
+        assertThat(result).extracting(RetentionRunCounts::scanned, RetentionRunCounts::cleaned,
+                RetentionRunCounts::failed).containsExactly(2, 1, 1);
         assertThat(seed.caseRow(failing)).containsEntry("sensitive_data_deleted_at", null);
         assertThat(seed.fileRow(failingReport)).containsEntry("deleted_at", null);
         assertThat(storage.contains(key(failingReport))).isTrue();
@@ -126,20 +124,20 @@ class CaseRetentionServiceTest extends CasePostgresTestSupport {
         long report = report(id);
         storage.failNextDelete(key(report));
 
-        RetentionRunResult first = service.deleteExpiredSensitiveData();
+        RetentionRunCounts first = run();
 
-        assertThat(first).extracting(RetentionRunResult::cleaned, RetentionRunResult::objectsDeleted,
-                RetentionRunResult::objectsFailed).containsExactly(1, 0, 1);
+        assertThat(first).extracting(RetentionRunCounts::cleaned, RetentionRunCounts::objectsDeleted,
+                RetentionRunCounts::objectsFailed).containsExactly(1, 0, 1);
         assertThat(seed.caseRow(id)).containsEntry("sensitive_data_deleted_at", Timestamp.valueOf(NOW));
         assertThat(seed.fileRow(report)).containsEntry("deleted_at", Timestamp.valueOf(NOW))
                 .containsEntry("storage_deleted_at", null);
         assertThat(storage.contains(key(report))).isTrue();
         int audits = seed.retentionAudits();
 
-        RetentionRunResult second = service.deleteExpiredSensitiveData();
+        RetentionRunCounts second = run();
 
-        assertThat(second).extracting(RetentionRunResult::scanned, RetentionRunResult::cleaned,
-                RetentionRunResult::objectsDeleted, RetentionRunResult::objectsFailed).containsExactly(0, 0, 1, 0);
+        assertThat(second).extracting(RetentionRunCounts::scanned, RetentionRunCounts::cleaned,
+                RetentionRunCounts::objectsDeleted, RetentionRunCounts::objectsFailed).containsExactly(0, 0, 1, 0);
         assertThat(storage.contains(key(report))).isFalse();
         assertThat(seed.fileRow(report)).containsEntry("storage_deleted_at", Timestamp.valueOf(NOW));
         assertThat(seed.retentionAudits()).isEqualTo(audits);
@@ -151,9 +149,9 @@ class CaseRetentionServiceTest extends CasePostgresTestSupport {
         long report = report(active);
         jdbc.update("UPDATE case_files SET deleted_at = ? WHERE id = ?", NOW.minusDays(1), report);
 
-        RetentionRunResult result = service.deleteExpiredSensitiveData();
+        RetentionRunCounts result = run();
 
-        assertThat(result).extracting(RetentionRunResult::scanned, RetentionRunResult::objectsDeleted)
+        assertThat(result).extracting(RetentionRunCounts::scanned, RetentionRunCounts::objectsDeleted)
                 .containsExactly(0, 1);
         assertThat(storage.contains(key(report))).isFalse();
         assertThat(seed.fileRow(report)).containsEntry("storage_deleted_at", Timestamp.valueOf(NOW));
@@ -165,31 +163,53 @@ class CaseRetentionServiceTest extends CasePostgresTestSupport {
     void aSecondRunDoesNothing() {
         long id = seed.resolved(CaseStatus.FOUND_DECEASED, NOW.minusYears(2));
         report(id);
-        service.deleteExpiredSensitiveData();
+        run();
         int audits = seed.retentionAudits();
 
-        RetentionRunResult second = service.deleteExpiredSensitiveData();
+        RetentionRunCounts second = run();
 
-        assertThat(second).extracting(RetentionRunResult::scanned, RetentionRunResult::cleaned,
-                RetentionRunResult::failed, RetentionRunResult::objectsDeleted, RetentionRunResult::objectsFailed)
+        assertThat(second).extracting(RetentionRunCounts::scanned, RetentionRunCounts::cleaned,
+                RetentionRunCounts::failed, RetentionRunCounts::objectsDeleted, RetentionRunCounts::objectsFailed)
                 .containsExactly(0, 0, 0, 0, 0);
         assertThat(seed.retentionAudits()).isEqualTo(audits);
     }
 
     @Test
-    void auditRowsCarryTheRunIdAndTheThreadKeepsItsCorrelationId() {
+    void reopenedBetweenSelectionAndLockIsSkippedNotFailed() {
+        long first = seed.resolved(CaseStatus.CLOSED, NOW.minusYears(2));
+        long reopened = seed.resolved(CaseStatus.FOUND_SAFE, NOW.minusYears(2));
+        // While the first case is being cleaned, the second (already selected) is reopened to MISSING.
+        doAnswer(invocation -> {
+            jdbc.update("UPDATE cases SET case_status = 'MISSING', resolved_at = NULL, version = version + 1 "
+                    + "WHERE id = ?", reopened);
+            return invocation.callRealMethod();
+        }).when(spy()).record(any(AuditActor.class), eq(AuditAction.RETENTION_CASE_SENSITIVE_DATA_PURGED),
+                eq(first), any(AuditMetadata.class));
+
+        RetentionRunCounts result = run();
+
+        assertThat(result).extracting(RetentionRunCounts::scanned, RetentionRunCounts::cleaned,
+                RetentionRunCounts::failed, RetentionRunCounts::skipped).containsExactly(2, 1, 0, 1);
+        assertThat(seed.caseRow(reopened)).containsEntry("sensitive_data_deleted_at", null);
+    }
+
+    @Test
+    void countsSoFarSurviveAnEscapedException() {
         long id = seed.resolved(CaseStatus.CLOSED, NOW.minusYears(2));
-        long report = report(id);
-        MDC.put(CorrelationIdFilter.CORRELATION_ID_MDC_KEY, "outer");
+        doThrow(new IllegalStateException("database down")).when(files)
+                .findByPurposeAndDeletedAtIsNotNullAndStorageDeletedAtIsNull(CaseFilePurpose.REPORT);
+        RetentionRunCounts counts = new RetentionRunCounts();
 
-        RetentionRunResult result = service.deleteExpiredSensitiveData();
+        assertThatThrownBy(() -> service.deleteExpiredSensitiveData(counts))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(counts.cleaned()).isEqualTo(1);
+        assertThat(seed.caseRow(id).get("sensitive_data_deleted_at")).isNotNull();
+    }
 
-        assertThat(UUID.fromString(result.runId())).isNotNull();
-        assertThat(jdbc.queryForList("""
-                SELECT correlation_id FROM audit_events WHERE action LIKE 'RETENTION.%'
-                  AND ((target_type = 'CASE' AND target_id = ?) OR (target_type = 'CASE_FILE' AND target_id = ?))""",
-                String.class, id, report)).hasSize(2).containsOnly(result.runId());
-        assertThat(MDC.get(CorrelationIdFilter.CORRELATION_ID_MDC_KEY)).isEqualTo("outer");
+    private RetentionRunCounts run() {
+        RetentionRunCounts counts = new RetentionRunCounts();
+        service.deleteExpiredSensitiveData(counts);
+        return counts;
     }
 
     private AuditRecorder spy() { return AopTestUtils.getUltimateTargetObject(auditRecorder); }

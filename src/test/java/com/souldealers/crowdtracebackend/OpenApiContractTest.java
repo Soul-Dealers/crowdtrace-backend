@@ -108,6 +108,11 @@ class OpenApiContractTest {
                         .value("date-time"))
                 .andExpect(jsonPath("$.components.schemas.AdminVerificationRequestResponse.properties.revocationNotes.type")
                         .value("string"))
+                .andExpect(jsonPath("$.paths['/api/v1/admin/retention/preview'].get.tags", hasItem("Administration")))
+                .andExpect(jsonPath("$.paths['/api/v1/admin/retention/preview'].get.responses.200.content.*.schema.$ref",
+                        hasItem("#/components/schemas/RetentionPreviewApiResponse")))
+                .andExpect(jsonPath("$.components.schemas.RetentionPreviewResponse.properties.cases.items.properties.reason.enum",
+                        containsInAnyOrder("RESOLVED", "TAKEN_DOWN", "REJECTED")))
                 .andExpect(jsonPath("$.paths['/api/v1/admin/verification-grants'].post").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/admin/verification-grants'].post.description",
                         containsString("badge holder can read")))

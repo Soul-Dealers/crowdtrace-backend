@@ -187,6 +187,26 @@ public class OpenApiConfig {
                 "#/components/schemas/AdminUserCursorResponse"));
         schemas.put("AdminUserApiResponse", caseResponseEnvelope("The updated user",
                 "#/components/schemas/AdminUserResponse"));
+        schemas.put("RetentionPreviewResponse", new ObjectSchema()
+                .addProperties("mode", new StringSchema()._enum(List.of("OFF", "DRY_RUN", "DELETE")))
+                .addProperties("cutoffs", new ObjectSchema()
+                        .addProperties("resolvedBefore", new StringSchema().format("date-time"))
+                        .addProperties("takenDownBefore", new StringSchema().format("date-time"))
+                        .addProperties("rejectedBefore", new StringSchema().format("date-time")))
+                .addProperties("totals", new ObjectSchema()
+                        .addProperties("RESOLVED", new IntegerSchema())
+                        .addProperties("TAKEN_DOWN", new IntegerSchema())
+                        .addProperties("REJECTED", new IntegerSchema()))
+                .addProperties("cases", new ArraySchema().items(new ObjectSchema()
+                        .addProperties("caseId", new IntegerSchema().format("int64"))
+                        .addProperties("reason", new StringSchema()._enum(List.of("RESOLVED", "TAKEN_DOWN", "REJECTED")))
+                        .addProperties("dueSince", new StringSchema().format("date-time"))
+                        .addProperties("hasDetails", new BooleanSchema())
+                        .addProperties("reportFiles", new IntegerSchema())))
+                .addProperties("pendingObjectRemovals", new IntegerSchema())
+                .required(List.of("mode", "cutoffs", "totals", "cases", "pendingObjectRemovals")));
+        schemas.put("RetentionPreviewApiResponse", caseResponseEnvelope("What the next retention run would clean",
+                "#/components/schemas/RetentionPreviewResponse"));
         schemas.put("ChangeRoleRequest", new ObjectSchema()
                 .addProperties("role", new StringSchema()._enum(List.of("REGISTERED_USER", "MODERATOR")))
                 .required(List.of("role")));

@@ -111,7 +111,8 @@ class RouteAuthorizationMatrixTest {
             entry("POST /api/v1/admin/users/{id}/role", Access.SUPER_ADMIN),
             entry("POST /api/v1/admin/users/{id}/deactivate", Access.SUPER_ADMIN),
             entry("POST /api/v1/admin/verification-requests/{id}/revoke", Access.SUPER_ADMIN),
-            entry("POST /api/v1/admin/verification-grants", Access.SUPER_ADMIN));
+            entry("POST /api/v1/admin/verification-grants", Access.SUPER_ADMIN),
+            entry("GET /api/v1/admin/retention/preview", Access.SUPER_ADMIN));
 
     private static final Map<Access, Class<? extends Annotation>> ANNOTATION = Map.of(
             Access.REGISTERED, RequiresRegisteredUser.class,
