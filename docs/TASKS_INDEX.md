@@ -159,7 +159,7 @@ when its acceptance criteria and the relevant tests are verified.
 - [x] CT-030 — Implement S3 storage service with generated keys and signed access
 - [x] CT-031 — Enforce consent, privacy-aware mapping, and sensitive-data logging rules
 - [x] CT-032 — Implement retention eligibility and field/file deletion
-- [ ] CT-033 — Add retention dry-run, audit, metrics, retry, and alerting
+- [x] CT-033 — Add retention dry-run, audit, metrics, retry, and alerting
 
 ### Phase 7 — Operations and release
 
