@@ -1,5 +1,20 @@
 ## Unreleased
 
+- CT-033: retention cleanup runs daily at 03:30 (`crowdtrace.retention.cron`) on one instance at a time, under a
+  Postgres advisory lock. `crowdtrace.retention.mode` (env `CROWDTRACE_RETENTION_MODE`) is `OFF`, `DRY_RUN` or
+  `DELETE` and defaults to `DRY_RUN` everywhere: no environment deletes until someone sets `DELETE`. Super Admins
+  check what is due with `GET /api/v1/admin/retention/preview` (mode, cutoffs, totals per reason, each due case's
+  id, reason, window start, whether details exist and live report count, plus report objects still to remove);
+  ids and counts only, not audited. Each run gets a run id that is the correlation id of its logs and audit rows,
+  and inserts one `retention_runs` row (V32) with its counts and outcome. A failed case or object, or an
+  exception escaping the run (including no database connection for the lock), logs ERROR `Retention run failed`
+  with the run id and counts so far and records the run FAILED; failed items retry on the next run. Meters:
+  `retention.cases{outcome}`, `retention.objects{outcome}`, and gauges `retention.last_run.failed` and
+  `retention.last_run.success_timestamp`, read from the latest DELETE row so every instance agrees (DRY_RUN rows
+  never move them). Nothing is exposed over HTTP yet; CT-038 routes these to alerts.
+  `CaseRetentionService.deleteExpiredSensitiveData` now takes caller-owned `RetentionRunCounts` instead of
+  returning `RetentionRunResult`.
+
 - CT-032: retention deletion of sensitive case data. `CaseRetentionService.deleteExpiredSensitiveData()`
   cleans cases that are APPROVED and resolved (found safe, deceased, closed) 12 months ago, TAKEN_DOWN 12 months
   after `taken_down_at`, or REJECTED 7 days after the rejecting review. Missing, submitted and under-review cases
