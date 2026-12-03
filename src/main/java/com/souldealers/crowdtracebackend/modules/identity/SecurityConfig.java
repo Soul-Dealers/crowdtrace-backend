@@ -1,6 +1,8 @@
 package com.souldealers.crowdtracebackend.modules.identity;
 
+import com.souldealers.crowdtracebackend.shared.monitoring.ScrapeTokenFilter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -42,7 +44,8 @@ public class SecurityConfig {
     };
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationProvider authenticationProvider) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationProvider authenticationProvider,
+            @Value("${crowdtrace.monitoring.scrape-token:}") String scrapeToken) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable);
         http.cors(Customizer.withDefaults());
 
@@ -50,10 +53,14 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(publicEndpoints)
                         .permitAll()
+                        // Only Prometheus, authenticated by ScrapeTokenFilter (Basic prometheus:<MONITORING_SCRAPE_TOKEN>).
+                        .requestMatchers(ScrapeTokenFilter.PATH)
+                        .hasAuthority(ScrapeTokenFilter.AUTHORITY)
                         .anyRequest().authenticated());
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         http.authenticationProvider(authenticationProvider);
         http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+        http.addFilterAfter(new ScrapeTokenFilter(scrapeToken), JwtFilter.class);
         http.exceptionHandling(exceptions -> exceptions
                 .authenticationEntryPoint(authenticationEntryPoint));
         return http.build();

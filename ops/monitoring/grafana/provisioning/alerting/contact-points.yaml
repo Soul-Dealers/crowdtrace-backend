@@ -1,0 +1,28 @@
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: email
+    receivers:
+      - uid: ct-email
+        type: email
+        settings:
+          addresses: ${GRAFANA_ALERT_EMAILS}
+          singleEmail: true
+  # Outside checks (Healthchecks.io): the watchdog heartbeat, and a direct ping when alert email itself may be down.
+  - orgId: 1
+    name: healthchecks-heartbeat
+    receivers:
+      - uid: ct-hc-heartbeat
+        type: webhook
+        settings:
+          url: ${HEALTHCHECKS_PING_URL}
+          httpMethod: POST
+  - orgId: 1
+    name: healthchecks-email-failing
+    receivers:
+      - uid: ct-hc-email-failing
+        type: webhook
+        disableResolveMessage: true
+        settings:
+          url: ${HEALTHCHECKS_EMAIL_FAIL_URL}
+          httpMethod: POST

@@ -1,0 +1,19 @@
+apiVersion: 1
+policies:
+  - orgId: 1
+    receiver: email
+    group_by: ["alertname"]
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 4h
+    routes:
+      - receiver: healthchecks-heartbeat
+        object_matchers: [["alertname", "=", "Watchdog"]]
+        group_wait: 0s
+        group_interval: 1m
+        repeat_interval: 5m
+      - receiver: healthchecks-email-failing
+        object_matchers: [["alertname", "=", "Email failing"]]
+        continue: true
+      - receiver: email
+        object_matchers: [["alertname", "=", "Email failing"]]

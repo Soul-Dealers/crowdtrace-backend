@@ -1,4 +1,10 @@
 spring:
+  task:
+    scheduling:
+      pool:
+        # Retention, notification retries and the CT-038 samplers run on their own threads, so one stuck job
+        # (a sampler waiting on a dead database) cannot stop the others.
+        size: 4
   jpa:
     properties:
       # Return the committed intake connection before AFTER_COMMIT starts REQUIRES_NEW detection.
@@ -43,6 +49,9 @@ rate-limit:
     user-comment-report: { limit: 10, window: 1h }
 
 crowdtrace:
+  monitoring:
+    # Prometheus scrapes /actuator/prometheus with Basic prometheus:<token>; unset, the endpoint does not exist (CT-038).
+    scrape-token: ${MONITORING_SCRAPE_TOKEN:}
   web:
     base-url: ${CROWDTRACE_WEB_BASE_URL:http://localhost:3000}
   duplicates:
@@ -63,7 +72,12 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,prometheus
+  metrics:
+    distribution:
+      # Latency buckets for the Grafana p95 panel (CT-038).
+      percentiles-histogram:
+        http.server.requests: true
   endpoint:
     health:
       show-details: never

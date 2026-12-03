@@ -1,0 +1,13 @@
+# CT-038: Prometheus scrapes the app over the Docker network with the scrape token (Basic prometheus:<token>).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: crowdtrace
+    metrics_path: /actuator/prometheus
+    basic_auth:
+      username: prometheus
+      password_file: /tmp/scrape-token   # written from MONITORING_SCRAPE_TOKEN by the container entrypoint
+    static_configs:
+      - targets: ["app:8080"]

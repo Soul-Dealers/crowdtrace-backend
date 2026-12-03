@@ -44,8 +44,12 @@ class RetentionRunLogTest extends CasePostgresTestSupport {
         return runId;
     }
 
-    private double failedGauge() { return meters.get("retention.last_run.failed").gauge().value(); }
-    private double successGauge() { return meters.get("retention.last_run.success_timestamp").gauge().value(); }
+    // The gauges are sampled (CT-038): refresh as the scheduler would before reading.
+    private double failedGauge() { runLog.refresh(); return meters.get("retention.last_run.failed").gauge().value(); }
+    private double successGauge() {
+        runLog.refresh();
+        return meters.get("retention.last_run.success_timestamp").gauge().value();
+    }
 
     @Test
     @Order(1)
