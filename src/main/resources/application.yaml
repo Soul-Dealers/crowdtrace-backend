@@ -43,6 +43,9 @@ rate-limit:
     user-comment-report: { limit: 10, window: 1h }
 
 crowdtrace:
+  monitoring:
+    # Prometheus scrapes /actuator/prometheus with Basic prometheus:<token>; unset, the endpoint does not exist (CT-038).
+    scrape-token: ${MONITORING_SCRAPE_TOKEN:}
   web:
     base-url: ${CROWDTRACE_WEB_BASE_URL:http://localhost:3000}
   duplicates:
@@ -63,7 +66,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,prometheus
   endpoint:
     health:
       show-details: never

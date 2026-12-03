@@ -50,6 +50,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(publicEndpoints)
                         .permitAll()
+                        // No user session: ScrapeTokenFilter requires Basic prometheus:<MONITORING_SCRAPE_TOKEN>.
+                        .requestMatchers("/actuator/prometheus")
+                        .permitAll()
                         .anyRequest().authenticated());
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         http.authenticationProvider(authenticationProvider);

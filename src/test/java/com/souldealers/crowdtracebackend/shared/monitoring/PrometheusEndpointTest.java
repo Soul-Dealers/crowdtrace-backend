@@ -1,0 +1,69 @@
+package com.souldealers.crowdtracebackend.shared.monitoring;
+
+import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CasePostgresTestSupport;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class PrometheusEndpointTest {
+    static final String PATH = "/actuator/prometheus";
+
+    static String basic(String user, String password) {
+        return "Basic " + Base64.getEncoder().encodeToString((user + ":" + password).getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Nested
+    @AutoConfigureMockMvc
+    @TestPropertySource(properties = "crowdtrace.monitoring.scrape-token=s3cret-scrape-token")
+    class WithToken extends CasePostgresTestSupport {
+        @Autowired private MockMvc mvc;
+
+        @Test
+        void theScrapeTokenReadsMetrics() throws Exception {
+            mvc.perform(get(PATH).header(HttpHeaders.AUTHORIZATION, basic("prometheus", "s3cret-scrape-token")))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("notification_deliveries_exhausted")));
+        }
+
+        @Test
+        void missingOrWrongCredentialsAreUnauthorized() throws Exception {
+            mvc.perform(get(PATH)).andExpect(status().isUnauthorized());
+            mvc.perform(get(PATH).header(HttpHeaders.AUTHORIZATION, basic("prometheus", "wrong")))
+                    .andExpect(status().isUnauthorized());
+            mvc.perform(get(PATH).header(HttpHeaders.AUTHORIZATION, basic("admin", "s3cret-scrape-token")))
+                    .andExpect(status().isUnauthorized());
+            mvc.perform(get(PATH).header(HttpHeaders.AUTHORIZATION, "Bearer s3cret-scrape-token"))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        @Test
+        void publicHealthStillHidesDetails() throws Exception {
+            mvc.perform(get("/actuator/health")).andExpect(status().isUnauthorized());
+        }
+    }
+
+    @Nested
+    @AutoConfigureMockMvc
+    class WithoutToken extends CasePostgresTestSupport {
+        @Autowired private MockMvc mvc;
+
+        @Test
+        void metricsAreNotServedAtAll() throws Exception {
+            mvc.perform(get(PATH).header(HttpHeaders.AUTHORIZATION, basic("prometheus", "")))
+                    .andExpect(status().isNotFound());
+            mvc.perform(get(PATH)).andExpect(status().isNotFound());
+        }
+    }
+}
