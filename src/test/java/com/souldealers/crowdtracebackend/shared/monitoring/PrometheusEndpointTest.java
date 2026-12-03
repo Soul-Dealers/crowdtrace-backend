@@ -37,6 +37,18 @@ class PrometheusEndpointTest {
                     .andExpect(content().string(containsString("notification_deliveries_exhausted")));
         }
 
+        @Autowired private DependencySampler sampler;
+
+        @Test
+        void sampledDatabaseHealthIsScraped() throws Exception {
+            sampler.sample();
+
+            mvc.perform(get(PATH).header(HttpHeaders.AUTHORIZATION, basic("prometheus", "s3cret-scrape-token")))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("crowdtrace_dependency_up{dependency=\"db\"} 1.0")))
+                    .andExpect(content().string(containsString("crowdtrace_monitoring_sampled_at ")));
+        }
+
         @Test
         void missingOrWrongCredentialsAreUnauthorized() throws Exception {
             mvc.perform(get(PATH)).andExpect(status().isUnauthorized());
