@@ -167,7 +167,7 @@ when its acceptance criteria and the relevant tests are verified.
 - [ ] CT-035 — Implement admin case, moderation, audit, and support views
 - [ ] CT-036 — Implement privacy-safe aggregate analytics
 - [ ] CT-037 — Complete OpenAPI contract and frontend integration documentation
-- [ ] CT-038 — Add production observability, dependency health, and operational runbooks
+- [x] CT-038 — Add production observability, dependency health, and operational runbooks
 - [ ] CT-039 — Execute security, privacy, performance, failure-path, and release verification
 
 ## Open decisions that affect issues

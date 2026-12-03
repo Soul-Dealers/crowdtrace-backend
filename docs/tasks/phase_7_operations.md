@@ -65,7 +65,8 @@ controlled pilot and public launch.
 - **Delivery:** part 1 (metrics, dependency health, alerts, monitoring stack, redacted-log and monitoring smoke
   tests) per `docs/superpowers/specs/2026-12-03-ct038-observability-design.md`; part 2 adds the runbooks
   (launch, rollback, incident, retention recovery, moderator, environment, UptimeRobot and Healthchecks.io setup)
-  and their smoke check. Tick CT-038 after part 2.
+  and their smoke check (`docs/superpowers/specs/2026-12-03-ct038-runbooks-design.md`): `ops/production/`,
+  `docs/runbooks/`, `ops/production/smoke.sh`.
 
 ### CT-039 — Execute security, privacy, performance, failure-path, and release verification
 
