@@ -18,6 +18,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ResendEmailServiceTest {
 
     private HttpServer server;
+    private final io.micrometer.core.instrument.MeterRegistry meters =
+            new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
 
     @AfterEach
     void stop() {
@@ -79,8 +81,26 @@ class ResendEmailServiceTest {
                 .isInstanceOf(EmailDeliveryException.class);
     }
 
-    private static ResendEmailService adapter(String url, Duration timeout) {
-        return new ResendEmailService(url, "key-123", "noreply@crowdtrace.example", timeout);
+    @Test
+    void sendsAreCountedByOutcome() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        String url = serve(exchange -> {
+            exchange.sendResponseHeaders(calls.getAndIncrement() == 0 ? 200 : 500, -1);
+            exchange.close();
+        });
+        ResendEmailService service = adapter(url, Duration.ofSeconds(2));
+
+        service.send("a@example.com", "s", "h");
+        assertThatThrownBy(() -> service.send("a@example.com", "s", "h")).isInstanceOf(EmailDeliveryException.class);
+        assertThatThrownBy(() -> adapter("http://127.0.0.1:9/emails", Duration.ofSeconds(1))
+                .send("a@example.com", "s", "h")).isInstanceOf(EmailDeliveryException.class);
+
+        assertThat(meters.get(ResendEmailService.SENDS_COUNTER).tag("outcome", "sent").counter().count()).isEqualTo(1);
+        assertThat(meters.get(ResendEmailService.SENDS_COUNTER).tag("outcome", "failed").counter().count()).isEqualTo(2);
+    }
+
+    private ResendEmailService adapter(String url, Duration timeout) {
+        return new ResendEmailService(url, "key-123", "noreply@crowdtrace.example", timeout, meters);
     }
 
     private String serve(com.sun.net.httpserver.HttpHandler handler) throws IOException {
