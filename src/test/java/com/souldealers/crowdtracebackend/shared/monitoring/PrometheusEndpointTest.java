@@ -40,6 +40,14 @@ class PrometheusEndpointTest {
         @Autowired private DependencySampler sampler;
 
         @Test
+        void requestLatencyHasHistogramBucketsForThePercentilePanel() throws Exception {
+            mvc.perform(get("/api/public/cases")).andExpect(status().isOk());
+
+            mvc.perform(get(PATH).header(HttpHeaders.AUTHORIZATION, basic("prometheus", "s3cret-scrape-token")))
+                    .andExpect(content().string(containsString("http_server_requests_seconds_bucket{")));
+        }
+
+        @Test
         void sampledDatabaseHealthIsScraped() throws Exception {
             sampler.sample();
 

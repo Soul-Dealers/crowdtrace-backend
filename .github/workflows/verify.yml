@@ -36,6 +36,13 @@ jobs:
       # Fail if the filter silently matched nothing.
       - run: ls target/surefire-reports/TEST-*S3FileStorageTest.xml
 
+  monitoring-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Builds the app image, starts it with Prometheus and Grafana, and checks scraping, provisioning and alerts.
+      - run: ops/monitoring/smoke.sh
+
   web:
     runs-on: ubuntu-latest
     steps:
