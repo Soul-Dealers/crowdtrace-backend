@@ -44,3 +44,10 @@ crowdtrace:
   web:
     # Links in emails point here. Override with CROWDTRACE_WEB_BASE_URL.
     base-url: ${CROWDTRACE_WEB_BASE_URL:https://ovrhr.akato.dev}
+
+# JWT signing key, base64 of at least 32 random bytes (openssl rand -base64 48).
+secret-key: ${JWT_SECRET}
+
+# OTP code hashing key, base64 of at least 32 random bytes.
+otp:
+  hmac-secret: ${OTP_HMAC_SECRET}
