@@ -4,7 +4,9 @@ import com.souldealers.crowdtracebackend.modules.casefile.RetentionMode;
 import com.souldealers.crowdtracebackend.modules.casefile.RetentionRunCounts;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +19,9 @@ import java.util.UUID;
 
 /**
  * Records each retention run in {@code retention_runs} and reports the latest DELETE run as two gauges. The gauges
- * read the table on every scrape, so all instances agree and a restart loses nothing. DRY_RUN rows never move them:
+ * are sampled from the table every 30 s and after each run (CT-038), never on a scrape, so all instances agree, a
+ * restart loses nothing, and a dead database cannot stall a scrape; they read NaN until the first sample and keep
+ * their last value while the database is unreachable. DRY_RUN rows never move them:
  * a clean preview run cannot hide a failed deletion. A DRY_RUN row holds the would-clean count in {@code scanned}
  * and zeros elsewhere: nothing was skipped, because nothing was attempted.
  */
@@ -27,12 +31,14 @@ class RetentionRunLog {
     static final String SUCCESS_GAUGE = "retention.last_run.success_timestamp";
 
     private final JdbcTemplate jdbc;
+    private volatile double failed = Double.NaN;
+    private volatile double success = Double.NaN;
 
     RetentionRunLog(JdbcTemplate jdbc, MeterRegistry meters) {
         this.jdbc = jdbc;
-        Gauge.builder(FAILED_GAUGE, this, RetentionRunLog::lastDeleteFailed)
+        Gauge.builder(FAILED_GAUGE, this, log -> log.failed)
                 .description("1 if the latest retention DELETE run failed, else 0").register(meters);
-        Gauge.builder(SUCCESS_GAUGE, this, RetentionRunLog::lastDeleteSuccess)
+        Gauge.builder(SUCCESS_GAUGE, this, log -> log.success)
                 .description("Epoch seconds (UTC) of the latest successful retention DELETE run, 0 if none")
                 .register(meters);
     }
@@ -47,6 +53,17 @@ class RetentionRunLog {
                 Timestamp.valueOf(finishedAt), counts.scanned(), counts.cleaned(),
                 mode == RetentionMode.DRY_RUN ? 0 : counts.skipped(), counts.failed(),
                 counts.objectsDeleted(), counts.objectsFailed(), outcome.name());
+    }
+
+    @Scheduled(fixedDelayString = "${crowdtrace.monitoring.sample-interval:PT30S}")
+    void refresh() {
+        try {
+            double latestFailed = lastDeleteFailed();
+            success = lastDeleteSuccess();
+            failed = latestFailed;
+        } catch (DataAccessException e) {
+            // Keep the last values; the database alert reports the outage.
+        }
     }
 
     private double lastDeleteFailed() {

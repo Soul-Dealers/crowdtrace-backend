@@ -8,6 +8,7 @@ import com.souldealers.crowdtracebackend.modules.casefile.RetentionReason;
 import com.souldealers.crowdtracebackend.modules.casefile.RetentionRunCounts;
 import com.souldealers.crowdtracebackend.shared.config.CorrelationIdFilter;
 import com.zaxxer.hikari.HikariDataSource;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -42,6 +43,7 @@ import java.util.stream.Collectors;
 class RetentionJob {
     /** Advisory lock key: the ASCII of "retent". */
     static final long LOCK_KEY = 0x726574656E74L;
+    static final String MODE_GAUGE = "crowdtrace.retention.mode";
     private static final String MDC_KEY = CorrelationIdFilter.CORRELATION_ID_MDC_KEY;
 
     private final CaseRetentionService service;
@@ -59,6 +61,10 @@ class RetentionJob {
         this.clock = clock;
         this.meters = meters;
         this.mode = mode;
+        for (RetentionMode each : RetentionMode.values()) {
+            Gauge.builder(MODE_GAUGE, this, job -> job.mode == each ? 1 : 0)
+                    .tag("mode", each.name()).description("1 for the configured retention mode").register(meters);
+        }
     }
 
     @Scheduled(cron = "${crowdtrace.retention.cron:0 30 3 * * *}")
@@ -133,6 +139,7 @@ class RetentionJob {
                         RetentionRunOutcome outcome) {
         try {
             runLog.record(runId, runMode, startedAt, LocalDateTime.now(clock), counts, outcome);
+            runLog.refresh(); // alerts see this run now, not at the next sample
         } catch (RuntimeException e) {
             log.error("Retention run could not be recorded: run={} cause={}", runId, e.getClass().getSimpleName());
         }

@@ -234,4 +234,13 @@ class RetentionJobTest extends CasePostgresTestSupport {
 
         assertThat(output.getOut()).contains("Retention run").doesNotContain("Sister", "Asthma", storageKey);
     }
+
+    @Test
+    void modeGaugeMarksOnlyTheConfiguredMode() {
+        ReflectionTestUtils.setField(job, "mode", RetentionMode.DELETE);
+
+        assertThat(meters.get(RetentionJob.MODE_GAUGE).tag("mode", "DELETE").gauge().value()).isEqualTo(1.0);
+        assertThat(meters.get(RetentionJob.MODE_GAUGE).tag("mode", "DRY_RUN").gauge().value()).isZero();
+        assertThat(meters.get(RetentionJob.MODE_GAUGE).tag("mode", "OFF").gauge().value()).isZero();
+    }
 }
