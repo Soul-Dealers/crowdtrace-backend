@@ -17,7 +17,7 @@ dependency (database, S3, Resend) failed or the app did. No secrets or personal 
 
 ## Goals
 
-- Metrics in Prometheus format, readable only from inside the server.
+- Metrics in Prometheus format, readable only with the scrape token.
 - A health signal per dependency: database, S3, email.
 - Alerts for: app down, 5xx error rate, database down, S3 down, email sends failing, notification retries
   exhausted, retention run failed, retention not succeeding for over a day while deleting.
@@ -41,11 +41,12 @@ dependency (database, S3, Resend) failed or the app did. No secrets or personal 
 ### App
 
 - Add `micrometer-registry-prometheus`.
-- Actuator moves to its own port, `management.server.port: 8081`, exposing `health` and `prometheus`, with health
-  details shown (the port is never published outside the server). Port 8080 serves only the API.
-  The container healthcheck and the external uptime check change accordingly (below). Spring Security permits
-  anonymous `/actuator/health/**` and `/actuator/prometheus`; that is safe only because 8081 is reachable solely on
-  the Docker network, so a test asserts 8080 returns 404 for `/actuator/**`.
+- Actuator stays on 8080: the public liveness and readiness probes (and their OpenAPI entries and tests) are an
+  existing contract. `/actuator/prometheus` is exposed but answers only a request carrying the scrape token
+  (`Authorization: Basic` with user `prometheus` and `MONITORING_SCRAPE_TOKEN`, compared in constant time); without
+  a configured token it is 404. Health details stay hidden publicly; dependency status reaches operators through
+  the gauges below. (Ruling 2026-12-03: replaces the earlier "management port 8081" idea, which would have broken
+  the probe contract.)
 - **S3 health:** a `HealthIndicator` named `s3` that does `HeadBucket` with a short timeout. Not part of readiness:
   without S3 the app still serves search and details, so taking it out of rotation would make things worse.
 - **Sampled, never on the scrape path:** a `@Scheduled` sampler (every 30 s, each check with a 5 s timeout)
@@ -64,7 +65,7 @@ dependency (database, S3, Resend) failed or the app did. No secrets or personal 
 
 ### Monitoring stack (`ops/monitoring/`)
 
-- `docker-compose.monitoring.yaml`, used with the production compose file: `prometheus` (scrapes `app:8081`
+- `docker-compose.monitoring.yaml`, used with the production compose file: `prometheus` (scrapes `app:8080/actuator/prometheus` with the token
   every 15 s, 30-day retention, no published port) and `grafana` (published on `127.0.0.1:3001` only; operators
   reach it through an SSH tunnel; admin password from env).
 - Grafana provisioning files: Prometheus datasource, one "CrowdTrace overview" dashboard (dependency status,
@@ -92,7 +93,7 @@ dependency (database, S3, Resend) failed or the app did. No secrets or personal 
 ### Tests
 
 - Sampler: values refresh on schedule; a DB that hangs past the timeout marks `db` down without blocking.
-- Security: anonymous scrape of 8081 works; `/actuator/**` on 8080 is 404.
+- Security: scrape with the token → 200; no token, wrong token, or no token configured → 401/404.
 
 - S3 indicator: up against the in-memory/fake storage, down when HeadBucket throws.
 - Dependency gauge reflects indicator state; email counter counts sent and failed.

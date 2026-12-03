@@ -15,7 +15,7 @@ contact points from files under `ops/monitoring/`.
 
 ## Global Constraints
 
-- Port 8080 must not serve `/actuator/**`; 8081 serves `health` and `prometheus` anonymously.
+- `/actuator/prometheus` answers only Basic `prometheus:<MONITORING_SCRAPE_TOKEN>`; 404 when no token is configured. Probes unchanged.
 - Metric names: `crowdtrace.dependency.up{dependency=db|s3}`, `crowdtrace.monitoring.sampled_at`,
   `crowdtrace.retention.mode{mode}`, `crowdtrace.email.sends{outcome=sent|failed}`; existing
   `notification.deliveries.exhausted`, `retention.last_run.failed`, `retention.last_run.success_timestamp`.
@@ -32,12 +32,10 @@ contact points from files under `ops/monitoring/`.
 
 ---
 
-### Task 1: Management port and Prometheus endpoint
-**Files:** `pom.xml`, `application.yaml`, `SecurityConfig.java`; Test: `ManagementEndpointTest` (RANDOM_PORT, `management.server.port=0`).
-- [ ] Test: anonymous GET `http://localhost:{mgmt}/actuator/prometheus` → 200 containing `notification_deliveries_exhausted`; `/actuator/health` on mgmt → 200 with `components`; GET `/actuator/prometheus` and `/actuator/health` on the app port → 404.
-- [ ] Run, expect FAIL (no prometheus endpoint).
-- [ ] Add `micrometer-registry-prometheus`; `management.server.port: ${MANAGEMENT_PORT:8081}`, exposure `health,prometheus`, `show-details: always`; permit `/actuator/**` in `SecurityConfig` (comment: reachable only on the management port). Update `RouteAuthorizationMatrixTest`/docker healthcheck if they reference actuator paths.
-- [ ] Run, expect PASS. Commit `feat(ops): serve metrics and health on an internal management port [CT-038]`.
+### Task 1: Token-protected Prometheus endpoint
+**Files:** `pom.xml`, `application.yaml`, `SecurityConfig.java`, create `shared/monitoring/ScrapeTokenFilter.java`; Test: `PrometheusEndpointTest`.
+- [ ] Test: with token configured, Basic `prometheus:<token>` → 200 containing `notification_deliveries_exhausted`; no header / wrong token → 401; `HealthEndpointTest` untouched and still green. Second context with no token → 404 even with a header.
+- [ ] Run, expect FAIL. Implement (registry dependency, exposure `health,prometheus`, permit `/actuator/prometheus` in security, filter does the token check). PASS. Commit `feat(ops): expose Prometheus metrics behind a scrape token [CT-038]`.
 
 ### Task 2: S3 health and dependency sampler
 **Files:** Create `casefile/internal/storage/S3HealthIndicator.java` (bean only with `S3FileStorage`), `shared/monitoring/DependencySampler.java`; Test: `S3HealthIndicatorTest`, `DependencySamplerTest`.

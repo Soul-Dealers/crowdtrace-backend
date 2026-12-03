@@ -62,6 +62,10 @@ controlled pilot and public launch.
 - **Acceptance criteria:** Operators can distinguish dependency failure from application failure; no secrets
   or unnecessary personal data appear in logs; runbooks cover launch, rollback, incident, and retention recovery.
 - **Tests:** Health degradation, redacted-log, failed-provider, and runbook smoke-check verification.
+- **Delivery:** part 1 (metrics, dependency health, alerts, monitoring stack, redacted-log and monitoring smoke
+  tests) per `docs/superpowers/specs/2026-12-03-ct038-observability-design.md`; part 2 adds the runbooks
+  (launch, rollback, incident, retention recovery, moderator, environment, UptimeRobot and Healthchecks.io setup)
+  and their smoke check. Tick CT-038 after part 2.
 
 ### CT-039 — Execute security, privacy, performance, failure-path, and release verification
 
