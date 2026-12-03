@@ -4,46 +4,44 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
-import org.springframework.stereotype.Component;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Base64;
+import java.util.List;
 
 /**
- * Guards the Prometheus endpoint, which Spring Security leaves open: only Basic {@code prometheus:<token>} reads it,
- * and with no token configured it does not exist. The public health probes are untouched.
+ * Authenticates Prometheus: a request carrying Basic {@code prometheus:<token>} gets the {@link #AUTHORITY} that
+ * Spring Security requires for {@code /actuator/prometheus}. It only grants; Security decides which requests reach
+ * the endpoint, so encoded or otherwise unusual spellings of the path cannot skip the check. With no token
+ * configured nothing is ever granted, and the grant applies only to that endpoint: the token is not a login. Added to the security chain, not registered as a servlet filter.
  */
-@Component
-class ScrapeTokenFilter extends OncePerRequestFilter {
-    static final String PATH = "/actuator/prometheus";
+public class ScrapeTokenFilter extends OncePerRequestFilter {
+    public static final String AUTHORITY = "SCRAPE_METRICS";
+    public static final String PATH = "/actuator/prometheus";
+    /** Security's own matcher for the endpoint, so the grant is scoped exactly as the authorization rule is. */
+    private static final RequestMatcher ENDPOINT = PathPatternRequestMatcher.withDefaults().matcher(PATH);
     private final byte[] expected;
 
-    ScrapeTokenFilter(@Value("${crowdtrace.monitoring.scrape-token:}") String token) {
-        this.expected = token.isBlank() ? null : header(token).getBytes(StandardCharsets.UTF_8);
-    }
-
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !PATH.equals(request.getRequestURI());
+    public ScrapeTokenFilter(String token) {
+        this.expected = token == null || token.isBlank() ? null : header(token).getBytes(StandardCharsets.UTF_8);
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        if (expected == null) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            return;
-        }
         String given = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (given == null || !MessageDigest.isEqual(expected, given.getBytes(StandardCharsets.UTF_8))) {
-            response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"metrics\"");
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
+        if (expected != null && given != null && ENDPOINT.matches(request) && MessageDigest.isEqual(expected, given.getBytes(StandardCharsets.UTF_8))) {
+            SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                    "prometheus", null, List.of(new SimpleGrantedAuthority(AUTHORITY))));
         }
         chain.doFilter(request, response);
     }

@@ -1,7 +1,9 @@
 ## Unreleased
 
 - CT-038 (part 1 of 2, observability): `/actuator/prometheus` serves Prometheus metrics only to Basic
-  `prometheus:<MONITORING_SCRAPE_TOKEN>` (constant-time check) and does not exist when no token is set; the public
+  `prometheus:<MONITORING_SCRAPE_TOKEN>` (constant-time check; Spring Security enforces a scrape-only authority on
+  that path, so encoded path variants cannot skip it and the token is not a login elsewhere) and refuses every
+  request when no token is set. Scheduled jobs get a pool of 4 threads; the public
   liveness and readiness probes are unchanged. A sampler (every 30 s, 5 s timeout per check, never on the scrape
   path) publishes `crowdtrace.dependency.up{dependency=db|s3}` and `crowdtrace.monitoring.sampled_at`; the new `s3`
   health check does HeadBucket (needs `s3:ListBucket`). Retention gauges are now sampled the same way and refreshed

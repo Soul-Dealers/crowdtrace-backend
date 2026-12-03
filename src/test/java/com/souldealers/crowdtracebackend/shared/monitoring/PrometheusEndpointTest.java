@@ -10,8 +10,11 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.charset.StandardCharsets;
+import java.net.URI;
 import java.util.Base64;
+import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -19,6 +22,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class PrometheusEndpointTest {
     static final String PATH = "/actuator/prometheus";
+    /** Spellings that can reach the same endpoint; none may bypass the token (CT-038 review finding). */
+    static final List<String> VARIANTS = List.of("/actuator/%70rometheus", "/actuator/prometheus/",
+            "/actuator/prometheus;jsessionid=x", "/actuator//prometheus", "/actuator/./prometheus");
+
+    static void assertNoMetricsWithoutToken(MockMvc mvc) throws Exception {
+        for (String variant : VARIANTS) {
+            int status = mvc.perform(get(URI.create(variant))).andReturn().getResponse().getStatus();
+            assertThat(status).as(variant).isNotEqualTo(200);
+        }
+    }
 
     static String basic(String user, String password) {
         return "Basic " + Base64.getEncoder().encodeToString((user + ":" + password).getBytes(StandardCharsets.UTF_8));
@@ -69,6 +82,17 @@ class PrometheusEndpointTest {
         }
 
         @Test
+        void theScrapeTokenIsNotALoginAnywhereElse() throws Exception {
+            mvc.perform(get("/api/v1/auth/me").header(HttpHeaders.AUTHORIZATION, basic("prometheus", "s3cret-scrape-token")))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        @Test
+        void pathVariantsNeedTheTokenToo() throws Exception {
+            assertNoMetricsWithoutToken(mvc);
+        }
+
+        @Test
         void publicHealthStillHidesDetails() throws Exception {
             mvc.perform(get("/actuator/health")).andExpect(status().isUnauthorized());
         }
@@ -80,10 +104,12 @@ class PrometheusEndpointTest {
         @Autowired private MockMvc mvc;
 
         @Test
-        void metricsAreNotServedAtAll() throws Exception {
+        void metricsAreNeverServed() throws Exception {
+            // Without a configured token no credential is accepted (401; was 404 before the CT-038 review fix).
             mvc.perform(get(PATH).header(HttpHeaders.AUTHORIZATION, basic("prometheus", "")))
-                    .andExpect(status().isNotFound());
-            mvc.perform(get(PATH)).andExpect(status().isNotFound());
+                    .andExpect(status().isUnauthorized());
+            mvc.perform(get(PATH)).andExpect(status().isUnauthorized());
+            assertNoMetricsWithoutToken(mvc);
         }
     }
 }

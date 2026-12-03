@@ -43,8 +43,10 @@ dependency (database, S3, Resend) failed or the app did. No secrets or personal 
 - Add `micrometer-registry-prometheus`.
 - Actuator stays on 8080: the public liveness and readiness probes (and their OpenAPI entries and tests) are an
   existing contract. `/actuator/prometheus` is exposed but answers only a request carrying the scrape token
-  (`Authorization: Basic` with user `prometheus` and `MONITORING_SCRAPE_TOKEN`, compared in constant time); without
-  a configured token it is 404. Health details stay hidden publicly; dependency status reaches operators through
+  (`Authorization: Basic` with user `prometheus` and `MONITORING_SCRAPE_TOKEN`, compared in constant time). The
+  token grants a scrape-only authority on that path and Spring Security enforces it, so encoded or odd spellings
+  of the path cannot skip the check and the token is not a login elsewhere; without a configured token every
+  request is refused (401). Health details stay hidden publicly; dependency status reaches operators through
   the gauges below. (Ruling 2026-12-03: replaces the earlier "management port 8081" idea, which would have broken
   the probe contract.)
 - **S3 health:** a `HealthIndicator` named `s3` that does `HeadBucket` with a short timeout. Not part of readiness:
@@ -93,13 +95,16 @@ dependency (database, S3, Resend) failed or the app did. No secrets or personal 
 ### Tests
 
 - Sampler: values refresh on schedule; a DB that hangs past the timeout marks `db` down without blocking.
-- Security: scrape with the token → 200; no token, wrong token, or no token configured → 401/404.
+- Security: scrape with the token → 200; no token, wrong token, no token configured, encoded path variants, or
+  the token on another endpoint → never served.
 
 - S3 indicator: up against the in-memory/fake storage, down when HeadBucket throws.
 - Dependency gauge reflects indicator state; email counter counts sent and failed.
 - `/actuator/prometheus` on the management port lists the gauges; port 8080 returns 404 for `/actuator/**`.
-- Redacted-log test: capture logs across signup + OTP, login, password reset, case submission and a failing
-  email send; assert none contain the test email, OTP, JWT, password or phone number.
+- Redacted-log test: capture logs across signup + OTP, login, password reset and case submission with DEBUG on;
+  assert none contain the test email, OTP, JWT, password or sensitive case details. A failing email send is
+  covered by the existing `ResendNotificationLoggingTest.providerFailureLogsNoRecipientOrProviderBody`
+  (real provider failure through the real logging caller, sentinel values).
 - Monitoring config smoke check: `promtool check config` and a Grafana provisioning load, run in CI with Docker
   (tagged `docker`, like the existing S3 test).
 

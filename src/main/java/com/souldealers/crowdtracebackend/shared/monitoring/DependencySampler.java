@@ -24,8 +24,10 @@ import java.util.concurrent.TimeoutException;
 
 /**
  * Turns the database and S3 health checks into gauges off the scrape path, so a hung dependency can neither stall
- * a Prometheus scrape nor hold the shared scheduler thread for longer than the timeout. A gauge reads NaN until
- * its first sample; a dependency without a health check (S3 when files are kept in memory) has no series.
+ * a Prometheus scrape nor hold the shared scheduler thread for longer than the timeout. One worker per dependency;
+ * a check still stuck from an earlier sample is not started again and counts as down. A dependency gauge reads NaN
+ * until its first sample; {@code sampled_at} starts at 0 so "Monitoring stale" fires if sampling never runs. A
+ * dependency without a health check (S3 when files are kept in memory) has no series.
  */
 @Component
 @Slf4j
@@ -38,9 +40,11 @@ class DependencySampler {
     private final Map<String, Double> up = new java.util.concurrent.ConcurrentHashMap<>();
     private final Clock clock;
     private final Duration timeout;
-    private final ExecutorService executor = Executors.newCachedThreadPool(Thread.ofPlatform()
+    /** Dependencies whose check thread is still inside health(); a cancelled future is "done" while it is not. */
+    private final java.util.Set<String> running = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final ExecutorService executor = Executors.newFixedThreadPool(DEPENDENCIES.size(), Thread.ofPlatform()
             .name("dependency-check-", 0).daemon(true).factory());
-    private volatile double sampledAt = Double.NaN;
+    private volatile double sampledAt = 0;
 
     @Autowired
     DependencySampler(HealthContributorRegistry health, MeterRegistry meters, Clock clock,
@@ -67,8 +71,29 @@ class DependencySampler {
         sampledAt = clock.instant().getEpochSecond();
     }
 
+    @jakarta.annotation.PreDestroy
+    void close() {
+        executor.shutdownNow();
+    }
+
     private boolean isUp(String name, HealthIndicator check) {
-        Future<Status> status = executor.submit(() -> check.health(false).getStatus());
+        if (!running.add(name)) {
+            log.warn("Dependency health check still running from an earlier sample: dependency={}", name);
+            return false;
+        }
+        Future<Status> status;
+        try {
+            status = executor.submit(() -> {
+                try {
+                    return check.health(false).getStatus();
+                } finally {
+                    running.remove(name);
+                }
+            });
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            running.remove(name);
+            return false;
+        }
         try {
             return Status.UP.equals(status.get(timeout.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS));
         } catch (TimeoutException e) {

@@ -82,4 +82,38 @@ class DependencySamplerTest {
 
         assertThat(meters.find(DependencySampler.UP_GAUGE).tag("dependency", "s3").gauge()).isNull();
     }
+
+    @Test
+    void neverSampledReadsAsEpochZeroSoTheStaleAlertCanFire() {
+        when(health.getContributor("db")).thenReturn((HealthIndicator) () -> Health.up().build());
+        sampler();
+
+        assertThat(meters.get(DependencySampler.SAMPLED_AT_GAUGE).gauge().value()).isZero();
+    }
+
+    @Test
+    void aCheckStillRunningIsNotStartedAgain() {
+        java.util.concurrent.atomic.AtomicInteger started = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        when(health.getContributor("db")).thenReturn((HealthIndicator) () -> {
+            started.incrementAndGet();
+            while (true) { // ignores interruption, like a blocked socket read
+                try {
+                    if (release.await(10, java.util.concurrent.TimeUnit.SECONDS)) return Health.up().build();
+                } catch (InterruptedException ignored) {
+                    // keep blocking
+                }
+            }
+        });
+        DependencySampler sampler = sampler();
+
+        sampler.sample();
+        sampler.sample();
+        sampler.sample();
+
+        assertThat(started).hasValue(1);
+        assertThat(up("db")).isZero();
+        release.countDown();
+        sampler.close();
+    }
 }

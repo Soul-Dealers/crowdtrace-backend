@@ -1,4 +1,10 @@
 spring:
+  task:
+    scheduling:
+      pool:
+        # Retention, notification retries and the CT-038 samplers run on their own threads, so one stuck job
+        # (a sampler waiting on a dead database) cannot stop the others.
+        size: 4
   jpa:
     properties:
       # Return the committed intake connection before AFTER_COMMIT starts REQUIRES_NEW detection.

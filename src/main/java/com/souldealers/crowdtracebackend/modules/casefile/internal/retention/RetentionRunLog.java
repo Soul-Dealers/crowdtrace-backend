@@ -6,11 +6,16 @@ import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.PreparedStatementCreator;
+import org.springframework.jdbc.core.SqlProvider;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -66,17 +71,38 @@ class RetentionRunLog {
         }
     }
 
+    /** Sampling queries give up after this long, so a stalled database cannot hold the scheduler. */
+    static final int QUERY_TIMEOUT_SECONDS = 5;
+
+    private <T> List<T> sample(String sql, Class<T> type) {
+        return jdbc.query(new TimedQuery(sql), (rs, row) -> rs.getObject(1, type));
+    }
+
+    private record TimedQuery(String sql) implements PreparedStatementCreator, SqlProvider {
+        @Override
+        public PreparedStatement createPreparedStatement(Connection connection) throws SQLException {
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
+            return statement;
+        }
+
+        @Override
+        public String getSql() {
+            return sql;
+        }
+    }
+
     private double lastDeleteFailed() {
-        List<String> latest = jdbc.queryForList("""
+        List<String> latest = sample("""
                 SELECT outcome FROM retention_runs WHERE mode = 'DELETE'
                 ORDER BY finished_at DESC, seq DESC LIMIT 1""", String.class);
         return !latest.isEmpty() && latest.getFirst().equals(RetentionRunOutcome.FAILED.name()) ? 1 : 0;
     }
 
     private double lastDeleteSuccess() {
-        Timestamp at = jdbc.queryForObject("""
+        Timestamp at = sample("""
                 SELECT MAX(finished_at) FROM retention_runs WHERE mode = 'DELETE' AND outcome = 'SUCCEEDED'""",
-                Timestamp.class);
+                Timestamp.class).getFirst();
         return at == null ? 0 : at.toLocalDateTime().toEpochSecond(ZoneOffset.UTC);
     }
 }
