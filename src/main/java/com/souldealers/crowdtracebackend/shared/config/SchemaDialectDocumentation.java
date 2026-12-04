@@ -25,6 +25,8 @@ import java.util.Set;
  * <li>Timestamps are {@code LocalDateTime} written in UTC without an offset, which is not an RFC 3339
  * {@code date-time}; they are documented as {@code local-date-time} with a pattern. An Instant is marked
  * {@link #WITH_OFFSET} and stays a {@code date-time}.</li>
+ * <li>Jackson writes every property, null or not, so every property of a success body is required. This is what
+ * lets the breaking-change check report a removed field.</li>
  * </ul>
  */
 @Component
@@ -57,6 +59,17 @@ class SchemaDialectDocumentation implements OpenApiCustomizer {
         if (openApi.getPaths() == null) {
             return;
         }
+        Set<Schema<?>> required = Collections.newSetFromMap(new IdentityHashMap<>());
+        openApi.getPaths().forEach((path, item) -> item.readOperations().forEach(operation -> {
+            if (path.startsWith("/api/") && operation.getResponses() != null) {
+                operation.getResponses().forEach((status, response) -> {
+                    if (status.startsWith("2") && response.getContent() != null) {
+                        response.getContent().values().forEach(media -> requireAll(media.getSchema(),
+                                openApi.getComponents().getSchemas(), required));
+                    }
+                });
+            }
+        }));
         openApi.getPaths().values().forEach(item -> item.readOperations().forEach(operation -> {
             if (operation.getParameters() != null) {
                 operation.getParameters().forEach(p -> p.setSchema(fix(p.getSchema(), seen)));
@@ -73,6 +86,33 @@ class SchemaDialectDocumentation implements OpenApiCustomizer {
                 });
             }
         }));
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void requireAll(Schema schema, Map<String, Schema> components, Set<Schema<?>> seen) {
+        if (schema != null && schema.get$ref() != null) {
+            schema = components.get(schema.get$ref().substring(schema.get$ref().lastIndexOf('/') + 1));
+        }
+        if (schema == null || !seen.add(schema)) {
+            return;
+        }
+        if (schema.getProperties() != null) {
+            Set<String> names = new LinkedHashSet<>(schema.getRequired() == null ? List.of() : schema.getRequired());
+            names.addAll(schema.getProperties().keySet());
+            schema.setRequired(new ArrayList<>(names));
+            for (Object property : schema.getProperties().values()) {
+                requireAll((Schema) property, components, seen);
+            }
+        }
+        requireAll(schema.getItems(), components, seen);
+        if (schema.getAdditionalProperties() instanceof Schema values) {
+            requireAll(values, components, seen);
+        }
+        for (List<Schema> group : new List[] {schema.getAllOf(), schema.getAnyOf(), schema.getOneOf()}) {
+            if (group != null) {
+                group.forEach(member -> requireAll(member, components, seen));
+            }
+        }
     }
 
     private void fixContent(Content content, Set<Schema<?>> seen) {

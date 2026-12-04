@@ -1,0 +1,37 @@
+name: API contract
+
+# Fails a PR whose docs/api/openapi.json breaks existing clients of the base branch's contract. A breaking change
+# that was reviewed and agreed with the frontend passes once the PR carries the label api-breaking-approved.
+on:
+  pull_request:
+    branches: [main, dev]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  breaking-changes:
+    runs-on: ubuntu-latest
+    env:
+      OASDIFF_VERSION: 1.41.0
+      OASDIFF_SHA256: 96365453163118e6503eb71742643d9ee67f91aedbaadd1a1ce9c6213e3b71c7
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Install oasdiff
+        run: |
+          curl -fsSL -o oasdiff.tar.gz \
+            "https://github.com/oasdiff/oasdiff/releases/download/v${OASDIFF_VERSION}/oasdiff_${OASDIFF_VERSION}_linux_amd64.tar.gz"
+          echo "${OASDIFF_SHA256}  oasdiff.tar.gz" | sha256sum -c -
+          tar -xzf oasdiff.tar.gz oasdiff
+      # The checkout is the PR merged into the base branch, so it is compared with the base branch as it is now.
+      - name: Compare with the base branch
+        env:
+          BASE: ${{ github.base_ref }}
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'api-breaking-approved') }}
+        run: .github/scripts/api-breaking-changes.sh ./oasdiff

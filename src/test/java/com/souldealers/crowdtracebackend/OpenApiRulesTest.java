@@ -234,6 +234,68 @@ class OpenApiRulesTest {
         assertThat(schemas.at("/UserApiResponse/properties/errors/type").toString()).contains("null");
     }
 
+    /**
+     * Jackson writes every property, null or not, so a success body always carries all of them. Listing them as
+     * required is what lets the breaking-change check report a removed field.
+     */
+    @Test
+    void successBodiesRequireEveryProperty() {
+        List<String> optional = new ArrayList<>();
+        Set<JsonNode> seen = new HashSet<>();
+        forEachOperation((route, op) -> {
+            if (!route.contains(" /api/")) return;
+            op.path("responses").properties().forEach(e -> {
+                if (e.getKey().startsWith("2")) {
+                    resolve(e.getValue()).path("content").values()
+                            .forEach(media -> collectOptional(media.path("schema"), route, seen, optional));
+                }
+            });
+        });
+        assertThat(seen).hasSizeGreaterThan(50);
+        assertThat(optional).isEmpty();
+    }
+
+    /** Requiring every property of a success body would wrongly tighten a request body sharing its schema. */
+    @Test
+    void requestBodiesAndSuccessBodiesShareNoSchema() {
+        Set<String> requests = new HashSet<>();
+        Set<String> successes = new HashSet<>();
+        forEachOperation((route, op) -> {
+            collectRefs(op.path("requestBody"), requests);
+            op.path("responses").properties().forEach(e -> {
+                if (e.getKey().startsWith("2")) collectRefs(resolve(e.getValue()), successes);
+            });
+        });
+        assertThat(requests).isNotEmpty();
+        requests.retainAll(successes);
+        assertThat(requests).isEmpty();
+    }
+
+    private void collectRefs(JsonNode node, Set<String> refs) {
+        if (node.isObject()) {
+            if (node.has("$ref") && refs.add(node.get("$ref").asString())) collectRefs(resolve(node), refs);
+            node.values().forEach(child -> collectRefs(child, refs));
+        } else if (node.isArray()) {
+            node.forEach(child -> collectRefs(child, refs));
+        }
+    }
+
+    private void collectOptional(JsonNode schema, String at, Set<JsonNode> seen, List<String> optional) {
+        JsonNode resolved = resolve(schema);
+        if (!resolved.isObject() || !seen.add(resolved)) return;
+        Set<String> required = new HashSet<>();
+        resolved.path("required").forEach(n -> required.add(n.asString()));
+        resolved.path("properties").properties().forEach(e -> {
+            if (!required.contains(e.getKey())) optional.add(at + " " + e.getKey());
+            collectOptional(e.getValue(), at + " " + e.getKey(), seen, optional);
+        });
+        collectOptional(resolved.path("items"), at + "[]", seen, optional);
+        collectOptional(resolved.path("additionalProperties"), at + "{}", seen, optional);
+        for (String group : List.of("anyOf", "oneOf", "allOf")) {
+            resolved.path(group).forEach(member -> collectOptional(member, at, seen, optional));
+        }
+    }
+
     @Test
     void everyReferenceResolves() {
         List<String> broken = new ArrayList<>();

@@ -57,11 +57,16 @@ describe('target links', () => {
   const row = (over: Partial<AuditRow>): AuditRow => ({
     id: 1,
     occurredAt: '2026-11-01T12:00:00',
+    actorId: null,
+    actorEmail: null,
     actorRole: 'SUPER_ADMIN',
     action: 'CASE.APPROVED',
     targetType: 'CASE',
     targetId: 5,
+    targetEmail: null,
     metadata: {},
+    correlationId: null,
+    correctedBy: null,
     ...over,
   });
 

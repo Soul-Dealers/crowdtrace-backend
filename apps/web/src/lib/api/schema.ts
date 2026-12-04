@@ -1186,30 +1186,30 @@ export interface components {
       photoFileIds: number[];
     };
     AdminAuditEventCursorResponse: {
-      content?: components['schemas']['AdminAuditEventResponse'][];
-      hasNext?: boolean;
-      nextCursor?: string | null;
+      content: components['schemas']['AdminAuditEventResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
       /** Format: int32 */
-      size?: number;
+      size: number;
     };
     /** @description Audit log cursor page */
     AdminAuditEventListResponse: {
-      data?: components['schemas']['AdminAuditEventCursorResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['AdminAuditEventCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     /** @description One audit event; actorEmail is null for the system actor */
     AdminAuditEventResponse: {
       action: string;
-      actorEmail?: string | null;
+      actorEmail: string | null;
       /** Format: int64 */
-      actorId?: number | null;
+      actorId: number | null;
       /** @enum {string} */
       actorRole: 'REGISTERED_USER' | 'MODERATOR' | 'SUPER_ADMIN' | 'SYSTEM';
       /** Format: int64 */
-      correctedBy?: number | null;
-      correlationId?: string | null;
+      correctedBy: number | null;
+      correlationId: string | null;
       /** Format: int64 */
       id: number;
       metadata: {
@@ -1221,17 +1221,17 @@ export interface components {
        */
       occurredAt: string;
       /** @description The target account's email, for USER targets only */
-      targetEmail?: string | null;
+      targetEmail: string | null;
       /** Format: int64 */
       targetId: number;
       targetType: string;
     };
     AdminCaseCursorResponse: {
-      content?: components['schemas']['AdminCaseListItem'][];
-      hasNext?: boolean;
-      nextCursor?: string | null;
+      content: components['schemas']['AdminCaseListItem'][];
+      hasNext: boolean;
+      nextCursor: string | null;
       /** Format: int32 */
-      size?: number;
+      size: number;
     };
     /** @description One admin case table row; carries no reporter identity or free-text details */
     AdminCaseListItem: {
@@ -1241,14 +1241,14 @@ export interface components {
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      approvedAt?: string | null;
+      approvedAt: string | null;
       /** @enum {string|null} */
-      caseStatus?: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED' | null;
+      caseStatus: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED' | null;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      closedAt?: string | null;
+      closedAt: string | null;
       duplicateFlag: boolean;
       fullName: string;
       /** @enum {string} */
@@ -1263,7 +1263,7 @@ export interface components {
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      resolvedAt?: string | null;
+      resolvedAt: string | null;
       /** @enum {string} */
       reviewStatus: 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'TAKEN_DOWN';
       /**
@@ -1279,48 +1279,48 @@ export interface components {
     };
     /** @description Admin case table cursor page */
     AdminCaseListResponse: {
-      data?: components['schemas']['AdminCaseCursorResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['AdminCaseCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     AdminCaseSummaryResponse: {
       /** Format: int32 */
-      age?: number;
-      duplicateFlag?: boolean;
-      fullName?: string;
+      age: number;
+      duplicateFlag: boolean;
+      fullName: string;
       /** Format: int64 */
-      id?: number;
-      priorityMinor?: boolean;
-      region?: string;
+      id: number;
+      priorityMinor: boolean;
+      region: string;
       /** @enum {string} */
-      reviewStatus?: 'SUBMITTED' | 'UNDER_REVIEW';
+      reviewStatus: 'SUBMITTED' | 'UNDER_REVIEW';
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      submittedAt?: string;
+      submittedAt: string;
     };
     /** @description The updated user */
     AdminUserApiResponse: {
-      data?: components['schemas']['AdminUserResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['AdminUserResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     AdminUserCursorResponse: {
-      content?: components['schemas']['AdminUserResponse'][];
-      hasNext?: boolean;
-      nextCursor?: string | null;
+      content: components['schemas']['AdminUserResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
       /** Format: int32 */
-      size?: number;
+      size: number;
     };
     /** @description Super Admin user cursor page */
     AdminUserListResponse: {
-      data?: components['schemas']['AdminUserCursorResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['AdminUserCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     AdminUserResponse: {
       /**
@@ -1338,55 +1338,55 @@ export interface components {
       status: 'PENDING_VERIFICATION' | 'ACTIVE' | 'SUSPENDED' | 'INACTIVE' | 'DEACTIVATED';
     };
     AdminVerificationDecisionResponse: {
-      data?: components['schemas']['AdminVerificationRequestResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['AdminVerificationRequestResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     AdminVerificationListResponse: {
-      data?: components['schemas']['AdminVerificationPageResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['AdminVerificationPageResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     AdminVerificationPageResponse: {
-      content?: components['schemas']['AdminVerificationRequestResponse'][];
-      last?: boolean;
+      content: components['schemas']['AdminVerificationRequestResponse'][];
+      last: boolean;
       /** Format: int32 */
-      page?: number;
+      page: number;
       /** Format: int32 */
-      size?: number;
+      size: number;
       /** Format: int64 */
-      totalElements?: number;
+      totalElements: number;
       /** Format: int32 */
-      totalPages?: number;
+      totalPages: number;
     };
     AdminVerificationRequestResponse: {
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      createdAt?: string;
-      displayName?: string;
-      evidenceReference?: string;
+      createdAt: string;
+      displayName: string;
+      evidenceReference: string;
       /** Format: int64 */
-      id?: number;
-      reviewNotes?: string | null;
+      id: number;
+      reviewNotes: string | null;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      reviewedAt?: string | null;
-      revocationNotes?: string | null;
+      reviewedAt: string | null;
+      revocationNotes: string | null;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      revokedAt?: string | null;
-      status?: string;
+      revokedAt: string | null;
+      status: string;
       /** Format: int64 */
-      userId?: number;
-      verificationType?: string;
+      userId: number;
+      verificationType: string;
     };
     /** @description Standard successful CrowdTrace response envelope. */
     ApiResponse: {
@@ -1404,10 +1404,10 @@ export interface components {
     AuditActionList: string[];
     /** @description Audit action codes, sorted */
     AuditActionListApiResponse: {
-      data?: components['schemas']['AuditActionList'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['AuditActionList'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     /** @description Safe file metadata; storage keys and checksums are never returned. */
     CaseFileMetadataResponse: {
@@ -1437,17 +1437,17 @@ export interface components {
     };
     /** @description Safe uploaded-file metadata */
     CaseFileUploadResponse: {
-      data?: components['schemas']['CaseFileMetadataResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['CaseFileMetadataResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     /** @description Case lifecycle mutation result */
     CaseLifecycleApiResponse: {
-      data?: components['schemas']['CaseLifecycleResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['CaseLifecycleResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     CaseLifecycleResponse: {
       /** Format: int64 */
@@ -1459,8 +1459,8 @@ export interface components {
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      closedAt?: string | null;
-      closingStatement?: string | null;
+      closedAt: string | null;
+      closingStatement: string | null;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
@@ -1470,15 +1470,15 @@ export interface components {
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      resolvedAt?: string | null;
+      resolvedAt: string | null;
       reviewStatus: string;
     };
     /** @description Photos added to a live case */
     CasePhotosAddedApiResponse: {
-      data?: components['schemas']['CasePhotosAddedResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['CasePhotosAddedResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     CasePhotosAddedResponse: {
       /**
@@ -1494,28 +1494,28 @@ export interface components {
     };
     /** @description Recorded review decision */
     CaseReviewDecisionApiResponse: {
-      data?: components['schemas']['CaseReviewDecisionResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['CaseReviewDecisionResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     CaseReviewDecisionResponse: {
       /** Format: int64 */
-      caseId?: number;
+      caseId: number;
       /** Format: int64 */
-      caseVersion?: number;
+      caseVersion: number;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      decidedAt?: string;
+      decidedAt: string;
       /** Format: int64 */
-      reviewId?: number;
-      reviewNotes?: string | null;
+      reviewId: number;
+      reviewNotes: string | null;
       /** @enum {string} */
-      reviewStatus?: 'APPROVED' | 'REJECTED';
+      reviewStatus: 'APPROVED' | 'REJECTED';
       /** Format: int64 */
-      reviewerId?: number;
+      reviewerId: number;
     };
     /** @description A past decision. Notes are admin-only. */
     CaseReviewHistoryResponse: {
@@ -1523,22 +1523,22 @@ export interface components {
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      decidedAt?: string;
+      decidedAt: string;
       /** @enum {string} */
-      decision?: 'APPROVED' | 'REJECTED';
+      decision: 'APPROVED' | 'REJECTED';
       /** Format: int64 */
-      reviewId?: number;
-      reviewNotes?: string | null;
-      reviewSource?: string;
+      reviewId: number;
+      reviewNotes: string | null;
+      reviewSource: string;
       /** Format: int64 */
-      reviewerId?: number;
+      reviewerId: number;
     };
     /** @description Case submission confirmation */
     CaseSubmissionApiResponse: {
-      data?: components['schemas']['CaseSubmissionResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['CaseSubmissionResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     /** @description Public case details, private sensitive details, explicit consent and owned upload ids. File ids must be distinct across both slots and match the slot's REPORT or PHOTO purpose. */
     CaseSubmissionRequest: {
@@ -1601,81 +1601,81 @@ export interface components {
     };
     /** @description Posted comment */
     CommentApiResponse: {
-      data?: components['schemas']['CommentResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['CommentResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     /** @description Case comment count */
     CommentCountApiResponse: {
-      data?: components['schemas']['CommentCountResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['CommentCountResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     CommentCountResponse: {
       /** Format: int64 */
       topLevel: number;
     };
     CommentCursorResponse: {
-      content?: components['schemas']['CommentResponse'][];
-      hasNext?: boolean;
-      nextCursor?: string | null;
+      content: components['schemas']['CommentResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
       /** Format: int32 */
-      size?: number;
+      size: number;
     };
     /** @description Case comment cursor page */
     CommentListResponse: {
-      data?: components['schemas']['CommentCursorResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['CommentCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     CommentModerationDetail: {
-      caseName?: string;
-      casePublic?: boolean;
-      comment?: components['schemas']['CommentModerationView'];
-      reports?: components['schemas']['ContentReportView'][];
+      caseName: string;
+      casePublic: boolean;
+      comment: components['schemas']['CommentModerationView'];
+      reports: components['schemas']['ContentReportView'][];
     };
     /** @description Reported comment with its reports */
     CommentModerationDetailApiResponse: {
-      data?: components['schemas']['CommentModerationDetail'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['CommentModerationDetail'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     CommentModerationQueueItem: {
-      author?: components['schemas']['PublicUserResponse'] | null;
-      authorDeleted?: boolean;
-      bodyExcerpt?: string | null;
+      author: components['schemas']['PublicUserResponse'] | null;
+      authorDeleted: boolean;
+      bodyExcerpt: string | null;
       /** Format: int64 */
-      caseId?: number;
-      caseName?: string;
-      casePublic?: boolean;
+      caseId: number;
+      caseName: string;
+      casePublic: boolean;
       /** Format: int64 */
-      commentId?: number;
+      commentId: number;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      newestOpenAt?: string;
+      newestOpenAt: string;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      oldestOpenAt?: string;
+      oldestOpenAt: string;
       /** Format: int64 */
-      openReports?: number;
-      reasons?: {
+      openReports: number;
+      reasons: {
         [key: string]: number;
       };
     };
     /** @description Reported comment page */
     CommentModerationQueueListResponse: {
-      data?: components['schemas']['CommentModerationQueuePageResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['CommentModerationQueuePageResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     CommentModerationQueuePageResponse: {
       content: components['schemas']['CommentModerationQueueItem'][];
@@ -1690,28 +1690,28 @@ export interface components {
       totalPages: number;
     };
     CommentModerationView: {
-      author?: components['schemas']['PublicUserResponse'] | null;
+      author: components['schemas']['PublicUserResponse'] | null;
       /** Format: int64 */
-      authorId?: number;
-      body?: string;
+      authorId: number;
+      body: string;
       /** Format: int64 */
-      caseId?: number;
+      caseId: number;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      createdAt?: string;
-      deleted?: boolean;
+      createdAt: string;
+      deleted: boolean;
       /** Format: int64 */
-      id?: number;
-      removed?: boolean;
+      id: number;
+      removed: boolean;
     };
     /** @description The caller's open report */
     CommentReportApiResponse: {
-      data?: components['schemas']['CommentReportResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['CommentReportResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     CommentReportResponse: {
       /** Format: int64 */
@@ -1760,24 +1760,24 @@ export interface components {
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      createdAt?: string;
-      details?: string | null;
+      createdAt: string;
+      details: string | null;
       /** Format: int64 */
-      id?: number;
+      id: number;
       /** Format: int64 */
-      moderatorId?: number | null;
+      moderatorId: number | null;
       /** @enum {string} */
-      reason?: 'SPAM' | 'HARASSMENT' | 'MISINFORMATION' | 'PRIVACY' | 'OTHER';
+      reason: 'SPAM' | 'HARASSMENT' | 'MISINFORMATION' | 'PRIVACY' | 'OTHER';
       /** Format: int64 */
-      reporterId?: number;
-      resolution?: string | null;
-      resolutionNotes?: string | null;
+      reporterId: number;
+      resolution: string | null;
+      resolutionNotes: string | null;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      resolvedAt?: string | null;
-      status?: string;
+      resolvedAt: string | null;
+      status: string;
     };
     CreateCommentRequest: {
       body: string;
@@ -1785,48 +1785,48 @@ export interface components {
       parentCommentId?: number;
     };
     DuplicateMatchResponse: {
-      algorithmVersion?: string;
+      algorithmVersion: string;
       /** Format: int32 */
-      confidence?: number;
+      confidence: number;
       /** Format: int32 */
-      dayDifference?: number;
+      dayDifference: number;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      detectedAt?: string;
+      detectedAt: string;
       /** Format: int64 */
-      matchedCaseId?: number;
+      matchedCaseId: number;
       /**
        * Format: int32
        * @description Per mille.
        */
-      nameSimilarity?: number;
-      reasons?: string[];
+      nameSimilarity: number;
+      reasons: string[];
     };
     /** @description Follow state */
     FollowStateApiResponse: {
-      data?: components['schemas']['FollowStateResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['FollowStateResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     FollowStateResponse: {
       following: boolean;
     };
     FollowedCaseCursorResponse: {
-      content?: components['schemas']['FollowedCaseResponse'][];
-      hasNext?: boolean;
-      nextCursor?: string | null;
+      content: components['schemas']['FollowedCaseResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
       /** Format: int32 */
-      size?: number;
+      size: number;
     };
     /** @description Followed case cursor page */
     FollowedCaseListResponse: {
-      data?: components['schemas']['FollowedCaseCursorResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['FollowedCaseCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     FollowedCaseResponse: {
       /**
@@ -1838,13 +1838,13 @@ export interface components {
     };
     /** @description Confirmation message */
     GenericMessageApiResponse: {
-      data?: components['schemas']['GenericResponseMessage'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['GenericResponseMessage'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     GenericResponseMessage: {
-      message?: string;
+      message: string;
     };
     GrantVerificationRequest: {
       /** Format: email */
@@ -1860,18 +1860,18 @@ export interface components {
       status?: string;
     };
     InAppNotificationCursorResponse: {
-      content?: components['schemas']['InAppNotificationResponse'][];
-      hasNext?: boolean;
-      nextCursor?: string | null;
+      content: components['schemas']['InAppNotificationResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
       /** Format: int32 */
-      size?: number;
+      size: number;
     };
     /** @description Notification cursor page */
     InAppNotificationListResponse: {
-      data?: components['schemas']['InAppNotificationCursorResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['InAppNotificationCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     /** @description Ids only; load the case or comment for details. */
     InAppNotificationResponse: {
@@ -1900,10 +1900,10 @@ export interface components {
     };
     /** @description Issued access token and identity */
     LoginApiResponse: {
-      data?: components['schemas']['LoginResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['LoginResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     LoginRequest: {
       email: string;
@@ -1921,17 +1921,17 @@ export interface components {
     };
     /** @description Moderation decision */
     ModerationDecisionApiResponse: {
-      data?: components['schemas']['ModerationDecisionResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['ModerationDecisionResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     ModerationDecisionResponse: {
       /** Format: int64 */
-      commentId?: number;
-      resolution?: string;
+      commentId: number;
+      resolution: string;
       /** Format: int32 */
-      resolvedReports?: number;
+      resolvedReports: number;
     };
     /** @description Page metadata and content returned by list endpoints. */
     PagedResponse: {
@@ -1985,78 +1985,78 @@ export interface components {
     };
     /** @description Public case detail */
     PublicCaseApiResponse: {
-      data?: components['schemas']['PublicCaseResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['PublicCaseResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     PublicCaseCursorResponse: {
-      content?: components['schemas']['PublicCaseSummaryResponse'][];
-      hasNext?: boolean;
-      nextCursor?: string | null;
+      content: components['schemas']['PublicCaseSummaryResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
       /** Format: int32 */
-      size?: number;
+      size: number;
     };
     /** @description Public case cursor page */
     PublicCaseListResponse: {
-      data?: components['schemas']['PublicCaseCursorResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['PublicCaseCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     PublicCaseResponse: {
       /** Format: int32 */
-      age?: number;
+      age: number;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      approvedAt?: string;
-      caseStatus?: string;
-      circumstances?: string | null;
-      closingStatement?: string | null;
-      clothing?: string | null;
-      fullName?: string;
-      gender?: string;
+      approvedAt: string;
+      caseStatus: string;
+      circumstances: string | null;
+      closingStatement: string | null;
+      clothing: string | null;
+      fullName: string;
+      gender: string;
       /** Format: int64 */
-      id?: number;
+      id: number;
       /** Format: date */
-      lastSeenDate?: string;
-      lastSeenLocation?: string | null;
+      lastSeenDate: string;
+      lastSeenLocation: string | null;
       /** @description Public photo file IDs, oldest first. Fetch each from /api/public/cases/{caseId}/photos/{fileId}. */
-      photoIds?: number[];
-      physicalDescription?: string | null;
+      photoIds: number[];
+      physicalDescription: string | null;
       /** @enum {string} */
-      presentation?: 'STANDARD' | 'DECEASED_NOTICE';
-      publicContactNumber?: string | null;
-      region?: string;
+      presentation: 'STANDARD' | 'DECEASED_NOTICE';
+      publicContactNumber: string | null;
+      region: string;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      resolvedAt?: string | null;
+      resolvedAt: string | null;
     };
     PublicCaseSummaryResponse: {
       /** Format: int32 */
-      age?: number;
+      age: number;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      approvedAt?: string | null;
+      approvedAt: string | null;
       /** @enum {string} */
-      caseStatus?: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED';
-      fullName?: string;
+      caseStatus: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED';
+      fullName: string;
       /** @enum {string} */
-      gender?: 'MALE' | 'FEMALE' | 'UNKNOWN';
+      gender: 'MALE' | 'FEMALE' | 'UNKNOWN';
       /** Format: int64 */
-      id?: number;
+      id: number;
       /** Format: date */
-      lastSeenDate?: string;
+      lastSeenDate: string;
       /** @enum {string} */
-      presentation?: 'STANDARD' | 'DECEASED_NOTICE';
+      presentation: 'STANDARD' | 'DECEASED_NOTICE';
       /** @enum {string} */
-      region?:
+      region:
         | 'AHAFO'
         | 'ASHANTI'
         | 'BONO'
@@ -2077,16 +2077,16 @@ export interface components {
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      resolvedAt?: string | null;
+      resolvedAt: string | null;
       /** Format: int64 */
-      thumbnailPhotoId?: null | number;
+      thumbnailPhotoId: null | number;
     };
     /** @description Pseudonymous author: display name, avatar seed and verification badge only. */
     PublicUserResponse: {
       /** Format: uuid */
       avatarSeed: string;
       /** @description POLICE, NGO or SUBJECT_MATTER_EXPERT; null when not verified */
-      badgeType?: string | null;
+      badgeType: string | null;
       displayName: string;
       verified: boolean;
     };
@@ -2105,85 +2105,85 @@ export interface components {
     };
     /** @description Reporter-owned case detail */
     ReporterCaseApiResponse: {
-      data?: components['schemas']['ReporterCaseResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['ReporterCaseResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     /** @description Reporter-owned case page */
     ReporterCaseListResponse: {
-      data?: components['schemas']['ReporterCasePageResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['ReporterCasePageResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     ReporterCasePageResponse: {
-      content?: components['schemas']['ReporterCaseSummaryResponse'][];
-      last?: boolean;
+      content: components['schemas']['ReporterCaseSummaryResponse'][];
+      last: boolean;
       /** Format: int32 */
-      page?: number;
+      page: number;
       /** Format: int32 */
-      size?: number;
+      size: number;
       /** Format: int64 */
-      totalElements?: number;
+      totalElements: number;
       /** Format: int32 */
-      totalPages?: number;
+      totalPages: number;
     };
     ReporterCaseResponse: {
       /** Format: int32 */
-      age?: number;
+      age: number;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      approvedAt?: string | null;
-      caseStatus?: string | null;
-      circumstances?: string | null;
+      approvedAt: string | null;
+      caseStatus: string | null;
+      circumstances: string | null;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      closedAt?: string | null;
-      closingStatement?: string | null;
-      clothing?: string | null;
-      fullName?: string;
-      gender?: string;
+      closedAt: string | null;
+      closingStatement: string | null;
+      clothing: string | null;
+      fullName: string;
+      gender: string;
       /** Format: int64 */
-      id?: number;
+      id: number;
       /** Format: date */
-      lastSeenDate?: string;
-      lastSeenLocation?: string | null;
-      physicalDescription?: string | null;
-      publicContactNumber?: string | null;
-      region?: string;
+      lastSeenDate: string;
+      lastSeenLocation: string | null;
+      physicalDescription: string | null;
+      publicContactNumber: string | null;
+      region: string;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      resolvedAt?: string | null;
-      reviewStatus?: string;
-      sensitiveDetails?: components['schemas']['SensitiveDetailsResponse'] | null;
+      resolvedAt: string | null;
+      reviewStatus: string;
+      sensitiveDetails: components['schemas']['SensitiveDetailsResponse'] | null;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      submittedAt?: string;
+      submittedAt: string;
       /** Format: int64 */
-      version?: number;
+      version: number;
     };
     /** @description Reporter-owned list summary; no sensitive details or admin-only flags. */
     ReporterCaseSummaryResponse: {
-      caseStatus?: string | null;
-      fullName?: string;
+      caseStatus: string | null;
+      fullName: string;
       /** Format: int64 */
-      id?: number;
+      id: number;
       /** @enum {string} */
-      reviewStatus?: 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'TAKEN_DOWN';
+      reviewStatus: 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'TAKEN_DOWN';
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      submittedAt?: string;
+      submittedAt: string;
     };
     /** @description Request object for resending OTP */
     ResendOtpRequest: {
@@ -2201,42 +2201,42 @@ export interface components {
     };
     /** @description What the next retention run would clean */
     RetentionPreviewApiResponse: {
-      data?: components['schemas']['RetentionPreviewResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['RetentionPreviewResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     RetentionPreviewResponse: {
       cases: {
         /** Format: int64 */
-        caseId?: number;
+        caseId: number;
         /**
          * Format: local-date-time
          * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
          */
-        dueSince?: string;
-        hasDetails?: boolean;
+        dueSince: string;
+        hasDetails: boolean;
         /** @enum {string} */
-        reason?: 'RESOLVED' | 'TAKEN_DOWN' | 'REJECTED';
+        reason: 'RESOLVED' | 'TAKEN_DOWN' | 'REJECTED';
         /** Format: int32 */
-        reportFiles?: number;
+        reportFiles: number;
       }[];
       cutoffs: {
         /**
          * Format: local-date-time
          * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
          */
-        rejectedBefore?: string;
+        rejectedBefore: string;
         /**
          * Format: local-date-time
          * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
          */
-        resolvedBefore?: string;
+        resolvedBefore: string;
         /**
          * Format: local-date-time
          * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
          */
-        takenDownBefore?: string;
+        takenDownBefore: string;
       };
       /** @enum {string} */
       mode: 'OFF' | 'DRY_RUN' | 'DELETE';
@@ -2244,108 +2244,108 @@ export interface components {
       pendingObjectRemovals: number;
       totals: {
         /** Format: int32 */
-        REJECTED?: number;
+        REJECTED: number;
         /** Format: int32 */
-        RESOLVED?: number;
+        RESOLVED: number;
         /** Format: int32 */
-        TAKEN_DOWN?: number;
+        TAKEN_DOWN: number;
       };
     };
     /** @description Case with evidence, matches and history */
     ReviewCaseDetailApiResponse: {
-      data?: components['schemas']['ReviewCaseDetailResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['ReviewCaseDetailResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     ReviewCaseDetailResponse: {
       /** @description Admin projection. Files are listed once, as evidence; there is no files property. */
-      caseDetails?: {
+      caseDetails: {
         /** Format: int32 */
-        age?: number;
+        age: number;
         /**
          * Format: local-date-time
          * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
          */
-        approvedAt?: string | null;
-        caseStatus?: string | null;
-        circumstances?: string;
+        approvedAt: string | null;
+        caseStatus: string | null;
+        circumstances: string;
         /**
          * Format: local-date-time
          * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
          */
-        closedAt?: string | null;
-        closingStatement?: string | null;
-        clothing?: string;
-        consents?: Record<string, never>[];
-        duplicateFlag?: boolean;
-        fullName?: string;
-        gender?: string;
+        closedAt: string | null;
+        closingStatement: string | null;
+        clothing: string;
+        consents: Record<string, never>[];
+        duplicateFlag: boolean;
+        fullName: string;
+        gender: string;
         /** Format: int64 */
-        id?: number;
+        id: number;
         /** Format: date */
-        lastSeenDate?: string;
-        lastSeenLocation?: string;
-        physicalDescription?: string;
-        priorityMinor?: boolean;
-        publicContactNumber?: string;
-        region?: string;
-        reporterAccountEmail?: string;
+        lastSeenDate: string;
+        lastSeenLocation: string;
+        physicalDescription: string;
+        priorityMinor: boolean;
+        publicContactNumber: string;
+        region: string;
+        reporterAccountEmail: string;
         /** Format: int64 */
-        reporterId?: number;
+        reporterId: number;
         /**
          * Format: local-date-time
          * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
          */
-        resolvedAt?: string | null;
-        reviewStatus?: string;
-        sensitiveDetails?: Record<string, never> | null;
+        resolvedAt: string | null;
+        reviewStatus: string;
+        sensitiveDetails: Record<string, never> | null;
         /**
          * Format: local-date-time
          * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
          */
-        submittedAt?: string;
-        takedownReason?: string | null;
+        submittedAt: string;
+        takedownReason: string | null;
         /**
          * Format: local-date-time
          * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
          */
-        takenDownAt?: string | null;
+        takenDownAt: string | null;
         /** Format: int64 */
-        takenDownBy?: null | number;
+        takenDownBy: null | number;
         /**
          * Format: int64
          * @description Send as expectedCaseVersion when deciding.
          */
-        version?: number;
+        version: number;
       };
-      duplicateMatches?: components['schemas']['DuplicateMatchResponse'][];
-      evidence?: components['schemas']['ReviewEvidenceResponse'][];
-      reviewHistory?: components['schemas']['CaseReviewHistoryResponse'][];
+      duplicateMatches: components['schemas']['DuplicateMatchResponse'][];
+      evidence: components['schemas']['ReviewEvidenceResponse'][];
+      reviewHistory: components['schemas']['CaseReviewHistoryResponse'][];
     };
     /** @description File metadata only. When accessAvailable is true, request a download link from /api/v1/admin/review/cases/{id}/files/{fileId}/url. No URL or storage key is returned. */
     ReviewEvidenceResponse: {
-      accessAvailable?: boolean;
-      file?: components['schemas']['CaseFileMetadataResponse'];
+      accessAvailable: boolean;
+      file: components['schemas']['CaseFileMetadataResponse'];
     };
     /** @description Review queue page */
     ReviewQueueListResponse: {
-      data?: components['schemas']['ReviewQueuePageResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['ReviewQueuePageResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     ReviewQueuePageResponse: {
-      content?: components['schemas']['AdminCaseSummaryResponse'][];
-      last?: boolean;
+      content: components['schemas']['AdminCaseSummaryResponse'][];
+      last: boolean;
       /** Format: int32 */
-      page?: number;
+      page: number;
       /** Format: int32 */
-      size?: number;
+      size: number;
       /** Format: int64 */
-      totalElements?: number;
+      totalElements: number;
       /** Format: int32 */
-      totalPages?: number;
+      totalPages: number;
     };
     /** @description Private sensitive details, excluded from public responses. */
     SensitiveDetailsInput: {
@@ -2356,11 +2356,11 @@ export interface components {
       vehicleInfo?: string;
     };
     SensitiveDetailsResponse: {
-      knownAssociates?: string | null;
-      medicalConditions?: string | null;
-      reporterRelationship?: string | null;
-      socialMediaHandles?: string | null;
-      vehicleInfo?: string | null;
+      knownAssociates: string | null;
+      medicalConditions: string | null;
+      reporterRelationship: string | null;
+      socialMediaHandles: string | null;
+      vehicleInfo: string | null;
     };
     SetClosingStatementRequest: {
       /** @description Unicode-stripped, non-blank public statement. */
@@ -2383,10 +2383,10 @@ export interface components {
     };
     /** @description Download link */
     SignedFileUrlApiResponse: {
-      data?: components['schemas']['SignedFileUrl'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['SignedFileUrl'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     SubmitVerificationRequest: {
       evidenceReference: string;
@@ -2400,10 +2400,10 @@ export interface components {
     };
     /** @description Unread notification count */
     UnreadCountApiResponse: {
-      data?: components['schemas']['UnreadCountResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['UnreadCountResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     UnreadCountResponse: {
       /** Format: int64 */
@@ -2420,80 +2420,80 @@ export interface components {
     };
     /** @description Single user profile */
     UserApiResponse: {
-      data?: components['schemas']['UserResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['UserResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     /** @description Concrete response envelope returned by the current user listing endpoint. */
     UserListResponse: {
-      data?: components['schemas']['UserPageResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['UserPageResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     /** @description Concrete page shape returned by the current user listing endpoint. */
     UserPageResponse: {
-      content?: components['schemas']['UserResponse'][];
-      last?: boolean;
+      content: components['schemas']['UserResponse'][];
+      last: boolean;
       /** Format: int32 */
-      page?: number;
+      page: number;
       /** Format: int32 */
-      size?: number;
+      size: number;
       /** Format: int64 */
-      totalElements?: number;
+      totalElements: number;
       /** Format: int32 */
-      totalPages?: number;
+      totalPages: number;
     };
     /** @description User projection returned by the current user listing endpoint. */
     UserResponse: {
-      accountStatus?: string;
+      accountStatus: string;
       /** Format: uuid */
-      avatarSeed?: string;
-      badgeType?: string | null;
+      avatarSeed: string;
+      badgeType: string | null;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      createdAt?: string;
-      displayName?: string;
+      createdAt: string;
+      displayName: string;
       /** Format: email */
-      email?: string;
-      role?: string;
-      verified?: boolean;
+      email: string;
+      role: string;
+      verified: boolean;
     };
     VerificationDecisionRequest: {
       reviewNotes?: string;
     };
     /** @description Submitted verification request */
     VerificationRequestApiResponse: {
-      data?: components['schemas']['VerificationRequestResponse'];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['VerificationRequestResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     VerificationRequestListResponse: {
-      data?: components['schemas']['VerificationRequestResponse'][];
-      errors?: Record<string, never> | null;
-      message?: string;
-      success?: boolean;
+      data: components['schemas']['VerificationRequestResponse'][];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     VerificationRequestResponse: {
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      createdAt?: string;
-      evidenceReference?: string;
+      createdAt: string;
+      evidenceReference: string;
       /** Format: int64 */
-      id?: number;
+      id: number;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      reviewedAt?: string | null;
-      status?: string;
-      verificationType?: string;
+      reviewedAt: string | null;
+      status: string;
+      verificationType: string;
     };
     VerifyOtpDto: {
       code: string;

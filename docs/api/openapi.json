@@ -40,6 +40,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "nextCursor", "size" ],
         "type" : "object"
       },
       "AdminAuditEventListResponse" : {
@@ -58,6 +59,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "AdminAuditEventResponse" : {
@@ -110,7 +112,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "action", "actorRole", "id", "metadata", "occurredAt", "targetId", "targetType" ],
+        "required" : [ "action", "actorEmail", "actorId", "actorRole", "correctedBy", "correlationId", "id", "metadata", "occurredAt", "targetEmail", "targetId", "targetType" ],
         "type" : "object"
       },
       "AdminCaseCursorResponse" : {
@@ -132,6 +134,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "nextCursor", "size" ],
         "type" : "object"
       },
       "AdminCaseListItem" : {
@@ -204,7 +207,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "age", "duplicateFlag", "fullName", "gender", "id", "lastSeenDate", "priorityMinor", "region", "reviewStatus", "submittedAt", "updatedAt" ],
+        "required" : [ "age", "approvedAt", "caseStatus", "closedAt", "duplicateFlag", "fullName", "gender", "id", "lastSeenDate", "priorityMinor", "region", "resolvedAt", "reviewStatus", "submittedAt", "updatedAt" ],
         "type" : "object"
       },
       "AdminCaseListResponse" : {
@@ -223,6 +226,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "AdminCaseSummaryResponse" : {
@@ -258,6 +262,7 @@
             "type" : "string"
           }
         },
+        "required" : [ "age", "duplicateFlag", "fullName", "id", "priorityMinor", "region", "reviewStatus", "submittedAt" ],
         "type" : "object"
       },
       "AdminUserApiResponse" : {
@@ -276,6 +281,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "AdminUserCursorResponse" : {
@@ -297,6 +303,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "nextCursor", "size" ],
         "type" : "object"
       },
       "AdminUserListResponse" : {
@@ -315,6 +322,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "AdminUserResponse" : {
@@ -362,6 +370,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "AdminVerificationListResponse" : {
@@ -379,6 +388,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "AdminVerificationPageResponse" : {
@@ -409,6 +419,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "last", "page", "size", "totalElements", "totalPages" ],
         "type" : "object"
       },
       "AdminVerificationRequestResponse" : {
@@ -458,6 +469,7 @@
             "type" : "string"
           }
         },
+        "required" : [ "createdAt", "displayName", "evidenceReference", "id", "reviewNotes", "reviewedAt", "revocationNotes", "revokedAt", "status", "userId", "verificationType" ],
         "type" : "object"
       },
       "ApiResponse" : {
@@ -516,6 +528,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "CaseFileMetadataResponse" : {
@@ -585,6 +598,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "CaseLifecycleApiResponse" : {
@@ -603,6 +617,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "CaseLifecycleResponse" : {
@@ -643,7 +658,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "caseId", "caseStatus", "caseVersion", "occurredAt", "reviewStatus" ],
+        "required" : [ "caseId", "caseStatus", "caseVersion", "closedAt", "closingStatement", "occurredAt", "resolvedAt", "reviewStatus" ],
         "type" : "object"
       },
       "CasePhotosAddedApiResponse" : {
@@ -662,6 +677,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "CasePhotosAddedResponse" : {
@@ -706,6 +722,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "CaseReviewDecisionResponse" : {
@@ -740,6 +757,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "caseId", "caseVersion", "decidedAt", "reviewId", "reviewNotes", "reviewStatus", "reviewerId" ],
         "type" : "object"
       },
       "CaseReviewHistoryResponse" : {
@@ -770,6 +788,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "decidedAt", "decision", "reviewId", "reviewNotes", "reviewSource", "reviewerId" ],
         "type" : "object"
       },
       "CaseSubmissionApiResponse" : {
@@ -788,6 +807,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "CaseSubmissionRequest" : {
@@ -915,6 +935,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "CommentCountApiResponse" : {
@@ -933,6 +954,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "CommentCountResponse" : {
@@ -964,6 +986,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "nextCursor", "size" ],
         "type" : "object"
       },
       "CommentListResponse" : {
@@ -982,6 +1005,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "CommentModerationDetail" : {
@@ -1001,7 +1025,8 @@
             },
             "type" : "array"
           }
-        }
+        },
+        "required" : [ "caseName", "casePublic", "comment", "reports" ]
       },
       "CommentModerationDetailApiResponse" : {
         "description" : "Reported comment with its reports",
@@ -1019,6 +1044,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "CommentModerationQueueItem" : {
@@ -1073,7 +1099,8 @@
             },
             "type" : "object"
           }
-        }
+        },
+        "required" : [ "author", "authorDeleted", "bodyExcerpt", "caseId", "caseName", "casePublic", "commentId", "newestOpenAt", "oldestOpenAt", "openReports", "reasons" ]
       },
       "CommentModerationQueueListResponse" : {
         "description" : "Reported comment page",
@@ -1091,6 +1118,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "CommentModerationQueuePageResponse" : {
@@ -1121,7 +1149,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "content", "page", "size", "totalElements", "totalPages", "last" ],
+        "required" : [ "content", "last", "page", "size", "totalElements", "totalPages" ],
         "type" : "object"
       },
       "CommentModerationView" : {
@@ -1160,7 +1188,8 @@
           "removed" : {
             "type" : "boolean"
           }
-        }
+        },
+        "required" : [ "author", "authorId", "body", "caseId", "createdAt", "deleted", "id", "removed" ]
       },
       "CommentReportApiResponse" : {
         "description" : "The caller's open report",
@@ -1178,6 +1207,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "CommentReportResponse" : {
@@ -1303,7 +1333,8 @@
           "status" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "createdAt", "details", "id", "moderatorId", "reason", "reporterId", "resolution", "resolutionNotes", "resolvedAt", "status" ]
       },
       "CreateCommentRequest" : {
         "properties" : {
@@ -1355,6 +1386,7 @@
             "type" : "array"
           }
         },
+        "required" : [ "algorithmVersion", "confidence", "dayDifference", "detectedAt", "matchedCaseId", "nameSimilarity", "reasons" ],
         "type" : "object"
       },
       "FollowStateApiResponse" : {
@@ -1373,6 +1405,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "FollowStateResponse" : {
@@ -1403,6 +1436,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "nextCursor", "size" ],
         "type" : "object"
       },
       "FollowedCaseListResponse" : {
@@ -1421,6 +1455,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "FollowedCaseResponse" : {
@@ -1454,6 +1489,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "GenericResponseMessage" : {
@@ -1462,6 +1498,7 @@
             "type" : "string"
           }
         },
+        "required" : [ "message" ],
         "type" : "object"
       },
       "GrantVerificationRequest" : {
@@ -1520,6 +1557,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "nextCursor", "size" ],
         "type" : "object"
       },
       "InAppNotificationListResponse" : {
@@ -1538,6 +1576,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "InAppNotificationResponse" : {
@@ -1603,6 +1642,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "LoginRequest" : {
@@ -1657,6 +1697,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "ModerationDecisionResponse" : {
@@ -1672,7 +1713,8 @@
             "format" : "int32",
             "type" : "integer"
           }
-        }
+        },
+        "required" : [ "commentId", "resolution", "resolvedReports" ]
       },
       "PagedResponse" : {
         "description" : "Page metadata and content returned by list endpoints.",
@@ -1802,6 +1844,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "PublicCaseCursorResponse" : {
@@ -1823,6 +1866,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "hasNext", "nextCursor", "size" ],
         "type" : "object"
       },
       "PublicCaseListResponse" : {
@@ -1841,6 +1885,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "PublicCaseResponse" : {
@@ -1912,6 +1957,7 @@
             "type" : [ "string", "null" ]
           }
         },
+        "required" : [ "age", "approvedAt", "caseStatus", "circumstances", "closingStatement", "clothing", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "photoIds", "physicalDescription", "presentation", "publicContactNumber", "region", "resolvedAt" ],
         "type" : "object"
       },
       "PublicCaseSummaryResponse" : {
@@ -1964,6 +2010,7 @@
             "type" : [ "null", "integer" ]
           }
         },
+        "required" : [ "age", "approvedAt", "caseStatus", "fullName", "gender", "id", "lastSeenDate", "presentation", "region", "resolvedAt", "thumbnailPhotoId" ],
         "type" : "object"
       },
       "PublicUserResponse" : {
@@ -1984,7 +2031,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "avatarSeed", "displayName", "verified" ],
+        "required" : [ "avatarSeed", "badgeType", "displayName", "verified" ],
         "type" : "object"
       },
       "RejectCaseRequest" : {
@@ -2045,6 +2092,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "ReporterCaseListResponse" : {
@@ -2063,6 +2111,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "ReporterCasePageResponse" : {
@@ -2093,6 +2142,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "last", "page", "size", "totalElements", "totalPages" ],
         "type" : "object"
       },
       "ReporterCaseResponse" : {
@@ -2178,6 +2228,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "age", "approvedAt", "caseStatus", "circumstances", "closedAt", "closingStatement", "clothing", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "physicalDescription", "publicContactNumber", "region", "resolvedAt", "reviewStatus", "sensitiveDetails", "submittedAt", "version" ],
         "type" : "object"
       },
       "ReporterCaseSummaryResponse" : {
@@ -2204,6 +2255,7 @@
             "type" : "string"
           }
         },
+        "required" : [ "caseStatus", "fullName", "id", "reviewStatus", "submittedAt" ],
         "type" : "object"
       },
       "ResendOtpRequest" : {
@@ -2250,6 +2302,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "RetentionPreviewResponse" : {
@@ -2279,6 +2332,7 @@
                   "type" : "integer"
                 }
               },
+              "required" : [ "caseId", "dueSince", "hasDetails", "reason", "reportFiles" ],
               "type" : "object"
             },
             "type" : "array"
@@ -2304,6 +2358,7 @@
                 "type" : "string"
               }
             },
+            "required" : [ "rejectedBefore", "resolvedBefore", "takenDownBefore" ],
             "type" : "object"
           },
           "mode" : {
@@ -2329,6 +2384,7 @@
                 "type" : "integer"
               }
             },
+            "required" : [ "REJECTED", "RESOLVED", "TAKEN_DOWN" ],
             "type" : "object"
           }
         },
@@ -2351,6 +2407,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "ReviewCaseDetailResponse" : {
@@ -2468,6 +2525,7 @@
                 "type" : "integer"
               }
             },
+            "required" : [ "age", "approvedAt", "caseStatus", "circumstances", "closedAt", "closingStatement", "clothing", "consents", "duplicateFlag", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "physicalDescription", "priorityMinor", "publicContactNumber", "region", "reporterAccountEmail", "reporterId", "resolvedAt", "reviewStatus", "sensitiveDetails", "submittedAt", "takedownReason", "takenDownAt", "takenDownBy", "version" ],
             "type" : "object"
           },
           "duplicateMatches" : {
@@ -2489,6 +2547,7 @@
             "type" : "array"
           }
         },
+        "required" : [ "caseDetails", "duplicateMatches", "evidence", "reviewHistory" ],
         "type" : "object"
       },
       "ReviewEvidenceResponse" : {
@@ -2501,6 +2560,7 @@
             "$ref" : "#/components/schemas/CaseFileMetadataResponse"
           }
         },
+        "required" : [ "accessAvailable", "file" ],
         "type" : "object"
       },
       "ReviewQueueListResponse" : {
@@ -2519,6 +2579,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "ReviewQueuePageResponse" : {
@@ -2549,6 +2610,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "last", "page", "size", "totalElements", "totalPages" ],
         "type" : "object"
       },
       "SensitiveDetailsInput" : {
@@ -2593,6 +2655,7 @@
             "type" : [ "string", "null" ]
           }
         },
+        "required" : [ "knownAssociates", "medicalConditions", "reporterRelationship", "socialMediaHandles", "vehicleInfo" ],
         "type" : "object"
       },
       "SetClosingStatementRequest" : {
@@ -2661,6 +2724,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "SubmitVerificationRequest" : {
@@ -2709,6 +2773,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "UnreadCountResponse" : {
@@ -2763,6 +2828,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "UserListResponse" : {
@@ -2781,6 +2847,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "UserPageResponse" : {
@@ -2812,6 +2879,7 @@
             "type" : "integer"
           }
         },
+        "required" : [ "content", "last", "page", "size", "totalElements", "totalPages" ],
         "type" : "object"
       },
       "UserResponse" : {
@@ -2847,6 +2915,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "accountStatus", "avatarSeed", "badgeType", "createdAt", "displayName", "email", "role", "verified" ],
         "type" : "object"
       },
       "VerificationDecisionRequest" : {
@@ -2875,6 +2944,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "VerificationRequestListResponse" : {
@@ -2895,6 +2965,7 @@
             "type" : "boolean"
           }
         },
+        "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
       "VerificationRequestResponse" : {
@@ -2925,6 +2996,7 @@
             "type" : "string"
           }
         },
+        "required" : [ "createdAt", "evidenceReference", "id", "reviewedAt", "status", "verificationType" ],
         "type" : "object"
       },
       "VerifyOtpDto" : {
