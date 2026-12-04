@@ -174,6 +174,52 @@ class OpenApiRulesTest {
         assertThat(problem.at("/properties/errors/additionalProperties/items/type").asString()).isEqualTo("string");
     }
 
+    /** Annotating only an error response drops springdoc's default 200. */
+    @Test
+    void everyOperationDocumentsItsSuccess() {
+        assertThat(violations((route, op) -> {
+            for (var status : op.path("responses").propertyNames()) {
+                if (status.matches("[23]\\d\\d")) return List.of();
+            }
+            return List.of("a 2xx or 3xx response");
+        })).isEmpty();
+    }
+
+    @Test
+    void everyApiOperationDocumentsInternalError() {
+        assertThat(violations((route, op) -> route.contains(" /api/") && !op.path("responses").has("500")
+                ? List.of("500") : List.of())).isEmpty();
+    }
+
+    /**
+     * Timestamps are LocalDateTime written in UTC without an offset, which is not an RFC 3339 date-time. The one
+     * Instant, a signed link's expiry, carries an offset.
+     */
+    @Test
+    void timestampsAreDocumentedAsUtcWithoutOffset() {
+        List<String> dateTimes = new ArrayList<>();
+        List<JsonNode> local = new ArrayList<>();
+        collectFormats(spec, "", dateTimes, local);
+        assertThat(dateTimes).containsExactly("/components/schemas/SignedFileUrl/properties/expiresAt");
+        assertThat(local).isNotEmpty().allSatisfy(schema -> {
+            assertThat(schema.path("pattern").asString()).isNotBlank();
+            assertThat(schema.path("description").asString()).contains("UTC");
+        });
+    }
+
+    /** OpenAPI 3.1 has no nullable keyword: a field the code can leave null must list "null" among its types. */
+    @Test
+    void fieldsTheCodeLeavesNullAcceptNull() {
+        JsonNode schemas = spec.path("components").path("schemas");
+        assertThat(schemas.at("/AdminAuditEventResponse/properties/actorEmail/type").toString()).contains("null");
+        assertThat(schemas.at("/AdminCaseListItem/properties/caseStatus/type").toString()).contains("null");
+        assertThat(schemas.at("/AdminCaseListItem/properties/caseStatus/enum").toString()).contains("null");
+        assertThat(schemas.at("/ContentReportView/properties/resolution/type").toString()).contains("null");
+        assertThat(schemas.at("/CommentModerationQueueItem/properties/author/anyOf").toString())
+                .contains("#/components/schemas/PublicUserResponse").contains("null");
+        assertThat(schemas.at("/UserApiResponse/properties/errors/type").toString()).contains("null");
+    }
+
     @Test
     void everyReferenceResolves() {
         List<String> broken = new ArrayList<>();
@@ -199,6 +245,18 @@ class OpenApiRulesTest {
 
     private JsonNode resolve(JsonNode node) {
         return node.has("$ref") ? spec.at(node.get("$ref").asString().substring(1)) : node;
+    }
+
+    private static void collectFormats(JsonNode node, String at, List<String> dateTimes, List<JsonNode> local) {
+        if (node.isObject()) {
+            String format = node.path("format").isString() ? node.get("format").asString() : "";
+            if (format.equals("date-time")) dateTimes.add(at);
+            if (format.equals("local-date-time")) local.add(node);
+        }
+        if (node.isObject()) {
+            node.properties().forEach(e -> collectFormats(e.getValue(), at + "/" + e.getKey(), dateTimes, local));
+        }
+        if (node.isArray()) node.forEach(child -> collectFormats(child, at + "/[]", dateTimes, local));
     }
 
     private void collectBrokenRefs(JsonNode node, List<String> broken) {

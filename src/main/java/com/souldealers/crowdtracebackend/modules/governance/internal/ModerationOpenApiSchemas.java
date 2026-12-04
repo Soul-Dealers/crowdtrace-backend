@@ -50,6 +50,6 @@ class ModerationOpenApiSchemas implements OpenApiCustomizer {
                 .addProperties("success", new BooleanSchema())
                 .addProperties("message", new StringSchema())
                 .addProperties("data", new Schema<>().$ref(REF + data))
-                .addProperties("errors", new ObjectSchema());
+                .addProperties("errors", new ObjectSchema().nullable(true));
     }
 }

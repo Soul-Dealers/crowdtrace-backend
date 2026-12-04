@@ -119,6 +119,7 @@ public class AuthController {
             description = "Sets a new password (at least 8 characters) using the emailed reset code. A wrong, used or "
                     + "expired code is a 400. Signs the account out on every device.",
             tags = "Authentication")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Password changed.")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "password and confirmPassword differ (code CONFLICT).")
     @SecurityRequirements
     @PostMapping("/reset-password")

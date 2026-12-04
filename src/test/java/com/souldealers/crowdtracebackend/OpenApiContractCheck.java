@@ -24,11 +24,10 @@ import java.util.stream.Collectors;
  * Checks every MockMvc response in the test suite against the committed contract (docs/api/openapi.json), so the
  * documented statuses, content types and bodies cannot drift from what the endpoints really return. Requests are not
  * checked: tests send invalid ones on purpose. Registered for every test context through META-INF/spring.factories.
+ * Tests that build MockMvc with standaloneSetup bypass it.
  */
 public final class OpenApiContractCheck implements ContextCustomizerFactory {
 
-    /** Opt-in (-Dopenapi.contract.check=true) until the CT-037 survey findings are fixed; then always on. */
-    private static final boolean ENABLED = Boolean.getBoolean("openapi.contract.check");
     private static OpenApiInteractionValidator validator;
 
     @Override
@@ -38,7 +37,7 @@ public final class OpenApiContractCheck implements ContextCustomizerFactory {
 
     static void check(MvcResult result) {
         String uri = result.getRequest().getRequestURI();
-        if (!ENABLED || !uri.startsWith("/api/")) {
+        if (!uri.startsWith("/api/")) {
             return;
         }
         ValidationReport report = validator().validate(MockMvcRequest.of(result.getRequest()),
@@ -46,7 +45,9 @@ public final class OpenApiContractCheck implements ContextCustomizerFactory {
         if (report.hasErrors()) {
             String messages = report.getMessages().stream()
                     .filter(m -> m.getLevel() == ValidationReport.Level.ERROR)
-                    .map(m -> m.getKey() + ": " + m.getMessage()).collect(Collectors.joining("\n  "));
+                    .map(m -> m.getKey() + m.getContext().flatMap(c -> c.getPointers()).map(p -> " at " + p.getInstance())
+                            .orElse("") + ": " + m.getMessage())
+                    .collect(Collectors.joining("\n  "));
             throw new AssertionError(result.getRequest().getMethod() + " " + uri + " -> "
                     + result.getResponse().getStatus() + " does not match docs/api/openapi.json:\n  " + messages);
         }

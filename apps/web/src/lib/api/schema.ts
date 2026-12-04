@@ -1195,30 +1195,33 @@ export interface components {
     /** @description Audit log cursor page */
     AdminAuditEventListResponse: {
       data?: components['schemas']['AdminAuditEventCursorResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
     /** @description One audit event; actorEmail is null for the system actor */
     AdminAuditEventResponse: {
       action: string;
-      actorEmail?: string;
+      actorEmail?: string | null;
       /** Format: int64 */
-      actorId?: number;
+      actorId?: number | null;
       /** @enum {string} */
       actorRole: 'REGISTERED_USER' | 'MODERATOR' | 'SUPER_ADMIN' | 'SYSTEM';
       /** Format: int64 */
-      correctedBy?: number;
-      correlationId?: string;
+      correctedBy?: number | null;
+      correlationId?: string | null;
       /** Format: int64 */
       id: number;
       metadata: {
         [key: string]: unknown;
       };
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       occurredAt: string;
       /** @description The target account's email, for USER targets only */
-      targetEmail?: string;
+      targetEmail?: string | null;
       /** Format: int64 */
       targetId: number;
       targetType: string;
@@ -1234,12 +1237,18 @@ export interface components {
     AdminCaseListItem: {
       /** Format: int32 */
       age: number;
-      /** Format: date-time */
-      approvedAt?: string;
-      /** @enum {string} */
-      caseStatus?: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED';
-      /** Format: date-time */
-      closedAt?: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      approvedAt?: string | null;
+      /** @enum {string|null} */
+      caseStatus?: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED' | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      closedAt?: string | null;
       duplicateFlag: boolean;
       fullName: string;
       /** @enum {string} */
@@ -1250,19 +1259,28 @@ export interface components {
       lastSeenDate: string;
       priorityMinor: boolean;
       region: string;
-      /** Format: date-time */
-      resolvedAt?: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      resolvedAt?: string | null;
       /** @enum {string} */
       reviewStatus: 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'TAKEN_DOWN';
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       submittedAt: string;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       updatedAt: string;
     };
     /** @description Admin case table cursor page */
     AdminCaseListResponse: {
       data?: components['schemas']['AdminCaseCursorResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1277,13 +1295,16 @@ export interface components {
       region?: string;
       /** @enum {string} */
       reviewStatus?: 'SUBMITTED' | 'UNDER_REVIEW';
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       submittedAt?: string;
     };
     /** @description The updated user */
     AdminUserApiResponse: {
       data?: components['schemas']['AdminUserResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1297,12 +1318,15 @@ export interface components {
     /** @description Super Admin user cursor page */
     AdminUserListResponse: {
       data?: components['schemas']['AdminUserCursorResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
     AdminUserResponse: {
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       createdAt: string;
       displayName: string;
       email: string;
@@ -1315,13 +1339,13 @@ export interface components {
     };
     AdminVerificationDecisionResponse: {
       data?: components['schemas']['AdminVerificationRequestResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
     AdminVerificationListResponse: {
       data?: components['schemas']['AdminVerificationPageResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1338,18 +1362,27 @@ export interface components {
       totalPages?: number;
     };
     AdminVerificationRequestResponse: {
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       createdAt?: string;
       displayName?: string;
       evidenceReference?: string;
       /** Format: int64 */
       id?: number;
-      reviewNotes?: string;
-      /** Format: date-time */
-      reviewedAt?: string;
-      revocationNotes?: string;
-      /** Format: date-time */
-      revokedAt?: string;
+      reviewNotes?: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      reviewedAt?: string | null;
+      revocationNotes?: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      revokedAt?: string | null;
       status?: string;
       /** Format: int64 */
       userId?: number;
@@ -1358,7 +1391,7 @@ export interface components {
     /** @description Standard successful CrowdTrace response envelope. */
     ApiResponse: {
       data?: components['schemas']['PagedResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1366,6 +1399,15 @@ export interface components {
       /** Format: int64 */
       expectedCaseVersion: number;
       reviewNotes?: string;
+    };
+    /** @description Audit action codes */
+    AuditActionList: string[];
+    /** @description Audit action codes, sorted */
+    AuditActionListApiResponse: {
+      data?: components['schemas']['AuditActionList'];
+      errors?: Record<string, never> | null;
+      message?: string;
+      success?: boolean;
     };
     /** @description Safe file metadata; storage keys and checksums are never returned. */
     CaseFileMetadataResponse: {
@@ -1376,7 +1418,10 @@ export interface components {
       purpose: 'REPORT' | 'PHOTO';
       /** Format: int64 */
       sizeBytes: number;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       uploadedAt: string;
       /** @enum {string} */
       visibility: 'PRIVATE' | 'PUBLIC';
@@ -1393,14 +1438,14 @@ export interface components {
     /** @description Safe uploaded-file metadata */
     CaseFileUploadResponse: {
       data?: components['schemas']['CaseFileMetadataResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
     /** @description Case lifecycle mutation result */
     CaseLifecycleApiResponse: {
       data?: components['schemas']['CaseLifecycleResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1410,24 +1455,36 @@ export interface components {
       caseStatus: string;
       /** Format: int64 */
       caseVersion: number;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       closedAt?: string | null;
       closingStatement?: string | null;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       occurredAt: string;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       resolvedAt?: string | null;
       reviewStatus: string;
     };
     /** @description Photos added to a live case */
     CasePhotosAddedApiResponse: {
       data?: components['schemas']['CasePhotosAddedResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
     CasePhotosAddedResponse: {
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       addedAt: string;
       /** Format: int64 */
       caseId: number;
@@ -1438,7 +1495,7 @@ export interface components {
     /** @description Recorded review decision */
     CaseReviewDecisionApiResponse: {
       data?: components['schemas']['CaseReviewDecisionResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1447,11 +1504,14 @@ export interface components {
       caseId?: number;
       /** Format: int64 */
       caseVersion?: number;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       decidedAt?: string;
       /** Format: int64 */
       reviewId?: number;
-      reviewNotes?: string;
+      reviewNotes?: string | null;
       /** @enum {string} */
       reviewStatus?: 'APPROVED' | 'REJECTED';
       /** Format: int64 */
@@ -1459,13 +1519,16 @@ export interface components {
     };
     /** @description A past decision. Notes are admin-only. */
     CaseReviewHistoryResponse: {
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       decidedAt?: string;
       /** @enum {string} */
       decision?: 'APPROVED' | 'REJECTED';
       /** Format: int64 */
       reviewId?: number;
-      reviewNotes?: string;
+      reviewNotes?: string | null;
       reviewSource?: string;
       /** Format: int64 */
       reviewerId?: number;
@@ -1473,7 +1536,7 @@ export interface components {
     /** @description Case submission confirmation */
     CaseSubmissionApiResponse: {
       data?: components['schemas']['CaseSubmissionResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1526,7 +1589,10 @@ export interface components {
       caseId: number;
       /** @enum {string} */
       reviewStatus: 'SUBMITTED';
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       submittedAt: string;
     };
     ChangeRoleRequest: {
@@ -1536,14 +1602,14 @@ export interface components {
     /** @description Posted comment */
     CommentApiResponse: {
       data?: components['schemas']['CommentResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
     /** @description Case comment count */
     CommentCountApiResponse: {
       data?: components['schemas']['CommentCountResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1561,7 +1627,7 @@ export interface components {
     /** @description Case comment cursor page */
     CommentListResponse: {
       data?: components['schemas']['CommentCursorResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1574,23 +1640,29 @@ export interface components {
     /** @description Reported comment with its reports */
     CommentModerationDetailApiResponse: {
       data?: components['schemas']['CommentModerationDetail'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
     CommentModerationQueueItem: {
-      author?: components['schemas']['PublicUserResponse'];
+      author?: components['schemas']['PublicUserResponse'] | null;
       authorDeleted?: boolean;
-      bodyExcerpt?: string;
+      bodyExcerpt?: string | null;
       /** Format: int64 */
       caseId?: number;
       caseName?: string;
       casePublic?: boolean;
       /** Format: int64 */
       commentId?: number;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       newestOpenAt?: string;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       oldestOpenAt?: string;
       /** Format: int64 */
       openReports?: number;
@@ -1601,7 +1673,7 @@ export interface components {
     /** @description Reported comment page */
     CommentModerationQueueListResponse: {
       data?: components['schemas']['CommentModerationQueuePageResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1618,13 +1690,16 @@ export interface components {
       totalPages: number;
     };
     CommentModerationView: {
-      author?: components['schemas']['PublicUserResponse'];
+      author?: components['schemas']['PublicUserResponse'] | null;
       /** Format: int64 */
       authorId?: number;
       body?: string;
       /** Format: int64 */
       caseId?: number;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       createdAt?: string;
       deleted?: boolean;
       /** Format: int64 */
@@ -1634,7 +1709,7 @@ export interface components {
     /** @description The caller's open report */
     CommentReportApiResponse: {
       data?: components['schemas']['CommentReportResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1649,7 +1724,10 @@ export interface components {
       author: components['schemas']['PublicUserResponse'] | null;
       /** @description Null when the comment was removed or its author deleted it */
       body: string | null;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       createdAt: string;
       /** @description The author deleted this comment */
       deleted: boolean;
@@ -1678,21 +1756,27 @@ export interface components {
       version: string;
     };
     ContentReportView: {
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       createdAt?: string;
-      details?: string;
+      details?: string | null;
       /** Format: int64 */
       id?: number;
       /** Format: int64 */
-      moderatorId?: number;
+      moderatorId?: number | null;
       /** @enum {string} */
       reason?: 'SPAM' | 'HARASSMENT' | 'MISINFORMATION' | 'PRIVACY' | 'OTHER';
       /** Format: int64 */
       reporterId?: number;
-      resolution?: string;
-      resolutionNotes?: string;
-      /** Format: date-time */
-      resolvedAt?: string;
+      resolution?: string | null;
+      resolutionNotes?: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      resolvedAt?: string | null;
       status?: string;
     };
     CreateCommentRequest: {
@@ -1706,7 +1790,10 @@ export interface components {
       confidence?: number;
       /** Format: int32 */
       dayDifference?: number;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       detectedAt?: string;
       /** Format: int64 */
       matchedCaseId?: number;
@@ -1720,7 +1807,7 @@ export interface components {
     /** @description Follow state */
     FollowStateApiResponse: {
       data?: components['schemas']['FollowStateResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1737,19 +1824,22 @@ export interface components {
     /** @description Followed case cursor page */
     FollowedCaseListResponse: {
       data?: components['schemas']['FollowedCaseCursorResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
     FollowedCaseResponse: {
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       followedAt: string;
       followedCase: components['schemas']['PublicCaseSummaryResponse'];
     };
     /** @description Confirmation message */
     GenericMessageApiResponse: {
       data?: components['schemas']['GenericResponseMessage'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1779,7 +1869,7 @@ export interface components {
     /** @description Notification cursor page */
     InAppNotificationListResponse: {
       data?: components['schemas']['InAppNotificationCursorResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1794,7 +1884,10 @@ export interface components {
        * @description Set for NEW_COMMENT and COMMENT_REPLY only
        */
       commentId: null | number;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       createdAt: string;
       /** Format: int64 */
       id: number;
@@ -1808,7 +1901,7 @@ export interface components {
     /** @description Issued access token and identity */
     LoginApiResponse: {
       data?: components['schemas']['LoginResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1829,7 +1922,7 @@ export interface components {
     /** @description Moderation decision */
     ModerationDecisionApiResponse: {
       data?: components['schemas']['ModerationDecisionResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1893,7 +1986,7 @@ export interface components {
     /** @description Public case detail */
     PublicCaseApiResponse: {
       data?: components['schemas']['PublicCaseResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -1907,14 +2000,17 @@ export interface components {
     /** @description Public case cursor page */
     PublicCaseListResponse: {
       data?: components['schemas']['PublicCaseCursorResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
     PublicCaseResponse: {
       /** Format: int32 */
       age?: number;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       approvedAt?: string;
       caseStatus?: string;
       circumstances?: string | null;
@@ -1934,13 +2030,19 @@ export interface components {
       presentation?: 'STANDARD' | 'DECEASED_NOTICE';
       publicContactNumber?: string | null;
       region?: string;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       resolvedAt?: string | null;
     };
     PublicCaseSummaryResponse: {
       /** Format: int32 */
       age?: number;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       approvedAt?: string | null;
       /** @enum {string} */
       caseStatus?: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED';
@@ -1971,7 +2073,10 @@ export interface components {
         | 'VOLTA'
         | 'WESTERN'
         | 'WESTERN_NORTH';
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       resolvedAt?: string | null;
       /** Format: int64 */
       thumbnailPhotoId?: null | number;
@@ -2001,14 +2106,14 @@ export interface components {
     /** @description Reporter-owned case detail */
     ReporterCaseApiResponse: {
       data?: components['schemas']['ReporterCaseResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
     /** @description Reporter-owned case page */
     ReporterCaseListResponse: {
       data?: components['schemas']['ReporterCasePageResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -2027,11 +2132,17 @@ export interface components {
     ReporterCaseResponse: {
       /** Format: int32 */
       age?: number;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       approvedAt?: string | null;
       caseStatus?: string | null;
       circumstances?: string | null;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       closedAt?: string | null;
       closingStatement?: string | null;
       clothing?: string | null;
@@ -2045,11 +2156,17 @@ export interface components {
       physicalDescription?: string | null;
       publicContactNumber?: string | null;
       region?: string;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       resolvedAt?: string | null;
       reviewStatus?: string;
       sensitiveDetails?: components['schemas']['SensitiveDetailsResponse'] | null;
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       submittedAt?: string;
       /** Format: int64 */
       version?: number;
@@ -2062,7 +2179,10 @@ export interface components {
       id?: number;
       /** @enum {string} */
       reviewStatus?: 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'TAKEN_DOWN';
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       submittedAt?: string;
     };
     /** @description Request object for resending OTP */
@@ -2082,7 +2202,7 @@ export interface components {
     /** @description What the next retention run would clean */
     RetentionPreviewApiResponse: {
       data?: components['schemas']['RetentionPreviewResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -2090,7 +2210,10 @@ export interface components {
       cases: {
         /** Format: int64 */
         caseId?: number;
-        /** Format: date-time */
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
         dueSince?: string;
         hasDetails?: boolean;
         /** @enum {string} */
@@ -2099,11 +2222,20 @@ export interface components {
         reportFiles?: number;
       }[];
       cutoffs: {
-        /** Format: date-time */
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
         rejectedBefore?: string;
-        /** Format: date-time */
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
         resolvedBefore?: string;
-        /** Format: date-time */
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
         takenDownBefore?: string;
       };
       /** @enum {string} */
@@ -2122,7 +2254,7 @@ export interface components {
     /** @description Case with evidence, matches and history */
     ReviewCaseDetailApiResponse: {
       data?: components['schemas']['ReviewCaseDetailResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -2131,11 +2263,17 @@ export interface components {
       caseDetails?: {
         /** Format: int32 */
         age?: number;
-        /** Format: date-time */
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
         approvedAt?: string | null;
         caseStatus?: string | null;
         circumstances?: string;
-        /** Format: date-time */
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
         closedAt?: string | null;
         closingStatement?: string | null;
         clothing?: string;
@@ -2155,14 +2293,23 @@ export interface components {
         reporterAccountEmail?: string;
         /** Format: int64 */
         reporterId?: number;
-        /** Format: date-time */
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
         resolvedAt?: string | null;
         reviewStatus?: string;
-        sensitiveDetails?: Record<string, never>;
-        /** Format: date-time */
+        sensitiveDetails?: Record<string, never> | null;
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
         submittedAt?: string;
         takedownReason?: string | null;
-        /** Format: date-time */
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
         takenDownAt?: string | null;
         /** Format: int64 */
         takenDownBy?: null | number;
@@ -2184,7 +2331,7 @@ export interface components {
     /** @description Review queue page */
     ReviewQueueListResponse: {
       data?: components['schemas']['ReviewQueuePageResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -2237,7 +2384,7 @@ export interface components {
     /** @description Download link */
     SignedFileUrlApiResponse: {
       data?: components['schemas']['SignedFileUrl'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -2254,7 +2401,7 @@ export interface components {
     /** @description Unread notification count */
     UnreadCountApiResponse: {
       data?: components['schemas']['UnreadCountResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -2274,14 +2421,14 @@ export interface components {
     /** @description Single user profile */
     UserApiResponse: {
       data?: components['schemas']['UserResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
     /** @description Concrete response envelope returned by the current user listing endpoint. */
     UserListResponse: {
       data?: components['schemas']['UserPageResponse'];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
@@ -2303,8 +2450,11 @@ export interface components {
       accountStatus?: string;
       /** Format: uuid */
       avatarSeed?: string;
-      badgeType?: string;
-      /** Format: date-time */
+      badgeType?: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       createdAt?: string;
       displayName?: string;
       /** Format: email */
@@ -2315,20 +2465,33 @@ export interface components {
     VerificationDecisionRequest: {
       reviewNotes?: string;
     };
+    /** @description Submitted verification request */
+    VerificationRequestApiResponse: {
+      data?: components['schemas']['VerificationRequestResponse'];
+      errors?: Record<string, never> | null;
+      message?: string;
+      success?: boolean;
+    };
     VerificationRequestListResponse: {
       data?: components['schemas']['VerificationRequestResponse'][];
-      errors?: Record<string, never>;
+      errors?: Record<string, never> | null;
       message?: string;
       success?: boolean;
     };
     VerificationRequestResponse: {
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       createdAt?: string;
       evidenceReference?: string;
       /** Format: int64 */
       id?: number;
-      /** Format: date-time */
-      reviewedAt?: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      reviewedAt?: string | null;
       status?: string;
       verificationType?: string;
     };
@@ -2522,6 +2685,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   list_3: {
@@ -2569,6 +2741,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   count: {
@@ -2609,6 +2790,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   photo: {
@@ -2641,6 +2831,15 @@ export interface operations {
       };
       /** @description No such public photo on an approved case */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -2728,6 +2927,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
       /** @description Upload quota store unavailable */
       503: {
         headers: {
@@ -2786,6 +2994,15 @@ export interface operations {
       };
       /** @description Registered-user role required */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -2862,6 +3079,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   create: {
@@ -2917,6 +3143,15 @@ export interface operations {
       };
       /** @description No approved case with this id, or the parent comment is missing, removed or deleted */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -2981,6 +3216,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   followState: {
@@ -3023,6 +3267,15 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -3086,6 +3339,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   unfollow: {
@@ -3126,6 +3388,15 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -3185,6 +3456,15 @@ export interface operations {
       };
       /** @description Unknown or foreign case */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -3337,6 +3617,15 @@ export interface operations {
       };
       /** @description Case state, version or attachment conflict */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -3505,6 +3794,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   listFollows: {
@@ -3550,6 +3848,15 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -3609,6 +3916,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   unreadCount: {
@@ -3640,6 +3956,15 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -3696,6 +4021,15 @@ export interface operations {
       };
       /** @description No notification of the caller's with this id */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -3762,6 +4096,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   actions: {
@@ -3779,7 +4122,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['ApiResponse'];
+          'application/json': components['schemas']['AuditActionListApiResponse'];
         };
       };
       /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
@@ -3793,6 +4136,15 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -3884,6 +4236,15 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -4267,6 +4628,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   detail_1: {
@@ -4318,6 +4688,15 @@ export interface operations {
       };
       /** @description Unknown comment */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -4396,6 +4775,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   remove: {
@@ -4467,6 +4855,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   preview: {
@@ -4498,6 +4895,15 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -4625,6 +5031,15 @@ export interface operations {
       };
       /** @description Unknown case */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -4766,6 +5181,15 @@ export interface operations {
       };
       /** @description Unknown case, or the file is not attached to it */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -4915,6 +5339,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   deactivate: {
@@ -4975,6 +5408,15 @@ export interface operations {
       };
       /** @description The user is already deactivated (code CONFLICT). */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -5053,6 +5495,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   grant: {
@@ -5122,6 +5573,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   getQueue: {
@@ -5170,6 +5630,15 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -5248,6 +5717,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   reject: {
@@ -5312,6 +5790,15 @@ export interface operations {
       };
       /** @description The request is not PENDING (code CONFLICT). */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -5390,6 +5877,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   login: {
@@ -5443,6 +5939,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   logout: {
@@ -5472,6 +5977,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   getCurrentUser: {
@@ -5494,6 +6008,15 @@ export interface operations {
       };
       /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -5536,6 +6059,15 @@ export interface operations {
       };
       /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -5587,6 +6119,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   resendOtp: {
@@ -5631,6 +6172,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   resetPassword: {
@@ -5646,6 +6196,15 @@ export interface operations {
       };
     };
     responses: {
+      /** @description Password changed. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GenericResponseMessage'];
+        };
+      };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
       400: {
         headers: {
@@ -5669,6 +6228,15 @@ export interface operations {
         headers: {
           /** @description Seconds until the request may be retried. */
           'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
           [name: string]: unknown;
         };
         content: {
@@ -5713,6 +6281,15 @@ export interface operations {
         headers: {
           /** @description Seconds until the request may be retried. */
           'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
           [name: string]: unknown;
         };
         content: {
@@ -5773,6 +6350,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   verifyOtp: {
@@ -5817,6 +6403,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   submit_1: {
@@ -5838,7 +6433,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['VerificationRequestResponse'];
+          'application/json': components['schemas']['VerificationRequestApiResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5877,6 +6472,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   getOwnRequests: {
@@ -5908,6 +6512,15 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };

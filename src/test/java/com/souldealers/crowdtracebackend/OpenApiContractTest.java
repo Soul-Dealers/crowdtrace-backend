@@ -105,9 +105,9 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.paths['/api/v1/admin/verification-requests/{id}/reject'].post").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/admin/verification-requests/{id}/revoke'].post").exists())
                 .andExpect(jsonPath("$.components.schemas.AdminVerificationRequestResponse.properties.revokedAt.format")
-                        .value("date-time"))
+                        .value("local-date-time"))
                 .andExpect(jsonPath("$.components.schemas.AdminVerificationRequestResponse.properties.revocationNotes.type")
-                        .value("string"))
+                        .value(containsInAnyOrder("string", "null")))
                 .andExpect(jsonPath("$.paths['/api/v1/admin/retention/preview'].get.tags", hasItem("Administration")))
                 .andExpect(jsonPath("$.paths['/api/v1/admin/retention/preview'].get.responses.200.content.*.schema.$ref",
                         hasItem("#/components/schemas/RetentionPreviewApiResponse")))
@@ -227,11 +227,11 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.resolvedAt.type",
                         containsInAnyOrder("string", "null")))
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.resolvedAt.format")
-                        .value("date-time"))
+                        .value("local-date-time"))
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.closedAt.type",
                         containsInAnyOrder("string", "null")))
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.closedAt.format")
-                        .value("date-time"))
+                        .value("local-date-time"))
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.closedAt.nullable")
                         .doesNotExist())
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.required", containsInAnyOrder(
@@ -257,7 +257,7 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.ReporterCaseResponse.properties.resolvedAt.type",
                         containsInAnyOrder("string", "null")))
                 .andExpect(jsonPath("$.components.schemas.ReporterCaseResponse.properties.closedAt.format")
-                        .value("date-time"))
+                        .value("local-date-time"))
                 .andExpect(jsonPath("$.components.schemas.ReporterCaseResponse.properties.closedAt.type",
                         containsInAnyOrder("string", "null")))
                 .andExpect(jsonPath("$.components.schemas.ReviewCaseDetailResponse.properties.caseDetails.properties.takedownReason.type",
@@ -548,7 +548,7 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.CaseSubmissionResponse.properties", aMapWithSize(3)))
                 .andExpect(jsonPath("$.components.schemas.CaseSubmissionResponse.properties.caseId.format").value("int64"))
                 .andExpect(jsonPath("$.components.schemas.CaseSubmissionResponse.properties.reviewStatus.enum", contains("SUBMITTED")))
-                .andExpect(jsonPath("$.components.schemas.CaseSubmissionResponse.properties.submittedAt.format").value("date-time"));
+                .andExpect(jsonPath("$.components.schemas.CaseSubmissionResponse.properties.submittedAt.format").value("local-date-time"));
     }
 
     @Test

@@ -32,7 +32,7 @@ import java.util.Map;
 /**
  * Documents the errors every operation can get from the shared security and validation layers, derived from the
  * code that produces them: public routes from {@link SecurityConfig#publicEndpoints}, 403 from the handler's method
- * security, 429 from {@link RateLimit}, 400 from any request input. Responses an operation documents itself win.
+ * security, 429 from {@link RateLimit}, 400 from any request input, 500 on every API operation. Responses an operation documents itself win.
  * API error responses declared with only a status and description get the ProblemDetail body. Also types
  * {@code ProblemDetail.errors}.
  */
@@ -83,6 +83,10 @@ class ApiErrorDocumentation implements OpenApiCustomizer {
                 if (handler != null && roleRestricted(handler)) {
                     addIfMissing(operation, "403", "The caller's role may not use this operation (code FORBIDDEN).");
                 }
+            }
+            if (path.startsWith("/api/")) {
+                addIfMissing(operation, "500", "Unexpected server error; quote correlationId when reporting it "
+                        + "(code INTERNAL_ERROR).");
             }
             if (hasInput(item, operation)) {
                 addIfMissing(operation, "400", "A parameter or body field is missing, malformed or out of range "

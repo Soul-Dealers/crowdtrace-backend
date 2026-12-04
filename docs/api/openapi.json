@@ -49,7 +49,7 @@
             "$ref" : "#/components/schemas/AdminAuditEventCursorResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -67,11 +67,11 @@
             "type" : "string"
           },
           "actorEmail" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "actorId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "actorRole" : {
             "enum" : [ "REGISTERED_USER", "MODERATOR", "SUPER_ADMIN", "SYSTEM" ],
@@ -79,10 +79,10 @@
           },
           "correctedBy" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "correlationId" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "format" : "int64",
@@ -93,12 +93,14 @@
             "type" : "object"
           },
           "occurredAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "targetEmail" : {
             "description" : "The target account's email, for USER targets only",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "targetId" : {
             "format" : "int64",
@@ -140,16 +142,20 @@
             "type" : "integer"
           },
           "approvedAt" : {
-            "format" : "date-time",
-            "type" : "string"
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : [ "string", "null" ]
           },
           "caseStatus" : {
-            "enum" : [ "MISSING", "FOUND_SAFE", "FOUND_DECEASED", "CLOSED" ],
-            "type" : "string"
+            "enum" : [ "MISSING", "FOUND_SAFE", "FOUND_DECEASED", "CLOSED", null ],
+            "type" : [ "string", "null" ]
           },
           "closedAt" : {
-            "format" : "date-time",
-            "type" : "string"
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : [ "string", "null" ]
           },
           "duplicateFlag" : {
             "type" : "boolean"
@@ -176,19 +182,25 @@
             "type" : "string"
           },
           "resolvedAt" : {
-            "format" : "date-time",
-            "type" : "string"
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : [ "string", "null" ]
           },
           "reviewStatus" : {
             "enum" : [ "SUBMITTED", "UNDER_REVIEW", "APPROVED", "REJECTED", "TAKEN_DOWN" ],
             "type" : "string"
           },
           "submittedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "updatedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         },
@@ -202,7 +214,7 @@
             "$ref" : "#/components/schemas/AdminCaseCursorResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -240,7 +252,9 @@
             "type" : "string"
           },
           "submittedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         },
@@ -253,7 +267,7 @@
             "$ref" : "#/components/schemas/AdminUserResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -292,7 +306,7 @@
             "$ref" : "#/components/schemas/AdminUserCursorResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -306,7 +320,9 @@
       "AdminUserResponse" : {
         "properties" : {
           "createdAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "displayName" : {
@@ -337,7 +353,7 @@
             "$ref" : "#/components/schemas/AdminVerificationRequestResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -354,7 +370,7 @@
             "$ref" : "#/components/schemas/AdminVerificationPageResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -398,7 +414,9 @@
       "AdminVerificationRequestResponse" : {
         "properties" : {
           "createdAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "displayName" : {
@@ -412,18 +430,22 @@
             "type" : "integer"
           },
           "reviewNotes" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "reviewedAt" : {
-            "format" : "date-time",
-            "type" : "string"
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : [ "string", "null" ]
           },
           "revocationNotes" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "revokedAt" : {
-            "format" : "date-time",
-            "type" : "string"
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : [ "string", "null" ]
           },
           "status" : {
             "type" : "string"
@@ -445,7 +467,7 @@
             "$ref" : "#/components/schemas/PagedResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -471,6 +493,31 @@
         "required" : [ "expectedCaseVersion" ],
         "type" : "object"
       },
+      "AuditActionList" : {
+        "description" : "Audit action codes",
+        "items" : {
+          "type" : "string"
+        },
+        "type" : "array"
+      },
+      "AuditActionListApiResponse" : {
+        "description" : "Audit action codes, sorted",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AuditActionList"
+          },
+          "errors" : {
+            "type" : [ "object", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "CaseFileMetadataResponse" : {
         "description" : "Safe file metadata; storage keys and checksums are never returned.",
         "properties" : {
@@ -490,7 +537,9 @@
             "type" : "integer"
           },
           "uploadedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "visibility" : {
@@ -527,7 +576,7 @@
             "$ref" : "#/components/schemas/CaseFileMetadataResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -545,7 +594,7 @@
             "$ref" : "#/components/schemas/CaseLifecycleResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -570,18 +619,24 @@
             "type" : "integer"
           },
           "closedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : [ "string", "null" ]
           },
           "closingStatement" : {
             "type" : [ "string", "null" ]
           },
           "occurredAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "resolvedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : [ "string", "null" ]
           },
           "reviewStatus" : {
@@ -598,7 +653,7 @@
             "$ref" : "#/components/schemas/CasePhotosAddedResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -612,7 +667,9 @@
       "CasePhotosAddedResponse" : {
         "properties" : {
           "addedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "caseId" : {
@@ -640,7 +697,7 @@
             "$ref" : "#/components/schemas/CaseReviewDecisionResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -662,7 +719,9 @@
             "type" : "integer"
           },
           "decidedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "reviewId" : {
@@ -670,7 +729,7 @@
             "type" : "integer"
           },
           "reviewNotes" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "reviewStatus" : {
             "enum" : [ "APPROVED", "REJECTED" ],
@@ -687,7 +746,9 @@
         "description" : "A past decision. Notes are admin-only.",
         "properties" : {
           "decidedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "decision" : {
@@ -699,7 +760,7 @@
             "type" : "integer"
           },
           "reviewNotes" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "reviewSource" : {
             "type" : "string"
@@ -718,7 +779,7 @@
             "$ref" : "#/components/schemas/CaseSubmissionResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -819,7 +880,9 @@
             "type" : "string"
           },
           "submittedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         },
@@ -843,7 +906,7 @@
             "$ref" : "#/components/schemas/CommentResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -861,7 +924,7 @@
             "$ref" : "#/components/schemas/CommentCountResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -910,7 +973,7 @@
             "$ref" : "#/components/schemas/CommentCursorResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -947,7 +1010,7 @@
             "$ref" : "#/components/schemas/CommentModerationDetail"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -961,13 +1024,17 @@
       "CommentModerationQueueItem" : {
         "properties" : {
           "author" : {
-            "$ref" : "#/components/schemas/PublicUserResponse"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PublicUserResponse"
+            }, {
+              "type" : "null"
+            } ]
           },
           "authorDeleted" : {
             "type" : "boolean"
           },
           "bodyExcerpt" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "caseId" : {
             "format" : "int64",
@@ -984,11 +1051,15 @@
             "type" : "integer"
           },
           "newestOpenAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "oldestOpenAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "openReports" : {
@@ -1011,7 +1082,7 @@
             "$ref" : "#/components/schemas/CommentModerationQueuePageResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -1056,7 +1127,11 @@
       "CommentModerationView" : {
         "properties" : {
           "author" : {
-            "$ref" : "#/components/schemas/PublicUserResponse"
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PublicUserResponse"
+            }, {
+              "type" : "null"
+            } ]
           },
           "authorId" : {
             "format" : "int64",
@@ -1070,7 +1145,9 @@
             "type" : "integer"
           },
           "createdAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "deleted" : {
@@ -1092,7 +1169,7 @@
             "$ref" : "#/components/schemas/CommentReportResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -1132,7 +1209,9 @@
             "type" : [ "string", "null" ]
           },
           "createdAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "deleted" : {
@@ -1185,11 +1264,13 @@
       "ContentReportView" : {
         "properties" : {
           "createdAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "details" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "format" : "int64",
@@ -1197,7 +1278,7 @@
           },
           "moderatorId" : {
             "format" : "int64",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "reason" : {
             "enum" : [ "SPAM", "HARASSMENT", "MISINFORMATION", "PRIVACY", "OTHER" ],
@@ -1208,14 +1289,16 @@
             "type" : "integer"
           },
           "resolution" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "resolutionNotes" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "resolvedAt" : {
-            "format" : "date-time",
-            "type" : "string"
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : [ "string", "null" ]
           },
           "status" : {
             "type" : "string"
@@ -1251,7 +1334,9 @@
             "type" : "integer"
           },
           "detectedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "matchedCaseId" : {
@@ -1279,7 +1364,7 @@
             "$ref" : "#/components/schemas/FollowStateResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -1327,7 +1412,7 @@
             "$ref" : "#/components/schemas/FollowedCaseCursorResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -1341,7 +1426,9 @@
       "FollowedCaseResponse" : {
         "properties" : {
           "followedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "followedCase" : {
@@ -1358,7 +1445,7 @@
             "$ref" : "#/components/schemas/GenericResponseMessage"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -1442,7 +1529,7 @@
             "$ref" : "#/components/schemas/InAppNotificationCursorResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -1470,7 +1557,9 @@
             "type" : [ "null", "integer" ]
           },
           "createdAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "id" : {
@@ -1505,7 +1594,7 @@
             "$ref" : "#/components/schemas/LoginResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -1559,7 +1648,7 @@
             "$ref" : "#/components/schemas/ModerationDecisionResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -1704,7 +1793,7 @@
             "$ref" : "#/components/schemas/PublicCaseResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -1743,7 +1832,7 @@
             "$ref" : "#/components/schemas/PublicCaseCursorResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -1761,7 +1850,9 @@
             "type" : "integer"
           },
           "approvedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "caseStatus" : {
@@ -1815,7 +1906,9 @@
             "type" : "string"
           },
           "resolvedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : [ "string", "null" ]
           }
         },
@@ -1828,7 +1921,9 @@
             "type" : "integer"
           },
           "approvedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : [ "string", "null" ]
           },
           "caseStatus" : {
@@ -1859,7 +1954,9 @@
             "type" : "string"
           },
           "resolvedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : [ "string", "null" ]
           },
           "thumbnailPhotoId" : {
@@ -1939,7 +2036,7 @@
             "$ref" : "#/components/schemas/ReporterCaseResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -1957,7 +2054,7 @@
             "$ref" : "#/components/schemas/ReporterCasePageResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -2005,7 +2102,9 @@
             "type" : "integer"
           },
           "approvedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : [ "string", "null" ]
           },
           "caseStatus" : {
@@ -2015,7 +2114,9 @@
             "type" : [ "string", "null" ]
           },
           "closedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : [ "string", "null" ]
           },
           "closingStatement" : {
@@ -2051,7 +2152,9 @@
             "type" : "string"
           },
           "resolvedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : [ "string", "null" ]
           },
           "reviewStatus" : {
@@ -2065,7 +2168,9 @@
             } ]
           },
           "submittedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "version" : {
@@ -2093,7 +2198,9 @@
             "type" : "string"
           },
           "submittedAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         },
@@ -2134,7 +2241,7 @@
             "$ref" : "#/components/schemas/RetentionPreviewResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -2155,7 +2262,9 @@
                   "type" : "integer"
                 },
                 "dueSince" : {
-                  "format" : "date-time",
+                  "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+                  "format" : "local-date-time",
+                  "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
                   "type" : "string"
                 },
                 "hasDetails" : {
@@ -2177,15 +2286,21 @@
           "cutoffs" : {
             "properties" : {
               "rejectedBefore" : {
-                "format" : "date-time",
+                "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+                "format" : "local-date-time",
+                "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
                 "type" : "string"
               },
               "resolvedBefore" : {
-                "format" : "date-time",
+                "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+                "format" : "local-date-time",
+                "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
                 "type" : "string"
               },
               "takenDownBefore" : {
-                "format" : "date-time",
+                "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+                "format" : "local-date-time",
+                "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
                 "type" : "string"
               }
             },
@@ -2227,7 +2342,7 @@
             "$ref" : "#/components/schemas/ReviewCaseDetailResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -2248,7 +2363,9 @@
                 "type" : "integer"
               },
               "approvedAt" : {
-                "format" : "date-time",
+                "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+                "format" : "local-date-time",
+                "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
                 "type" : [ "string", "null" ]
               },
               "caseStatus" : {
@@ -2258,7 +2375,9 @@
                 "type" : "string"
               },
               "closedAt" : {
-                "format" : "date-time",
+                "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+                "format" : "local-date-time",
+                "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
                 "type" : [ "string", "null" ]
               },
               "closingStatement" : {
@@ -2313,24 +2432,30 @@
                 "type" : "integer"
               },
               "resolvedAt" : {
-                "format" : "date-time",
+                "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+                "format" : "local-date-time",
+                "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
                 "type" : [ "string", "null" ]
               },
               "reviewStatus" : {
                 "type" : "string"
               },
               "sensitiveDetails" : {
-                "type" : "object"
+                "type" : [ "object", "null" ]
               },
               "submittedAt" : {
-                "format" : "date-time",
+                "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+                "format" : "local-date-time",
+                "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
                 "type" : "string"
               },
               "takedownReason" : {
                 "type" : [ "string", "null" ]
               },
               "takenDownAt" : {
-                "format" : "date-time",
+                "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+                "format" : "local-date-time",
+                "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
                 "type" : [ "string", "null" ]
               },
               "takenDownBy" : {
@@ -2385,7 +2510,7 @@
             "$ref" : "#/components/schemas/ReviewQueuePageResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -2527,7 +2652,7 @@
             "$ref" : "#/components/schemas/SignedFileUrl"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -2575,7 +2700,7 @@
             "$ref" : "#/components/schemas/UnreadCountResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -2629,7 +2754,7 @@
             "$ref" : "#/components/schemas/UserResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -2647,7 +2772,7 @@
             "$ref" : "#/components/schemas/UserPageResponse"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -2700,10 +2825,12 @@
             "type" : "string"
           },
           "badgeType" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "createdAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "displayName" : {
@@ -2732,6 +2859,24 @@
         },
         "type" : "object"
       },
+      "VerificationRequestApiResponse" : {
+        "description" : "Submitted verification request",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/VerificationRequestResponse"
+          },
+          "errors" : {
+            "type" : [ "object", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "VerificationRequestListResponse" : {
         "properties" : {
           "data" : {
@@ -2741,7 +2886,7 @@
             "type" : "array"
           },
           "errors" : {
-            "type" : "object"
+            "type" : [ "object", "null" ]
           },
           "message" : {
             "type" : "string"
@@ -2755,7 +2900,9 @@
       "VerificationRequestResponse" : {
         "properties" : {
           "createdAt" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
           "evidenceReference" : {
@@ -2766,8 +2913,10 @@
             "type" : "integer"
           },
           "reviewedAt" : {
-            "format" : "date-time",
-            "type" : "string"
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : [ "string", "null" ]
           },
           "status" : {
             "type" : "string"
@@ -3078,6 +3227,16 @@
               }
             },
             "description" : "Unknown or non-public case"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ ],
@@ -3155,6 +3314,16 @@
               }
             },
             "description" : "No approved case with this id, or no such parent comment on it"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ ],
@@ -3205,6 +3374,16 @@
               }
             },
             "description" : "No approved case with this id"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ ],
@@ -3256,6 +3435,16 @@
               }
             },
             "description" : "No such public photo on an approved case"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           },
           "503" : {
             "content" : {
@@ -3357,6 +3546,16 @@
                 }
               }
             }
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           },
           "503" : {
             "content" : {
@@ -3465,6 +3664,16 @@
               }
             },
             "description" : "Registered-user role required"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -3546,6 +3755,16 @@
               }
             },
             "description" : "A referenced file is already attached"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -3628,6 +3847,16 @@
               }
             },
             "description" : "No approved case with this id, or the parent comment is missing, removed or deleted"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Post a case comment",
@@ -3698,6 +3927,16 @@
               }
             },
             "description" : "No approved case with this id, or no visible comment of the caller's on it"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Delete own comment",
@@ -3750,6 +3989,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Unfollow a case",
@@ -3807,6 +4056,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Follow state",
@@ -3867,6 +4126,16 @@
               }
             },
             "description" : "No approved case with this id"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Follow a case",
@@ -3937,6 +4206,16 @@
               }
             },
             "description" : "Unknown or foreign case"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -4132,6 +4411,16 @@
               }
             },
             "description" : "Case state, version or attachment conflict"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -4337,6 +4626,16 @@
               }
             },
             "description" : "Too many reports"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Report a comment",
@@ -4406,6 +4705,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "List followed cases",
@@ -4475,6 +4784,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "List notifications",
@@ -4515,6 +4834,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Count unread notifications",
@@ -4577,6 +4906,16 @@
               }
             },
             "description" : "No notification of the caller's with this id"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Mark a notification read",
@@ -4653,7 +4992,9 @@
           "name" : "from",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -4661,7 +5002,9 @@
           "name" : "to",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -4721,6 +5064,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -4739,7 +5092,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponse"
+                  "$ref" : "#/components/schemas/AuditActionListApiResponse"
                 }
               }
             },
@@ -4764,6 +5117,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -4876,7 +5239,9 @@
           "name" : "submittedFrom",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -4884,7 +5249,9 @@
           "name" : "submittedTo",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -4892,7 +5259,9 @@
           "name" : "publishedFrom",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -4900,7 +5269,9 @@
           "name" : "publishedTo",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -4908,7 +5279,9 @@
           "name" : "resolvedFrom",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -4916,7 +5289,9 @@
           "name" : "resolvedTo",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -4924,7 +5299,9 @@
           "name" : "closedFrom",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -4932,7 +5309,9 @@
           "name" : "closedTo",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -4940,7 +5319,9 @@
           "name" : "updatedFrom",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -4948,7 +5329,9 @@
           "name" : "updatedTo",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -5038,6 +5421,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -5524,6 +5917,16 @@
               }
             },
             "description" : "Moderator role required"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "List reported comments",
@@ -5593,6 +5996,16 @@
               }
             },
             "description" : "Unknown comment"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Open a reported comment",
@@ -5682,6 +6095,16 @@
               }
             },
             "description" : "No open reports"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Keep a reported comment",
@@ -5771,6 +6194,16 @@
               }
             },
             "description" : "Already removed, or no open reports"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Remove a reported comment",
@@ -5811,6 +6244,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -5852,7 +6295,9 @@
           "name" : "submittedFrom",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -5860,7 +6305,9 @@
           "name" : "submittedTo",
           "required" : false,
           "schema" : {
-            "format" : "date-time",
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           }
         }, {
@@ -6017,6 +6464,16 @@
               }
             },
             "description" : "Unknown case"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -6207,6 +6664,16 @@
               }
             },
             "description" : "Unknown case, or the file is not attached to it"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           },
           "503" : {
             "content" : {
@@ -6412,6 +6879,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -6494,6 +6971,16 @@
               }
             },
             "description" : "The user is already deactivated (code CONFLICT)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -6586,6 +7073,16 @@
               }
             },
             "description" : "The user already has this role or is not ACTIVE (code CONFLICT)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -6669,6 +7166,16 @@
               }
             },
             "description" : "The user is not active, already holds a badge or has a pending request (code CONFLICT)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -6763,6 +7270,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -6854,6 +7371,16 @@
               }
             },
             "description" : "The request is not PENDING (code CONFLICT)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -6945,6 +7472,16 @@
               }
             },
             "description" : "The request is not PENDING (code CONFLICT)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -7036,6 +7573,16 @@
               }
             },
             "description" : "The request is not APPROVED (code CONFLICT)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -7109,6 +7656,16 @@
                 }
               }
             }
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ ],
@@ -7140,6 +7697,16 @@
               }
             },
             "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Logout",
@@ -7170,6 +7737,16 @@
               }
             },
             "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Current user",
@@ -7220,6 +7797,16 @@
               }
             },
             "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "summary" : "Update own profile",
@@ -7280,6 +7867,16 @@
                 }
               }
             }
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ ],
@@ -7341,6 +7938,16 @@
                 }
               }
             }
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ ],
@@ -7363,6 +7970,16 @@
           "required" : true
         },
         "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GenericResponseMessage"
+                }
+              }
+            },
+            "description" : "Password changed."
+          },
           "400" : {
             "content" : {
               "application/problem+json" : {
@@ -7402,6 +8019,16 @@
                 }
               }
             }
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ ],
@@ -7463,6 +8090,16 @@
                 }
               }
             }
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ ],
@@ -7546,6 +8183,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -7609,6 +8256,16 @@
                 }
               }
             }
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ ],
@@ -7635,7 +8292,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/VerificationRequestResponse"
+                  "$ref" : "#/components/schemas/VerificationRequestApiResponse"
                 }
               }
             },
@@ -7680,6 +8337,16 @@
               }
             },
             "description" : "The caller already holds a badge or has a pending request (code CONFLICT)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {
@@ -7723,6 +8390,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
           }
         },
         "security" : [ {

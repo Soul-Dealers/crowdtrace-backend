@@ -33,7 +33,7 @@ public class VerificationRequestController {
     @Operation(summary = "Submit verification request", tags = "Identity",
             description = "Submits private evidence for administrator review.",
             responses = {@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201",
-                    content = @Content(schema = @Schema(ref = "#/components/schemas/VerificationRequestResponse"))),
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/VerificationRequestApiResponse"))),
                     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The caller already holds a badge or has a pending request (code CONFLICT).")})
     public ApiResponse<VerificationRequestResponse> submit(
             Authentication authentication, @Valid @RequestBody SubmitVerificationRequest request) {
