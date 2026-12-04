@@ -1,5 +1,13 @@
 ## Unreleased
 
+- CT-037 (API contract): every response the test suite sees is now validated against the published OpenAPI 3.1
+  document, which was corrected to match: nullable fields list `null`, timestamps are documented as UTC without an
+  offset (`local-date-time`), every success-body property is required (Jackson always writes it), and missing
+  success, 302 `Location`, 413 and 500 responses are documented. `docs/api/openapi.json` is a committed snapshot;
+  the `API contract` PR check runs oasdiff against the target branch and fails breaking changes unless the PR has
+  the `api-breaking-approved` label. `docs/api/frontend-integration.md` covers auth, roles, errors, paging,
+  versions and 409s, uploads, public vs private fields and data formats; `docs/api/` (Scalar reference, guide,
+  `llms.txt`) is published to GitHub Pages from `dev`.
 - CT-035 (admin cases and audit): `GET /api/v1/admin/cases` (moderators and up) lists every case in any state,
   keyset-paged by submitted, published, resolved, closed, last-updated or last-seen date in either direction, with
   combinable filters (review state, outcome, region, gender, minor, duplicate, age range, a range on each date, case

@@ -166,7 +166,7 @@ when its acceptance criteria and the relevant tests are verified.
 - [x] CT-034 — Implement moderator and Super Admin operations
 - [x] CT-035 — Implement admin case, moderation, audit, and support views
 - [ ] CT-036 — Implement privacy-safe aggregate analytics
-- [ ] CT-037 — Complete OpenAPI contract and frontend integration documentation
+- [x] CT-037 — Complete OpenAPI contract and frontend integration documentation
 - [x] CT-038 — Add production observability, dependency health, and operational runbooks
 - [ ] CT-039 — Execute security, privacy, performance, failure-path, and release verification
 
