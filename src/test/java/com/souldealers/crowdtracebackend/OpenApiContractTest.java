@@ -235,7 +235,7 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.closedAt.nullable")
                         .doesNotExist())
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.required", containsInAnyOrder(
-                        "caseId", "caseVersion", "reviewStatus", "caseStatus", "occurredAt")))
+                        "caseId", "caseVersion", "reviewStatus", "caseStatus", "occurredAt", "resolvedAt", "closedAt", "closingStatement")))
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.occurredAt.type")
                         .value("string"))
                 .andExpect(jsonPath("$.components.schemas.PublicCaseResponse.properties.presentation.enum",
