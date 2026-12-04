@@ -51,3 +51,13 @@ test('sorting by closing date lists only closed cases, and the view survives a r
   await expect(page.getByLabel('Sort by')).toHaveValue('CLOSED');
   await expect(page.getByLabel('Order')).toHaveValue('ASC');
 });
+
+test('a link that changes only the URL updates the shown filters', async ({ page }) => {
+  await logIn(page, users.moderator);
+  await page.goto('/admin/cases?caseStatus=CLOSED');
+  await expect(page.getByRole('button', { name: 'Filters (1)' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'All Cases' }).click();
+  await expect(page).toHaveURL('/admin/cases');
+  await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeVisible();
+});

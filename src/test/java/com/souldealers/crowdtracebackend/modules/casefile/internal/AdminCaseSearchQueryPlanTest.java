@@ -70,6 +70,23 @@ class AdminCaseSearchQueryPlanTest extends CasePostgresTestSupport {
         assertIndexed(query(null, null, null, null, reporter));
     }
 
+    @Test
+    void fileLookupForCaseHistoryUsesAnIndexIncludingDeletedFiles() {
+        jdbc.update("""
+                INSERT INTO case_files (case_id, uploaded_by, purpose, visibility, storage_key, content_type,
+                    size_bytes, checksum_sha256, attached_at, deleted_at)
+                SELECT c.id, c.reporter_id, 'PHOTO', 'PUBLIC', 'plan/' || c.id || '/' || n, 'image/jpeg', 10,
+                    repeat('a', 64), now(), CASE WHEN n = 1 THEN now() END
+                FROM cases c, generate_series(1, 2) n
+                """);
+        jdbc.execute("ANALYZE case_files");
+        long caseId = jdbc.queryForObject("SELECT min(id) FROM cases", Long.class);
+
+        String plan = client.sql("EXPLAIN (FORMAT JSON) " + AdminCaseSearchServiceImpl.FILE_IDS_SQL)
+                .param("caseId", caseId).query(String.class).single();
+        assertThat(plan).as(plan).doesNotContain("Seq Scan");
+    }
+
     private static AdminCaseSearchQuery query(AdminCaseSort sort, SortDirection direction, Set<ReviewStatus> statuses,
                                               String q, Long reporterId) {
         return new AdminCaseSearchQuery(sort, direction, statuses, null, null, null, null, null, null, null, null,

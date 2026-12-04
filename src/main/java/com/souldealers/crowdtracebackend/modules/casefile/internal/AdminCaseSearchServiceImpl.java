@@ -38,6 +38,9 @@ class AdminCaseSearchServiceImpl implements AdminCaseSearchService {
             id, full_name, age, gender, region, review_status, case_status, priority_minor, duplicate_flag,
             submitted_at, approved_at, resolved_at, closed_at, updated_at, last_seen_date""";
 
+    /** Every file ever attached to a case, deleted ones included; package-visible for the query-plan test. */
+    static final String FILE_IDS_SQL = "SELECT id FROM case_files WHERE case_id = :caseId ORDER BY id";
+
     private final JdbcClient jdbc;
 
     AdminCaseSearchServiceImpl(JdbcClient jdbc) {
@@ -65,8 +68,7 @@ class AdminCaseSearchServiceImpl implements AdminCaseSearchService {
     @Override
     @RequiresModerator
     public List<Long> fileIdsOf(long caseId) {
-        return jdbc.sql("SELECT id FROM case_files WHERE case_id = :caseId ORDER BY id")
-                .param("caseId", caseId).query(Long.class).list();
+        return jdbc.sql(FILE_IDS_SQL).param("caseId", caseId).query(Long.class).list();
     }
 
     static Sql sqlFor(AdminCaseSearchQuery query, AdminCaseCursor seek, int fetch) {

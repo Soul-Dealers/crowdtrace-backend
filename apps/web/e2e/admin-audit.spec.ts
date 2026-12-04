@@ -12,7 +12,7 @@ test("a super admin opens a case's history, sees their own view recorded, and fo
   await page.getByRole('link', { name: 'History' }).click();
 
   await expect(page).toHaveURL(`/admin/audit?caseId=${CASE_ID}`);
-  await expect(page.getByText(`case #${CASE_ID}`)).toBeVisible();
+  await expect(page.getByRole('link', { name: `case #${CASE_ID}`, exact: true })).toBeVisible();
   const row = page
     .getByRole('row')
     .filter({ hasText: 'CASE.SENSITIVE_DETAILS_VIEWED' })
@@ -39,7 +39,8 @@ test('the audit log filters by action and keeps the filters in the URL', async (
   await expect(page).toHaveURL(/action=CASE.SENSITIVE_DETAILS_VIEWED/);
   const actions = page.getByRole('row').locator('td:nth-child(3)');
   await expect(actions.first()).toBeVisible();
-  for (const text of await actions.allInnerTexts()) expect(text).toContain('CASE.SENSITIVE_DETAILS_VIEWED');
+  for (const text of await actions.allInnerTexts())
+    expect(text).toContain('CASE.SENSITIVE_DETAILS_VIEWED');
 });
 
 test('the users page opens with the search from the link', async ({ page }) => {
@@ -59,4 +60,14 @@ test("moderators can't open the audit log", async ({ page }) => {
   await page.goto(`/admin/cases/${CASE_ID}`);
   await expect(page.getByRole('heading', { name: 'Hiram Tromp' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'History' })).toHaveCount(0);
+});
+
+test('a link that changes only the URL updates the shown filters', async ({ page }) => {
+  await logIn(page, users.admin);
+  await page.goto('/admin/audit?actorRole=SYSTEM');
+  await expect(page.getByRole('button', { name: 'Filters (1)' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Audit Log' }).click();
+  await expect(page).toHaveURL('/admin/audit');
+  await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeVisible();
 });

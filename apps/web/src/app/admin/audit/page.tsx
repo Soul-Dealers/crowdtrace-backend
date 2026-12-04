@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, Suspense, useEffect, useRef, useState } from 'react';
 import { FormMessage, NativeSelect } from '@/components/app/form';
 import { RequireAuth } from '@/components/app/require-auth';
@@ -24,6 +23,7 @@ import {
   type AuditRow,
 } from '@/lib/admin-audit';
 import { errorMessage } from '@/lib/api/client';
+import { useUrlFilters } from '@/lib/url-filters';
 import { humanize } from '@/lib/enums';
 
 /** API timestamps are UTC without a zone; show them in the reader's local time. */
@@ -228,21 +228,12 @@ function Details({ row }: { row: AuditRow }) {
 }
 
 function AuditLog() {
-  const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  // State is the source of truth; the URL mirrors it for bookmarks and links from other pages.
-  const [filters, setFilters] = useState(() => parseAuditFilters(params));
+  const [filters, update] = useUrlFilters(parseAuditFilters, toAuditSearchParams);
   const [showFilters, setShowFilters] = useState(false);
   const [open, setOpen] = useState<number>();
   const query = useAuditEvents(filters);
   const rows = query.data?.pages.flatMap((p) => p.content ?? []) ?? [];
 
-  const update = (next: AuditFilters) => {
-    setFilters(next);
-    const search = toAuditSearchParams(next);
-    router.replace(`${pathname}${search.size ? `?${search}` : ''}`, { scroll: false });
-  };
   const active = toAuditSearchParams(filters).size;
 
   return (

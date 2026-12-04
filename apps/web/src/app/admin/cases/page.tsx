@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { FormMessage, NativeSelect } from '@/components/app/form';
 import { RequireAuth } from '@/components/app/require-auth';
@@ -13,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { errorMessage } from '@/lib/api/client';
+import { useUrlFilters } from '@/lib/url-filters';
 import {
   CASE_STATUSES,
   DAY_RANGES,
@@ -284,22 +284,12 @@ function Filters({
 }
 
 function AllCases() {
-  const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  // State is the source of truth; the URL mirrors it for bookmarks. Rebuilding from the URL on each change would
-  // lose changes made faster than the router updates it.
-  const [filters, setFilters] = useState(() => parseCaseFilters(params));
+  const [filters, update] = useUrlFilters(parseCaseFilters, toSearchParams);
   const [showFilters, setShowFilters] = useState(false);
   const query = useAdminCases(filters);
   const rows = query.data?.pages.flatMap((p) => p.content ?? []) ?? [];
   const sort = filters.sort ?? 'SUBMITTED';
 
-  const update = (next: CaseFilters) => {
-    setFilters(next);
-    const search = toSearchParams(next);
-    router.replace(`${pathname}${search.size ? `?${search}` : ''}`, { scroll: false });
-  };
   const active = toSearchParams({
     ...filters,
     sort: undefined,
