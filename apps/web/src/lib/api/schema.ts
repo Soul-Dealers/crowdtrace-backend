@@ -2460,7 +2460,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['PublicCaseListResponse'];
           'application/json': components['schemas']['PublicCaseListResponse'];
         };
       };
@@ -2502,7 +2501,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponse'];
           'application/json': components['schemas']['PublicCaseApiResponse'];
         };
       };
@@ -2550,7 +2548,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CommentListResponse'];
+          'application/json': components['schemas']['CommentListResponse'];
         };
       };
       /** @description Invalid size, cursor or parentCommentId */
@@ -2590,7 +2588,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CommentCountApiResponse'];
+          'application/json': components['schemas']['CommentCountApiResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -2680,7 +2678,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponse'];
           'application/json': components['schemas']['CaseFileUploadResponse'];
         };
       };
@@ -2766,7 +2763,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponse'];
           'application/json': components['schemas']['ReporterCaseListResponse'];
         };
       };
@@ -2818,7 +2814,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponse'];
           'application/json': components['schemas']['CaseSubmissionApiResponse'];
         };
       };
@@ -2890,7 +2885,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CommentApiResponse'];
+          'application/json': components['schemas']['CommentApiResponse'];
         };
       };
       /** @description Invalid body */
@@ -3005,7 +3000,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['FollowStateApiResponse'];
+          'application/json': components['schemas']['FollowStateApiResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -3158,7 +3153,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ReporterCaseApiResponse'];
           'application/json': components['schemas']['ReporterCaseApiResponse'];
         };
       };
@@ -3222,7 +3216,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CaseLifecycleApiResponse'];
           'application/json': components['schemas']['CaseLifecycleApiResponse'];
         };
       };
@@ -3303,7 +3296,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CasePhotosAddedApiResponse'];
+          'application/json': components['schemas']['CasePhotosAddedApiResponse'];
         };
       };
       /** @description Invalid request */
@@ -3375,7 +3368,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CaseLifecycleApiResponse'];
           'application/json': components['schemas']['CaseLifecycleApiResponse'];
         };
       };
@@ -3456,7 +3448,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CommentReportApiResponse'];
+          'application/json': components['schemas']['CommentReportApiResponse'];
         };
       };
       /** @description Reported */
@@ -3465,7 +3457,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CommentReportApiResponse'];
+          'application/json': components['schemas']['CommentReportApiResponse'];
         };
       };
       /** @description Invalid body */
@@ -3535,7 +3527,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['FollowedCaseListResponse'];
+          'application/json': components['schemas']['FollowedCaseListResponse'];
         };
       };
       /** @description Invalid size or cursor */
@@ -3587,7 +3579,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['InAppNotificationListResponse'];
+          'application/json': components['schemas']['InAppNotificationListResponse'];
         };
       };
       /** @description Invalid size or cursor */
@@ -3634,7 +3626,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['UnreadCountApiResponse'];
+          'application/json': components['schemas']['UnreadCountApiResponse'];
         };
       };
       /** @description Not signed in */
@@ -3740,7 +3732,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['AdminAuditEventListResponse'];
+          'application/json': components['schemas']['AdminAuditEventListResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -3787,7 +3779,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ApiResponse'];
+          'application/json': components['schemas']['ApiResponse'];
         };
       };
       /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
@@ -3869,7 +3861,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['AdminCaseListResponse'];
+          'application/json': components['schemas']['AdminCaseListResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -3923,7 +3915,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CaseLifecycleApiResponse'];
           'application/json': components['schemas']['CaseLifecycleApiResponse'];
         };
       };
@@ -4005,7 +3996,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CaseLifecycleApiResponse'];
           'application/json': components['schemas']['CaseLifecycleApiResponse'];
         };
       };
@@ -4087,7 +4077,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CaseLifecycleApiResponse'];
           'application/json': components['schemas']['CaseLifecycleApiResponse'];
         };
       };
@@ -4169,7 +4158,6 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CaseLifecycleApiResponse'];
           'application/json': components['schemas']['CaseLifecycleApiResponse'];
         };
       };
@@ -4249,7 +4237,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CommentModerationQueueListResponse'];
+          'application/json': components['schemas']['CommentModerationQueueListResponse'];
         };
       };
       /** @description Invalid page or size */
@@ -4298,7 +4286,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CommentModerationDetailApiResponse'];
+          'application/json': components['schemas']['CommentModerationDetailApiResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -4360,7 +4348,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ModerationDecisionApiResponse'];
+          'application/json': components['schemas']['ModerationDecisionApiResponse'];
         };
       };
       /** @description Invalid notes */
@@ -4431,7 +4419,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ModerationDecisionApiResponse'];
+          'application/json': components['schemas']['ModerationDecisionApiResponse'];
         };
       };
       /** @description Invalid notes */
@@ -4496,7 +4484,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['RetentionPreviewApiResponse'];
+          'application/json': components['schemas']['RetentionPreviewApiResponse'];
         };
       };
       /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
@@ -4547,7 +4535,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ReviewQueueListResponse'];
+          'application/json': components['schemas']['ReviewQueueListResponse'];
         };
       };
       /** @description Invalid request */
@@ -4605,7 +4593,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ReviewCaseDetailApiResponse'];
+          'application/json': components['schemas']['ReviewCaseDetailApiResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -4667,7 +4655,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CaseReviewDecisionApiResponse'];
+          'application/json': components['schemas']['CaseReviewDecisionApiResponse'];
         };
       };
       /** @description Invalid request */
@@ -4746,7 +4734,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['SignedFileUrlApiResponse'];
+          'application/json': components['schemas']['SignedFileUrlApiResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -4817,7 +4805,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CaseReviewDecisionApiResponse'];
+          'application/json': components['schemas']['CaseReviewDecisionApiResponse'];
         };
       };
       /** @description Invalid request */
@@ -4897,7 +4885,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['AdminUserListResponse'];
+          'application/json': components['schemas']['AdminUserListResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -4946,7 +4934,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['AdminUserApiResponse'];
+          'application/json': components['schemas']['AdminUserApiResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5017,7 +5005,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['AdminUserApiResponse'];
+          'application/json': components['schemas']['AdminUserApiResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5086,7 +5074,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['AdminVerificationDecisionResponse'];
+          'application/json': components['schemas']['AdminVerificationDecisionResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5159,7 +5147,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['AdminVerificationListResponse'];
+          'application/json': components['schemas']['AdminVerificationListResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5212,7 +5200,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['AdminVerificationDecisionResponse'];
+          'application/json': components['schemas']['AdminVerificationDecisionResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5283,7 +5271,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['AdminVerificationDecisionResponse'];
+          'application/json': components['schemas']['AdminVerificationDecisionResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5354,7 +5342,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['AdminVerificationDecisionResponse'];
+          'application/json': components['schemas']['AdminVerificationDecisionResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5423,7 +5411,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['LoginApiResponse'];
+          'application/json': components['schemas']['LoginApiResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5472,7 +5460,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['GenericMessageApiResponse'];
+          'application/json': components['schemas']['GenericMessageApiResponse'];
         };
       };
       /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
@@ -5501,7 +5489,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['UserApiResponse'];
+          'application/json': components['schemas']['UserApiResponse'];
         };
       };
       /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
@@ -5534,7 +5522,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['UserApiResponse'];
+          'application/json': components['schemas']['UserApiResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5576,7 +5564,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['GenericResponseMessage'];
+          'application/json': components['schemas']['GenericResponseMessage'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5620,7 +5608,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['GenericResponseMessage'];
+          'application/json': components['schemas']['GenericResponseMessage'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5708,7 +5696,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['GenericMessageApiResponse'];
+          'application/json': components['schemas']['GenericMessageApiResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5755,7 +5743,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['UserListResponse'];
+          'application/json': components['schemas']['UserListResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5806,7 +5794,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['GenericMessageApiResponse'];
+          'application/json': components['schemas']['GenericMessageApiResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5850,7 +5838,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['VerificationRequestResponse'];
+          'application/json': components['schemas']['VerificationRequestResponse'];
         };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
@@ -5906,7 +5894,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['VerificationRequestListResponse'];
+          'application/json': components['schemas']['VerificationRequestListResponse'];
         };
       };
       /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */

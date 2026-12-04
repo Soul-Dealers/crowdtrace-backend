@@ -67,6 +67,13 @@ class ApiErrorDocumentation implements OpenApiCustomizer {
                         || !response.getContent().containsKey("application/problem+json"))) {
                     response.setContent(problem(response.getDescription()).getContent());
                 }
+                // Springdoc also lists successes under */*; the API only answers with JSON. A hand-written
+                // application/json entry wins.
+                Content content = response.getContent();
+                if (path.startsWith("/api/") && content != null && content.containsKey("*/*")) {
+                    MediaType any = content.remove("*/*");
+                    content.putIfAbsent("application/json", any);
+                }
             });
             if (isPublic(path)) {
                 operation.setSecurity(List.of());

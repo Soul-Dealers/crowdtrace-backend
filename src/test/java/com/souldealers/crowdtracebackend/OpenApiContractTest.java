@@ -213,7 +213,7 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.RestoreCaseRequest.required", contains("expectedCaseVersion")))
                 .andExpect(jsonPath("$.components.schemas.SetClosingStatementRequest.properties.closingStatement.maxLength")
                         .value(2000))
-                .andExpect(jsonPath("$.paths['/api/user/cases/{id}/photos'].post.responses.200.content['*/*'].schema.$ref")
+                .andExpect(jsonPath("$.paths['/api/user/cases/{id}/photos'].post.responses.200.content['application/json'].schema.$ref")
                         .value("#/components/schemas/CasePhotosAddedApiResponse"))
                 .andExpect(jsonPath("$.components.schemas.CasePhotosAddedApiResponse.properties.data.$ref")
                         .value("#/components/schemas/CasePhotosAddedResponse"))
@@ -289,7 +289,7 @@ class OpenApiContractTest {
 
     @Test
     void typesTheAuthResponseEnvelopes() throws Exception {
-        String ok = ".responses['200'].content['*/*'].schema['$ref']";
+        String ok = ".responses['200'].content['application/json'].schema['$ref']";
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paths['/api/v1/auth/login'].post" + ok)

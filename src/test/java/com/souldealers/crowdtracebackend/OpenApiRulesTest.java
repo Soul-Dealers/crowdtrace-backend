@@ -152,6 +152,18 @@ class OpenApiRulesTest {
     }
 
     @Test
+    void apiResponsesNameTheirRealContentType() {
+        assertThat(violations((route, op) -> {
+            List<String> found = new ArrayList<>();
+            if (!route.contains(" /api/")) return found;
+            op.path("responses").properties().forEach(e -> {
+                if (resolve(e.getValue()).path("content").has("*/*")) found.add(e.getKey() + " without */*");
+            });
+            return found;
+        })).isEmpty();
+    }
+
+    @Test
     void problemDetailRequiresWhatEveryErrorCarriesAndTypesFieldErrors() {
         JsonNode problem = spec.at("/components/schemas/ProblemDetail");
         List<String> required = new ArrayList<>();
