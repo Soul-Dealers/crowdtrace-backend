@@ -1,5 +1,15 @@
 ## Unreleased
 
+- CT-035 (admin cases and audit): `GET /api/v1/admin/cases` (moderators and up) lists every case in any state,
+  keyset-paged by submitted, published, resolved, closed, last-updated or last-seen date in either direction, with
+  combinable filters (review state, outcome, region, gender, minor, duplicate, age range, a range on each date, case
+  id or name search of 3+ characters). Rows carry no reporter identity or free text; `reporterEmail` search is
+  Super Admin only. `GET /api/v1/admin/audit-events` (Super Admin) searches the append-only audit log newest first
+  by action, actor email or SYSTEM, role, target, a case's whole history (`caseId`, including its files) and date,
+  marking corrected events; `/actions` lists every recordable action. V33 adds the sort indexes, and query-plan
+  tests on 20k cases / 50k events pin that no filter reads a whole table. Web: `/admin/cases` (All Cases) and
+  `/admin/audit` (Audit Log) with filters kept in the URL, a History link on the case page, and the users page
+  opening with `?q=`. Corrections stay outside the app: a wrong case is taken down and resubmitted.
 - CT-038 (part 2 of 2, production stack and runbooks): `ops/production/` runs the app on one server with
   Postgres (not published), Caddy (automatic HTTPS, only `/api/*` reaches the app), nightly `pg_dump` backups to a
   separate S3 bucket with a Healthchecks.io ping, and the part 1 monitoring stack. The app trusts

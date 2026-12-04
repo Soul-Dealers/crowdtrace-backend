@@ -32,6 +32,10 @@ controlled pilot and public launch.
 - **Acceptance criteria:** Admin views apply least privilege; sensitive details are never returned to
   non-admins; evidence access is signed/audited; correction/takedown actions require explicit permissions.
 - **Tests:** Admin endpoint authorization, audit search, evidence access, and support-action tests.
+- **Delivery:** per `docs/superpowers/specs/2026-12-04-ct035-admin-cases-audit-design.md`. Review, sensitive
+  detail, evidence links, reported comments and takedown/restore already existed (CT-017 to CT-034); this adds the
+  all-cases table, audit search and their pages. "Correction" is not an in-app edit: a wrong published case is
+  taken down and resubmitted (decided 2026-12-04).
 
 ### CT-036 — Implement privacy-safe aggregate analytics
 
