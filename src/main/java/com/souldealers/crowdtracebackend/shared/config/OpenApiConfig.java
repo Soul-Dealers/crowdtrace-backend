@@ -185,6 +185,30 @@ public class OpenApiConfig {
         schemas.put("AdminUserCursorResponse", cursorSchema("#/components/schemas/AdminUserResponse"));
         schemas.put("AdminUserListResponse", caseResponseEnvelope("Super Admin user cursor page",
                 "#/components/schemas/AdminUserCursorResponse"));
+        schemas.put("AdminCaseListItem", new ObjectSchema()
+                .description("One admin case table row; carries no reporter identity or free-text details")
+                .addProperties("id", new IntegerSchema().format("int64"))
+                .addProperties("fullName", new StringSchema())
+                .addProperties("age", new IntegerSchema())
+                .addProperties("gender", new StringSchema()._enum(List.of("MALE", "FEMALE", "UNKNOWN")))
+                .addProperties("region", new StringSchema())
+                .addProperties("reviewStatus", new StringSchema()._enum(List.of("SUBMITTED", "UNDER_REVIEW",
+                        "APPROVED", "REJECTED", "TAKEN_DOWN")))
+                .addProperties("caseStatus", new StringSchema().nullable(true)._enum(List.of("MISSING",
+                        "FOUND_SAFE", "FOUND_DECEASED", "CLOSED")))
+                .addProperties("priorityMinor", new BooleanSchema())
+                .addProperties("duplicateFlag", new BooleanSchema())
+                .addProperties("submittedAt", new StringSchema().format("date-time"))
+                .addProperties("approvedAt", new StringSchema().format("date-time").nullable(true))
+                .addProperties("resolvedAt", new StringSchema().format("date-time").nullable(true))
+                .addProperties("closedAt", new StringSchema().format("date-time").nullable(true))
+                .addProperties("updatedAt", new StringSchema().format("date-time"))
+                .addProperties("lastSeenDate", new StringSchema().format("date"))
+                .required(List.of("id", "fullName", "age", "gender", "region", "reviewStatus", "priorityMinor",
+                        "duplicateFlag", "submittedAt", "updatedAt", "lastSeenDate")));
+        schemas.put("AdminCaseCursorResponse", cursorSchema("#/components/schemas/AdminCaseListItem"));
+        schemas.put("AdminCaseListResponse", caseResponseEnvelope("Admin case table cursor page",
+                "#/components/schemas/AdminCaseCursorResponse"));
         schemas.put("AdminUserApiResponse", caseResponseEnvelope("The updated user",
                 "#/components/schemas/AdminUserResponse"));
         schemas.put("RetentionPreviewResponse", new ObjectSchema()
