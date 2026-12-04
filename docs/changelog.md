@@ -1,5 +1,13 @@
 ## Unreleased
 
+- CT-038 (part 2 of 2, production stack and runbooks): `ops/production/` runs the app on one server with
+  Postgres (not published), Caddy (automatic HTTPS, only `/api/*` reaches the app), nightly `pg_dump` backups to a
+  separate S3 bucket with a Healthchecks.io ping, and the part 1 monitoring stack. The app trusts
+  `X-Forwarded-For` only from Caddy's fixed address, so IP rate limits see real clients. `make-super-admin.sh`
+  creates the first Super Admin with an audit event and signs that account out; `restore.sh` restores a backup.
+  The prod profile now maps `JWT_SECRET` and `OTP_HMAC_SECRET`. Runbooks in `docs/runbooks/` cover launch,
+  deploy and rollback, incidents, retention recovery, moderators and every environment variable;
+  `ops/production/smoke.sh` (CI job `production-smoke`) boots the stack and proves the steps they rely on.
 - CT-038 (part 1 of 2, observability): `/actuator/prometheus` serves Prometheus metrics only to Basic
   `prometheus:<MONITORING_SCRAPE_TOKEN>` (constant-time check; Spring Security enforces a scrape-only authority on
   that path, so encoded path variants cannot skip it and the token is not a login elsewhere) and refuses every

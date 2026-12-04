@@ -43,6 +43,13 @@ jobs:
       # Builds the app image, starts it with Prometheus and Grafana, and checks scraping, provisioning and alerts.
       - run: ops/monitoring/smoke.sh
 
+  production-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Boots the production stack (Caddy, backups, monitoring) and walks the runbook steps (CT-038).
+      - run: ops/production/smoke.sh
+
   web:
     runs-on: ubuntu-latest
     steps:
