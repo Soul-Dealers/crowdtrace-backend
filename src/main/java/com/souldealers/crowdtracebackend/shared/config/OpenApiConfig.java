@@ -220,6 +220,8 @@ public class OpenApiConfig {
                 .addProperties("action", new StringSchema())
                 .addProperties("targetType", new StringSchema())
                 .addProperties("targetId", new IntegerSchema().format("int64"))
+                .addProperties("targetEmail", new StringSchema().nullable(true)
+                        .description("The target account's email, for USER targets only"))
                 .addProperties("metadata", new ObjectSchema().additionalProperties(true))
                 .addProperties("correlationId", new StringSchema().nullable(true))
                 .addProperties("correctedBy", new IntegerSchema().format("int64").nullable(true))

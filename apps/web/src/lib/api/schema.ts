@@ -1965,6 +1965,8 @@ export interface components {
       targetType: string;
       /** Format: int64 */
       targetId: number;
+      /** @description The target account's email, for USER targets only */
+      targetEmail?: string;
       metadata: {
         [key: string]: unknown;
       };

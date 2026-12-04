@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
 import { FormMessage, NativeSelect } from '@/components/app/form';
 import { RequireAuth } from '@/components/app/require-auth';
 import { StatusBadge } from '@/components/app/status-badge';
@@ -89,7 +90,9 @@ function Users() {
   const myEmail = useSession()?.email;
   const [role, setRole] = useState<UserFilters['role']>();
   const [status, setStatus] = useState<UserFilters['status']>();
-  const [search, setSearch] = useState('');
+  // Links from the audit log open this page with ?q=<email>.
+  const initialSearch = useSearchParams().get('q') ?? '';
+  const [search, setSearch] = useState(initialSearch);
   const q = useDebounced(search.trim());
   const query = useAdminUsers({ role, status, q });
   const rows = query.data?.pages.flatMap((p) => p.content ?? []) ?? [];
@@ -176,7 +179,9 @@ export default function AdminUsersPage() {
     <div className="space-y-5">
       <PageHeader title="Users" description="Promote moderators and deactivate accounts." />
       <RequireAuth superAdmin>
-        <Users />
+        <Suspense>
+          <Users />
+        </Suspense>
       </RequireAuth>
     </div>
   );

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
   BadgeCheck, CheckCheck, ClipboardList, Files, FileText, FolderOpen, House, Megaphone, MessageCircle, SearchCheck,
-  ShieldCheck, UsersRound, Flag, UserCog,
+  ScrollText, ShieldCheck, UsersRound, Flag, UserCog,
 } from 'lucide-react';
 import { isAdmin, isSuperAdmin, useSession } from '@/lib/auth';
 import { cn } from '@/lib/utils';
@@ -82,7 +82,8 @@ export function SideNav({ browseCount, onNavigate }: { browseCount?: number; onN
         { label: 'Reported Comments', icon: Flag, href: '/admin/moderation/comments',
           active: pathname.startsWith('/admin/moderation') },
         ...(isSuperAdmin(session)
-          ? [{ label: 'Users', icon: UserCog, href: '/admin/users', active: pathname.startsWith('/admin/users') }]
+          ? [{ label: 'Users', icon: UserCog, href: '/admin/users', active: pathname.startsWith('/admin/users') },
+            { label: 'Audit Log', icon: ScrollText, href: '/admin/audit', active: pathname.startsWith('/admin/audit') }]
           : []),
       ],
     }] : []),

@@ -98,6 +98,7 @@ class RouteAuthorizationMatrixTest {
             entry("PUT /api/v1/admin/cases/{id}/closing-statement", Access.MODERATOR),
             entry("POST /api/v1/admin/cases/{id}/takedown", Access.MODERATOR),
             entry("POST /api/v1/admin/cases/{id}/restore", Access.MODERATOR),
+            entry("GET /api/v1/admin/cases", Access.MODERATOR),
             entry("GET /api/v1/admin/moderation/comments", Access.MODERATOR),
             entry("GET /api/v1/admin/moderation/comments/{commentId}", Access.MODERATOR),
             entry("POST /api/v1/admin/moderation/comments/{commentId}/remove", Access.MODERATOR),
@@ -112,7 +113,9 @@ class RouteAuthorizationMatrixTest {
             entry("POST /api/v1/admin/users/{id}/deactivate", Access.SUPER_ADMIN),
             entry("POST /api/v1/admin/verification-requests/{id}/revoke", Access.SUPER_ADMIN),
             entry("POST /api/v1/admin/verification-grants", Access.SUPER_ADMIN),
-            entry("GET /api/v1/admin/retention/preview", Access.SUPER_ADMIN));
+            entry("GET /api/v1/admin/retention/preview", Access.SUPER_ADMIN),
+            entry("GET /api/v1/admin/audit-events", Access.SUPER_ADMIN),
+            entry("GET /api/v1/admin/audit-events/actions", Access.SUPER_ADMIN));
 
     private static final Map<Access, Class<? extends Annotation>> ANNOTATION = Map.of(
             Access.REGISTERED, RequiresRegisteredUser.class,

@@ -124,6 +124,19 @@ class AdminAuditEndpointTest extends ReviewDecisionTestSupport {
     }
 
     @Test
+    void userTargetsCarryTheTargetEmailOthersDoNot() throws Exception {
+        String targetEmail = email("audit-target");
+        long target = actor(targetEmail, UserRoles.REGISTERED_USER);
+        long onUser = event(adminId, "SUPER_ADMIN", "USER.DEACTIVATED", "USER", target, T);
+        long onCase = event(adminId, "SUPER_ADMIN", "CASE.TAKEN_DOWN", "CASE", target, T);
+
+        assertThat((String) JsonPath.read(body(get(BASE).param("id", String.valueOf(onUser))),
+                "$.data.content[0].targetEmail")).isEqualTo(targetEmail);
+        assertThat((Object) JsonPath.read(body(get(BASE).param("id", String.valueOf(onCase))),
+                "$.data.content[0].targetEmail")).isNull();
+    }
+
+    @Test
     void caseHistoryIncludesEventsOnItsFilesEvenDeletedOnes() throws Exception {
         long caseId = pendingCaseWithReport().getId();
         long otherCase = pendingCaseWithReport().getId();

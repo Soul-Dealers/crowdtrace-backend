@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Download, Eye, FileText, Lock } from 'lucide-react';
+import { ArrowLeft, Download, Eye, FileText, History, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
@@ -19,6 +19,7 @@ import { Pill } from '@/components/ct/pill';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api, errorMessage, unwrap, type Schemas } from '@/lib/api/client';
+import { isSuperAdmin, useSession } from '@/lib/auth';
 import { formatDate, humanize } from '@/lib/enums';
 
 /** `caseDetails` is AdminCaseResponse on the backend but untyped (`object`) in the OpenAPI spec. */
@@ -49,6 +50,7 @@ interface AdminCase {
 }
 
 function AdminCaseView({ id }: { id: number }) {
+  const superAdmin = isSuperAdmin(useSession());
   const qc = useQueryClient();
   const queryKey = ['admin-case', id];
   const [error, setError] = useState<string | null>(null);
@@ -121,6 +123,14 @@ function AdminCaseView({ id }: { id: number }) {
         >
           <ArrowLeft className="size-4" aria-hidden /> Review queue
         </Link>
+        {superAdmin && (
+          <Link
+            href={`/admin/audit?caseId=${c.id}`}
+            className="mb-2 ml-4 inline-flex items-center gap-1 text-sm text-text-secondary hover:text-foreground"
+          >
+            <History className="size-4" aria-hidden /> History
+          </Link>
+        )}
         <div className="mb-2 flex flex-wrap gap-1.5">
           <StatusBadge status={c.reviewStatus} />
           <StatusBadge status={c.caseStatus} />

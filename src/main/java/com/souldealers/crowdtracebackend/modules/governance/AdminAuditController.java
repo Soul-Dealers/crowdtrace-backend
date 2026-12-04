@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalLong;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Read-only search over the audit log. Super Admin only; reading it is not itself audited. */
 @RestController
@@ -83,11 +84,13 @@ public class AdminAuditController {
         AuditEventSearchQuery query = new AuditEventSearchQuery(action, actorId, systemActor, actorRole, targetType,
                 targetId, anyOfTargets, id, from, to);
         CursorResponse<AuditEventView> page = search.search(query, cursor, size);
-        Map<Long, String> emails = directory.emailsByIds(page.content().stream().map(AuditEventView::actorId)
+        Map<Long, String> emails = directory.emailsByIds(page.content().stream()
+                .flatMap(event -> Stream.of(event.actorId(), userTarget(event)))
                 .filter(Objects::nonNull).distinct().toList());
         List<AdminAuditEventResponse> rows = page.content().stream()
                 .map(event -> AdminAuditEventResponse.of(event,
-                        event.actorId() == null ? null : emails.get(event.actorId())))
+                        event.actorId() == null ? null : emails.get(event.actorId()),
+                        userTarget(event) == null ? null : emails.get(userTarget(event))))
                 .toList();
         return ApiResponse.success(new CursorResponse<>(rows, page.size(), page.hasNext(), page.nextCursor()),
                 "Audit events retrieved successfully");
@@ -99,5 +102,9 @@ public class AdminAuditController {
     public ApiResponse<List<String>> actions() {
         return ApiResponse.success(Arrays.stream(AuditAction.values()).map(AuditAction::code).sorted().toList(),
                 "Audit actions retrieved successfully");
+    }
+
+    private static Long userTarget(AuditEventView event) {
+        return AuditTargetType.USER.name().equals(event.targetType()) ? event.targetId() : null;
     }
 }

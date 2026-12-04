@@ -129,7 +129,7 @@ export function toSearchParams(f: CaseFilters): URLSearchParams {
 }
 
 /** Local midnight at the start of a `YYYY-MM-DD` day, as the UTC `LocalDateTime` string the API expects. */
-function localDayStartUtc(value: string, addDays = 0) {
+export function localDayStartUtc(value: string, addDays = 0) {
   const [y, m, d] = value.split('-').map(Number);
   return new Date(y, m - 1, d + addDays).toISOString().slice(0, 19);
 }
