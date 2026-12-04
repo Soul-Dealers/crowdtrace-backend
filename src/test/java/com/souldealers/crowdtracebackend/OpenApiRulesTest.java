@@ -1,0 +1,204 @@
+package com.souldealers.crowdtracebackend;
+
+import com.souldealers.crowdtracebackend.RouteAuthorizationMatrixTest.Access;
+import com.souldealers.crowdtracebackend.modules.identity.SecurityConfig;
+import com.souldealers.crowdtracebackend.shared.ratelimit.RateLimit;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.util.AntPathMatcher;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.BiConsumer;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+/**
+ * Rules every operation in the published contract must follow, so the generated client knows who may call an
+ * operation and which errors it can get. Roles come from {@link RouteAuthorizationMatrixTest#POLICY} (taken from the
+ * product spec), public routes from {@link SecurityConfig#publicEndpoints}.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@TestPropertySource(properties = "cors.allowed-origins=http://localhost")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class OpenApiRulesTest {
+
+    private static final Set<String> VERBS = Set.of("get", "post", "put", "patch", "delete");
+    private static final Set<Access> ROLE_RESTRICTED = EnumSet.of(Access.REGISTERED, Access.MODERATOR, Access.SUPER_ADMIN);
+    private static final String PROBLEM = "#/components/schemas/ProblemDetail";
+    private static final AntPathMatcher PATHS = new AntPathMatcher();
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    @Qualifier("requestMappingHandlerMapping")
+    private RequestMappingHandlerMapping handlerMapping;
+
+    private JsonNode spec;
+
+    @BeforeAll
+    void loadSpec() throws Exception {
+        var response = mockMvc.perform(get("/v3/api-docs")).andReturn().getResponse();
+        assertThat(response.getStatus()).as("GET /v3/api-docs").isEqualTo(200);
+        spec = JsonMapper.builder().build().readTree(response.getContentAsString(StandardCharsets.UTF_8));
+        assertThat(spec.path("paths").size()).as("documented paths").isGreaterThan(50);
+    }
+
+    @Test
+    void everyOperationIsDescribedTaggedAndUniquelyIdentified() {
+        Set<String> ids = new HashSet<>();
+        Set<String> declaredTags = new HashSet<>();
+        spec.path("tags").forEach(tag -> {
+            if (!tag.path("description").asString("").isBlank()) declaredTags.add(tag.path("name").asString());
+        });
+        assertThat(violations((route, op) -> {
+            List<String> found = new ArrayList<>();
+            if (op.path("summary").asString("").isBlank()) found.add("summary");
+            if (op.path("description").asString("").isBlank()) found.add("description");
+            if (op.path("tags").isEmpty()) found.add("tags");
+            op.path("tags").forEach(tag -> {
+                if (!declaredTags.contains(tag.asString())) found.add("tag '" + tag.asString() + "' declared with a description");
+            });
+            if (!ids.add(op.path("operationId").asString(""))) found.add("unique operationId");
+            return found;
+        })).isEmpty();
+    }
+
+    @Test
+    void securityAndAuthErrorsFollowTheRoutePolicy() {
+        assertThat(violations((route, op) -> {
+            List<String> found = new ArrayList<>();
+            String path = route.substring(route.indexOf(' ') + 1);
+            boolean isPublic = Arrays.stream(SecurityConfig.publicEndpoints).anyMatch(p -> PATHS.match(p, path));
+            JsonNode security = op.get("security");
+            if (isPublic) {
+                if (security == null || !security.isEmpty()) found.add("security: [] (public)");
+                return found;
+            }
+            if (security != null && security.isEmpty()) found.add("bearerAuth (protected route marked public)");
+            Access access = RouteAuthorizationMatrixTest.POLICY.get(route);
+            if (access == null) found.add("a RouteAuthorizationMatrixTest.POLICY entry");
+            if (!op.path("responses").has("401")) found.add("401");
+            if (ROLE_RESTRICTED.contains(access) && !op.path("responses").has("403")) found.add("403");
+            return found;
+        })).isEmpty();
+    }
+
+    @Test
+    void rateLimitedOperationsDocumentTooManyRequestsWithRetryAfter() {
+        Set<String> rateLimited = new HashSet<>();
+        handlerMapping.getHandlerMethods().forEach((info, handler) -> {
+            if (handler.hasMethodAnnotation(RateLimit.class)) {
+                info.getPatternValues().forEach(path -> info.getMethodsCondition().getMethods()
+                        .forEach(verb -> rateLimited.add(verb.name() + " " + path)));
+            }
+        });
+        assertThat(rateLimited).isNotEmpty();
+        assertThat(violations((route, op) -> rateLimited.contains(route)
+                && !resolve(op.path("responses").path("429")).path("headers").has("Retry-After")
+                ? List.of("429 with Retry-After") : List.of())).isEmpty();
+    }
+
+    @Test
+    void operationsWithInputDocumentBadRequest() {
+        assertThat(violations((route, op) -> {
+            boolean hasInput = op.has("requestBody") || !op.path("parameters").isEmpty()
+                    || !pathItem(route).path("parameters").isEmpty();
+            return hasInput && !op.path("responses").has("400") ? List.of("400") : List.of();
+        })).isEmpty();
+    }
+
+    @Test
+    void everyApiErrorResponseIsProblemDetail() {
+        assertThat(violations((route, op) -> {
+            List<String> found = new ArrayList<>();
+            // Actuator's health probes answer 503 with their own {status: DOWN} body.
+            if (route.contains(" /actuator/")) {
+                if (!"#/components/schemas/HealthResponse".equals(op.at("/responses/503/content/application~1json/schema/$ref").asString(""))) {
+                    found.add("503 as application/json HealthResponse");
+                }
+                return found;
+            }
+            op.path("responses").properties().forEach(e -> {
+                if (!e.getKey().matches("[45]\\d\\d")) return;
+                JsonNode content = resolve(e.getValue()).path("content");
+                if (content.size() != 1
+                        || !PROBLEM.equals(content.path("application/problem+json").path("schema").path("$ref").asString(""))) {
+                    found.add(e.getKey() + " as application/problem+json ProblemDetail");
+                }
+            });
+            return found;
+        })).isEmpty();
+    }
+
+    @Test
+    void problemDetailRequiresWhatEveryErrorCarriesAndTypesFieldErrors() {
+        JsonNode problem = spec.at("/components/schemas/ProblemDetail");
+        List<String> required = new ArrayList<>();
+        problem.path("required").forEach(n -> required.add(n.asString()));
+        assertThat(required).containsExactlyInAnyOrder("type", "title", "status", "detail", "instance", "code",
+                "correlationId");
+        assertThat(problem.at("/properties/errors/additionalProperties/type").asString()).isEqualTo("array");
+        assertThat(problem.at("/properties/errors/additionalProperties/items/type").asString()).isEqualTo("string");
+    }
+
+    @Test
+    void everyReferenceResolves() {
+        List<String> broken = new ArrayList<>();
+        collectBrokenRefs(spec, broken);
+        assertThat(broken).isEmpty();
+    }
+
+    private List<String> violations(java.util.function.BiFunction<String, JsonNode, List<String>> rule) {
+        List<String> all = new ArrayList<>();
+        forEachOperation((route, op) -> rule.apply(route, op).forEach(missing -> all.add(route + " needs " + missing)));
+        return all;
+    }
+
+    private void forEachOperation(BiConsumer<String, JsonNode> action) {
+        spec.path("paths").properties().forEach(path -> path.getValue().properties().forEach(op -> {
+            if (VERBS.contains(op.getKey())) action.accept(op.getKey().toUpperCase() + " " + path.getKey(), op.getValue());
+        }));
+    }
+
+    private JsonNode pathItem(String route) {
+        return spec.path("paths").path(route.substring(route.indexOf(' ') + 1));
+    }
+
+    private JsonNode resolve(JsonNode node) {
+        return node.has("$ref") ? spec.at(node.get("$ref").asString().substring(1)) : node;
+    }
+
+    private void collectBrokenRefs(JsonNode node, List<String> broken) {
+        if (node.isObject()) {
+            JsonNode ref = node.get("$ref");
+            if (ref != null && ref.isString() && (!ref.asString().startsWith("#/") || spec.at(ref.asString().substring(1)).isMissingNode())) {
+                broken.add(ref.asString());
+            }
+            node.values().forEach(child -> collectBrokenRefs(child, broken));
+        } else if (node.isArray()) {
+            node.forEach(child -> collectBrokenRefs(child, broken));
+        }
+    }
+
+}

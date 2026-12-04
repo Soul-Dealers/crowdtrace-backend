@@ -98,7 +98,9 @@ public class AdminAuditController {
 
     @GetMapping("/actions")
     @RequiresSuperAdmin
-    @Operation(summary = "Every action the audit log can record, for the action filter")
+    @Operation(summary = "Every action the audit log can record, for the action filter",
+            description = "Super Admin only. The action codes (for example CASE.APPROVED), sorted. New codes are added as "
+                    + "features ship.")
     public ApiResponse<List<String>> actions() {
         return ApiResponse.success(Arrays.stream(AuditAction.values()).map(AuditAction::code).sorted().toList(),
                 "Audit actions retrieved successfully");

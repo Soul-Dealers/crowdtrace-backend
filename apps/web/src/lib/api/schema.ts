@@ -15,35 +15,7 @@ export interface paths {
      * Liveness probe
      * @description Returns the current liveness status.
      */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Health status */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['HealthResponse'];
-          };
-        };
-        /** @description Problem details */
-        default: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['ProblemDetail'];
-          };
-        };
-      };
-    };
+    get: operations['liveness'];
     put?: never;
     post?: never;
     delete?: never;
@@ -63,35 +35,7 @@ export interface paths {
      * Readiness probe
      * @description Returns the current readiness status, including database health.
      */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Health status */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['HealthResponse'];
-          };
-        };
-        /** @description Problem details */
-        default: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['ProblemDetail'];
-          };
-        };
-      };
-    };
+    get: operations['readiness'];
     put?: never;
     post?: never;
     delete?: never;
@@ -459,7 +403,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Count unread notifications */
+    /**
+     * Count unread notifications
+     * @description The caller's unread in-app notifications, for the bell badge. Cheap enough to poll.
+     */
     get: operations['unreadCount'];
     put?: never;
     post?: never;
@@ -516,7 +463,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Every action the audit log can record, for the action filter */
+    /**
+     * Every action the audit log can record, for the action filter
+     * @description Super Admin only. The action codes (for example CASE.APPROVED), sorted. New codes are added as features ship.
+     */
     get: operations['actions'];
     put?: never;
     post?: never;
@@ -935,7 +885,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Approve verification request */
+    /**
+     * Approve verification request
+     * @description Approves a PENDING request and grants its badge. The optional body carries internal reviewNotes (at most 2000 characters).
+     */
     post: operations['approve'];
     delete?: never;
     options?: never;
@@ -952,7 +905,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Reject verification request */
+    /**
+     * Reject verification request
+     * @description Rejects a PENDING request. The optional body carries internal reviewNotes (at most 2000 characters).
+     */
     post: operations['reject'];
     delete?: never;
     options?: never;
@@ -969,7 +925,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Revoke verification badge */
+    /**
+     * Revoke verification badge
+     * @description Super Admin only. Revokes the badge an APPROVED request granted. The optional body carries the revocation notes (at most 2000 characters).
+     */
     post: operations['revoke'];
     delete?: never;
     options?: never;
@@ -1050,6 +1009,10 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
+    /**
+     * Update own profile
+     * @description Changes the caller's display name (1 to 255 characters). Email, role and password are not changed here.
+     */
     patch: operations['updateProfile'];
     trace?: never;
   };
@@ -1062,7 +1025,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** request to reset password */
+    /**
+     * Request a password reset code
+     * @description Emails a 6-digit reset code. Always returns the same message, whether or not the email has an account.
+     */
     post: operations['requestPasswordReset'];
     delete?: never;
     options?: never;
@@ -1079,7 +1045,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** request for otp resend */
+    /**
+     * Resend a one-time code
+     * @description Emails a new 6-digit code for type create (email verification, the default) or reset (password reset). Always returns the same message, whether or not the email has an account.
+     */
     post: operations['resendOtp'];
     delete?: never;
     options?: never;
@@ -1096,7 +1065,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** reset password with email code and new password */
+    /**
+     * Reset password
+     * @description Sets a new password (at least 8 characters) using the emailed reset code. A wrong, used or expired code is a 400. Signs the account out on every device.
+     */
     post: operations['resetPassword'];
     delete?: never;
     options?: never;
@@ -1153,6 +1125,10 @@ export interface paths {
     };
     get?: never;
     put?: never;
+    /**
+     * Verify email
+     * @description Activates a pending account with the 6-digit code emailed at sign-up. A wrong, used or expired code is a 400. Too many wrong codes for one email burn the outstanding code and return 429; request a new code with resend-otp.
+     */
     post: operations['verifyOtp'];
     delete?: never;
     options?: never;
@@ -1187,7 +1163,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List own verification requests */
+    /**
+     * List own verification requests
+     * @description The caller's verification requests with their decisions, newest first. Not paged: a user holds at most one pending request or badge at a time.
+     */
     get: operations['getOwnRequests'];
     put?: never;
     post?: never;
@@ -1885,19 +1864,31 @@ export interface components {
       /** Format: email */
       email: string;
     };
-    /** @description RFC 9457 problem details returned for API errors. */
+    /** @description RFC 9457 problem details returned for every API error (content type application/problem+json). Branch on `code`, not on `title` or `detail`. */
     ProblemDetail: {
-      code?: string;
-      correlationId?: string;
-      detail?: string;
-      errors?: Record<string, never>;
-      /** Format: uri */
-      instance?: string;
+      /** @description Stable machine-readable error code: VALIDATION_FAILED, INVALID_REQUEST, MALFORMED_REQUEST, UNAUTHORIZED, FORBIDDEN, RESOURCE_NOT_FOUND, CONFLICT, PAYLOAD_TOO_LARGE, RATE_LIMIT_EXCEEDED, RATE_LIMIT_UNAVAILABLE, FILE_ACCESS_UNAVAILABLE or INTERNAL_ERROR. New codes may be added. */
+      code: string;
+      /** @description Matches the X-Correlation-ID response header; quote it in support requests. */
+      correlationId: string;
+      /** @description Human-readable; safe to show to the user. */
+      detail: string;
+      /** @description Only on VALIDATION_FAILED: field name to its messages. */
+      errors?: {
+        [key: string]: string[];
+      };
+      /**
+       * Format: uri-reference
+       * @description The request path.
+       */
+      instance: string;
       /** Format: int32 */
-      status?: number;
-      title?: string;
-      /** Format: uri */
-      type?: string;
+      status: number;
+      title: string;
+      /**
+       * Format: uri
+       * @description urn:crowdtrace:problem:<code in kebab case>
+       */
+      type: string;
     };
     /** @description Public case detail */
     PublicCaseApiResponse: {
@@ -2355,6 +2346,64 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  liveness: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Health status */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HealthResponse'];
+        };
+      };
+      /** @description Status DOWN */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HealthResponse'];
+        };
+      };
+    };
+  };
+  readiness: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Health status */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HealthResponse'];
+        };
+      };
+      /** @description Status DOWN */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HealthResponse'];
+        };
+      };
+    };
+  };
   list: {
     parameters: {
       query?: {
@@ -2457,6 +2506,15 @@ export interface operations {
           'application/json': components['schemas']['PublicCaseApiResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
       /** @description Unknown or non-public case */
       404: {
         headers: {
@@ -2535,6 +2593,15 @@ export interface operations {
           '*/*': components['schemas']['CommentCountApiResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
       /** @description No approved case with this id */
       404: {
         headers: {
@@ -2564,6 +2631,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
       };
       /** @description No such public photo on an approved case */
       404: {
@@ -2692,6 +2768,15 @@ export interface operations {
         content: {
           '*/*': components['schemas']['ApiResponse'];
           'application/json': components['schemas']['ReporterCaseListResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
       /** @description Authentication required */
@@ -2826,6 +2911,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
       /** @description No approved case with this id, or the parent comment is missing, removed or deleted */
       404: {
         headers: {
@@ -2856,8 +2950,26 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
       /** @description Not signed in */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
         headers: {
           [name: string]: unknown;
         };
@@ -2896,8 +3008,26 @@ export interface operations {
           '*/*': components['schemas']['FollowStateApiResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
       /** @description Not signed in */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
         headers: {
           [name: string]: unknown;
         };
@@ -2925,8 +3055,26 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
       /** @description Not signed in */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
         headers: {
           [name: string]: unknown;
         };
@@ -2963,8 +3111,26 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
       /** @description Not signed in */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
         headers: {
           [name: string]: unknown;
         };
@@ -2994,6 +3160,15 @@ export interface operations {
         content: {
           '*/*': components['schemas']['ReporterCaseApiResponse'];
           'application/json': components['schemas']['ReporterCaseApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
       /** @description Authentication required */
@@ -3381,6 +3556,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   listNotifications: {
@@ -3424,6 +3608,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   unreadCount: {
@@ -3453,6 +3646,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   markRead: {
@@ -3473,8 +3675,26 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
       /** @description Not signed in */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
         headers: {
           [name: string]: unknown;
         };
@@ -3523,6 +3743,33 @@ export interface operations {
           '*/*': components['schemas']['AdminAuditEventListResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   actions: {
@@ -3541,6 +3788,24 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ApiResponse'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
@@ -3605,6 +3870,33 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['AdminCaseListResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
@@ -3969,6 +4261,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
       /** @description Moderator role required */
       403: {
         headers: {
@@ -3998,6 +4299,24 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['CommentModerationDetailApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
       /** @description Moderator role required */
@@ -4046,6 +4365,15 @@ export interface operations {
       };
       /** @description Invalid notes */
       400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
         headers: {
           [name: string]: unknown;
         };
@@ -4115,6 +4443,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
       /** @description Moderator role required, or your own comment */
       403: {
         headers: {
@@ -4160,6 +4497,24 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['RetentionPreviewApiResponse'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
@@ -4251,6 +4606,15 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['ReviewCaseDetailApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
       /** @description Authentication required */
@@ -4383,6 +4747,15 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['SignedFileUrlApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
       /** @description Authentication required */
@@ -4527,6 +4900,33 @@ export interface operations {
           '*/*': components['schemas']['AdminUserListResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   deactivate: {
@@ -4547,6 +4947,51 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['AdminUserApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The target is yourself or a Super Admin (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown user (code RESOURCE_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The user is already deactivated (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
@@ -4575,6 +5020,51 @@ export interface operations {
           '*/*': components['schemas']['AdminUserApiResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The target is yourself or a Super Admin (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown user (code RESOURCE_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The user already has this role or is not ACTIVE (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   grant: {
@@ -4597,6 +5087,51 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['AdminVerificationDecisionResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Administrators cannot grant their own badge (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown user (code RESOURCE_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The user is not active, already holds a badge or has a pending request (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
@@ -4627,6 +5162,33 @@ export interface operations {
           '*/*': components['schemas']['AdminVerificationListResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   approve: {
@@ -4651,6 +5213,51 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['AdminVerificationDecisionResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Administrators cannot decide their own request (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown verification request (code RESOURCE_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The request is not PENDING (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
@@ -4679,6 +5286,51 @@ export interface operations {
           '*/*': components['schemas']['AdminVerificationDecisionResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Administrators cannot decide their own request (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown verification request (code RESOURCE_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The request is not PENDING (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   revoke: {
@@ -4705,6 +5357,51 @@ export interface operations {
           '*/*': components['schemas']['AdminVerificationDecisionResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Administrators cannot decide their own request (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown verification request (code RESOURCE_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The request is not APPROVED (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   login: {
@@ -4729,6 +5426,35 @@ export interface operations {
           '*/*': components['schemas']['LoginApiResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Wrong email or password, or the account is not ACTIVE (unverified or deactivated). The response does not say which (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   logout: {
@@ -4749,6 +5475,15 @@ export interface operations {
           '*/*': components['schemas']['GenericMessageApiResponse'];
         };
       };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   getCurrentUser: {
@@ -4767,6 +5502,15 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['UserApiResponse'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
@@ -4793,6 +5537,24 @@ export interface operations {
           '*/*': components['schemas']['UserApiResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   requestPasswordReset: {
@@ -4815,6 +5577,26 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['GenericResponseMessage'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
@@ -4841,6 +5623,26 @@ export interface operations {
           '*/*': components['schemas']['GenericResponseMessage'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   resetPassword: {
@@ -4856,13 +5658,33 @@ export interface operations {
       };
     };
     responses: {
-      /** @description OK */
-      200: {
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['GenericResponseMessage'];
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description password and confirmPassword differ (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
@@ -4887,6 +5709,26 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['GenericMessageApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
@@ -4916,6 +5758,33 @@ export interface operations {
           '*/*': components['schemas']['UserListResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   verifyOtp: {
@@ -4931,13 +5800,33 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Email verified */
+      /** @description Email verified; the account is ACTIVE */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
           '*/*': components['schemas']['GenericMessageApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
@@ -4964,6 +5853,42 @@ export interface operations {
           '*/*': components['schemas']['VerificationRequestResponse'];
         };
       };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller already holds a badge or has a pending request (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   getOwnRequests: {
@@ -4982,6 +5907,24 @@ export interface operations {
         };
         content: {
           '*/*': components['schemas']['VerificationRequestListResponse'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };

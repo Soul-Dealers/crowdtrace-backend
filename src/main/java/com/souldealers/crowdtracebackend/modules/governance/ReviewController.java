@@ -36,7 +36,7 @@ import java.time.LocalDateTime;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/admin/review/cases")
-@Tag(name = "Administration", description = "Moderator review queue and decisions")
+@Tag(name = "Administration")
 @SecurityRequirement(name = "bearerAuth")
 public class ReviewController {
     private static final String ERRORS = "Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or "

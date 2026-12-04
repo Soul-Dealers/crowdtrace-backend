@@ -26,6 +26,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -48,25 +49,37 @@ public class OpenApiConfig {
                 .servers(List.of(new Server()
                         .url("http://localhost:8080")
                         .description("Local development server")))
-                .tags(List.of(
+                .tags(new ArrayList<>(List.of(
                         new io.swagger.v3.oas.models.tags.Tag()
                                 .name("Operations")
-                                .description("Application health probes"),
-                        new io.swagger.v3.oas.models.tags.Tag()
-                                .name("Identity")
-                                .description("Current identity endpoints"),
-                        new io.swagger.v3.oas.models.tags.Tag()
-                                .name("Case Submission")
-                                .description("Registered-user case submission and evidence uploads"),
+                                .description("Application health probes."),
                         new io.swagger.v3.oas.models.tags.Tag()
                                 .name("Authentication")
-                                .description("Planned authentication endpoints"),
+                                .description("Sign-up, sign-in, one-time codes, password reset and the current session."),
+                        new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Identity")
+                                .description("Accounts, profiles and verification badges."),
                         new io.swagger.v3.oas.models.tags.Tag()
                                 .name("Public Cases")
-                                .description("Public approved case listing and detail endpoints"),
+                                .description("Approved cases anyone can browse, with their photos. No token needed."),
+                        new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Case Submission")
+                                .description("A registered user's own cases: uploads, submission, status updates and closing statements."),
+                        new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Case Discussion")
+                                .description("Public comments on approved cases, and reports of abusive comments."),
+                        new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Case Follows")
+                                .description("Following cases to get notified about their updates."),
+                        new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Notifications")
+                                .description("The signed-in user's in-app notifications."),
+                        new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Comment Moderation")
+                                .description("Moderators handling reported comments."),
                         new io.swagger.v3.oas.models.tags.Tag()
                                 .name("Administration")
-                                .description("Planned moderator and admin endpoints")))
+                                .description("Moderator and Super Admin tools: review, lifecycle, all cases, users, verification, retention and the audit log."))))
                 .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
                 .components(new Components()
                         .addSecuritySchemes("bearerAuth", new SecurityScheme()
@@ -700,15 +713,27 @@ public class OpenApiConfig {
 
     private Schema problemDetailSchema() {
         return new ObjectSchema()
-                .description("RFC 9457 problem details returned for API errors.")
-                .addProperties("type", new StringSchema().format("uri"))
+                .description("RFC 9457 problem details returned for every API error (content type "
+                        + "application/problem+json). Branch on `code`, not on `title` or `detail`.")
+                .addProperties("type", new StringSchema().format("uri")
+                        .description("urn:crowdtrace:problem:<code in kebab case>"))
                 .addProperties("title", new StringSchema())
                 .addProperties("status", new IntegerSchema().format("int32"))
-                .addProperties("detail", new StringSchema())
-                .addProperties("instance", new StringSchema().format("uri"))
-                .addProperties("code", new StringSchema())
-                .addProperties("correlationId", new StringSchema())
-                .addProperties("errors", new ObjectSchema());
+                .addProperties("detail", new StringSchema().description("Human-readable; safe to show to the user."))
+                .addProperties("instance", new StringSchema().format("uri-reference")
+                        .description("The request path."))
+                .addProperties("code", new StringSchema().description("Stable machine-readable error code: "
+                        + "VALIDATION_FAILED, INVALID_REQUEST, MALFORMED_REQUEST, UNAUTHORIZED, FORBIDDEN, "
+                        + "RESOURCE_NOT_FOUND, CONFLICT, PAYLOAD_TOO_LARGE, RATE_LIMIT_EXCEEDED, "
+                        + "RATE_LIMIT_UNAVAILABLE, FILE_ACCESS_UNAVAILABLE or INTERNAL_ERROR. New codes may be added."))
+                .addProperties("correlationId", new StringSchema()
+                        .description("Matches the X-Correlation-ID response header; quote it in support requests."))
+                .addProperties("errors", new ObjectSchema()
+                        // ApiErrorDocumentation types the values: springdoc's plain-Jackson copy of this bean
+                        // cannot read a schema-valued additionalProperties.
+                        .description("Only on VALIDATION_FAILED: field name to its messages."))
+                .required(new ArrayList<>(List.of("type", "title", "status", "detail", "instance", "code",
+                        "correlationId")));
     }
 
     private Schema apiResponseSchema() {
@@ -835,9 +860,9 @@ public class OpenApiConfig {
 
     private Paths contractPaths() {
         return new Paths()
-                .addPathItem("/actuator/health/liveness", healthPath(
+                .addPathItem("/actuator/health/liveness", healthPath("liveness",
                         "Liveness probe", "Returns the current liveness status."))
-                .addPathItem("/actuator/health/readiness", healthPath(
+                .addPathItem("/actuator/health/readiness", healthPath("readiness",
                         "Readiness probe", "Returns the current readiness status, including database health."))
                 .addPathItem("/api/user/case-files", new PathItem().post(caseFileUploadOperation()))
                 .addPathItem("/api/user/cases", new PathItem().get(reporterCaseListOperation())
@@ -1065,16 +1090,17 @@ public class OpenApiConfig {
                 .schema(new IntegerSchema().format("int64").minimum(BigDecimal.ONE)));
     }
 
-    private PathItem healthPath(String summary, String description) {
+    private PathItem healthPath(String probe, String summary, String description) {
         return new PathItem().get(new Operation()
+                .operationId(probe)
                 .tags(List.of("Operations"))
                 .summary(summary)
                 .description(description)
                 .security(List.of())
                 .responses(new ApiResponses().addApiResponse("200", jsonResponse(
                         "Health status", "#/components/schemas/HealthResponse"))
-                        .addApiResponse("default", jsonResponse(
-                                "Problem details", "#/components/schemas/ProblemDetail"))));
+                        .addApiResponse("503", jsonResponse(
+                                "Status DOWN", "#/components/schemas/HealthResponse"))));
     }
 
     private Operation publicPlannedOperation(String tag, String summary, String description) {

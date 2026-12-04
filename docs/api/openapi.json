@@ -1652,22 +1652,33 @@
         "type" : "object"
       },
       "ProblemDetail" : {
-        "description" : "RFC 9457 problem details returned for API errors.",
+        "description" : "RFC 9457 problem details returned for every API error (content type application/problem+json). Branch on `code`, not on `title` or `detail`.",
         "properties" : {
           "code" : {
+            "description" : "Stable machine-readable error code: VALIDATION_FAILED, INVALID_REQUEST, MALFORMED_REQUEST, UNAUTHORIZED, FORBIDDEN, RESOURCE_NOT_FOUND, CONFLICT, PAYLOAD_TOO_LARGE, RATE_LIMIT_EXCEEDED, RATE_LIMIT_UNAVAILABLE, FILE_ACCESS_UNAVAILABLE or INTERNAL_ERROR. New codes may be added.",
             "type" : "string"
           },
           "correlationId" : {
+            "description" : "Matches the X-Correlation-ID response header; quote it in support requests.",
             "type" : "string"
           },
           "detail" : {
+            "description" : "Human-readable; safe to show to the user.",
             "type" : "string"
           },
           "errors" : {
+            "additionalProperties" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "description" : "Only on VALIDATION_FAILED: field name to its messages.",
             "type" : "object"
           },
           "instance" : {
-            "format" : "uri",
+            "description" : "The request path.",
+            "format" : "uri-reference",
             "type" : "string"
           },
           "status" : {
@@ -1678,10 +1689,12 @@
             "type" : "string"
           },
           "type" : {
+            "description" : "urn:crowdtrace:problem:<code in kebab case>",
             "format" : "uri",
             "type" : "string"
           }
         },
+        "required" : [ "code", "correlationId", "detail", "instance", "status", "title", "type" ],
         "type" : "object"
       },
       "PublicCaseApiResponse" : {
@@ -2801,6 +2814,7 @@
     "/actuator/health/liveness" : {
       "get" : {
         "description" : "Returns the current liveness status.",
+        "operationId" : "liveness",
         "responses" : {
           "200" : {
             "content" : {
@@ -2812,15 +2826,15 @@
             },
             "description" : "Health status"
           },
-          "default" : {
+          "503" : {
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
+                  "$ref" : "#/components/schemas/HealthResponse"
                 }
               }
             },
-            "description" : "Problem details"
+            "description" : "Status DOWN"
           }
         },
         "security" : [ ],
@@ -2831,6 +2845,7 @@
     "/actuator/health/readiness" : {
       "get" : {
         "description" : "Returns the current readiness status, including database health.",
+        "operationId" : "readiness",
         "responses" : {
           "200" : {
             "content" : {
@@ -2842,15 +2857,15 @@
             },
             "description" : "Health status"
           },
-          "default" : {
+          "503" : {
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ProblemDetail"
+                  "$ref" : "#/components/schemas/HealthResponse"
                 }
               }
             },
-            "description" : "Problem details"
+            "description" : "Status DOWN"
           }
         },
         "security" : [ ],
@@ -3054,6 +3069,16 @@
             },
             "description" : "Public case detail"
           },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
           "404" : {
             "content" : {
               "application/problem+json" : {
@@ -3142,6 +3167,7 @@
             "description" : "No approved case with this id, or no such parent comment on it"
           }
         },
+        "security" : [ ],
         "summary" : "List case comments",
         "tags" : [ "Case Discussion" ]
       }
@@ -3170,6 +3196,16 @@
             },
             "description" : "OK"
           },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
           "404" : {
             "content" : {
               "application/problem+json" : {
@@ -3181,6 +3217,7 @@
             "description" : "No approved case with this id"
           }
         },
+        "security" : [ ],
         "summary" : "Count case comments",
         "tags" : [ "Case Discussion" ]
       }
@@ -3210,6 +3247,16 @@
           "302" : {
             "description" : "Redirect to a signed photo URL valid for five minutes"
           },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
           "404" : {
             "content" : {
               "application/problem+json" : {
@@ -3231,6 +3278,7 @@
             "description" : "File storage cannot issue download links"
           }
         },
+        "security" : [ ],
         "summary" : "Get a public case photo",
         "tags" : [ "Public Cases" ]
       }
@@ -3408,6 +3456,16 @@
             },
             "description" : "Reporter-owned case page"
           },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
           "401" : {
             "content" : {
               "application/problem+json" : {
@@ -3576,6 +3634,16 @@
             },
             "description" : "Not signed in"
           },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
           "404" : {
             "content" : {
               "application/problem+json" : {
@@ -3616,6 +3684,16 @@
           "204" : {
             "description" : "Deleted"
           },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
           "401" : {
             "content" : {
               "application/problem+json" : {
@@ -3625,6 +3703,16 @@
               }
             },
             "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           },
           "404" : {
             "content" : {
@@ -3658,6 +3746,16 @@
           "204" : {
             "description" : "Not following"
           },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
           "401" : {
             "content" : {
               "application/problem+json" : {
@@ -3667,6 +3765,16 @@
               }
             },
             "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "summary" : "Unfollow a case",
@@ -3695,6 +3803,16 @@
             },
             "description" : "OK"
           },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
           "401" : {
             "content" : {
               "application/problem+json" : {
@@ -3704,6 +3822,16 @@
               }
             },
             "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "summary" : "Follow state",
@@ -3725,6 +3853,16 @@
           "204" : {
             "description" : "Following"
           },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
           "401" : {
             "content" : {
               "application/problem+json" : {
@@ -3734,6 +3872,16 @@
               }
             },
             "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           },
           "404" : {
             "content" : {
@@ -3779,6 +3927,16 @@
               }
             },
             "description" : "Reporter case detail"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
           },
           "401" : {
             "content" : {
@@ -4278,6 +4436,16 @@
               }
             },
             "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "summary" : "List followed cases",
@@ -4337,6 +4505,16 @@
               }
             },
             "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "summary" : "List notifications",
@@ -4345,6 +4523,7 @@
     },
     "/api/user/notifications/unread-count" : {
       "get" : {
+        "description" : "The caller's unread in-app notifications, for the bell badge. Cheap enough to poll.",
         "operationId" : "unreadCount",
         "responses" : {
           "200" : {
@@ -4366,6 +4545,16 @@
               }
             },
             "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "summary" : "Count unread notifications",
@@ -4389,6 +4578,16 @@
           "204" : {
             "description" : "Read"
           },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
           "401" : {
             "content" : {
               "application/problem+json" : {
@@ -4398,6 +4597,16 @@
               }
             },
             "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           },
           "404" : {
             "content" : {
@@ -4522,6 +4731,36 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "security" : [ {
@@ -4533,6 +4772,7 @@
     },
     "/api/v1/admin/audit-events/actions" : {
       "get" : {
+        "description" : "Super Admin only. The action codes (for example CASE.APPROVED), sorted. New codes are added as features ship.",
         "operationId" : "actions",
         "responses" : {
           "200" : {
@@ -4544,6 +4784,26 @@
               }
             },
             "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "security" : [ {
@@ -4788,6 +5048,36 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "security" : [ {
@@ -5275,6 +5565,16 @@
             },
             "description" : "Invalid page or size"
           },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
           "403" : {
             "content" : {
               "application/problem+json" : {
@@ -5313,6 +5613,26 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
           },
           "403" : {
             "content" : {
@@ -5382,6 +5702,16 @@
               }
             },
             "description" : "Invalid notes"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
           },
           "403" : {
             "content" : {
@@ -5462,6 +5792,16 @@
             },
             "description" : "Invalid notes"
           },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
           "403" : {
             "content" : {
               "application/problem+json" : {
@@ -5511,6 +5851,26 @@
               }
             },
             "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "security" : [ {
@@ -5677,6 +6037,16 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
           },
           "401" : {
             "content" : {
@@ -5857,6 +6227,16 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
           },
           "401" : {
             "content" : {
@@ -6062,6 +6442,36 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "security" : [ {
@@ -6094,6 +6504,56 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The target is yourself or a Super Admin (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown user (code RESOURCE_NOT_FOUND)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The user is already deactivated (code CONFLICT)."
           }
         },
         "security" : [ {
@@ -6136,6 +6596,56 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The target is yourself or a Super Admin (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown user (code RESOURCE_NOT_FOUND)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The user already has this role or is not ACTIVE (code CONFLICT)."
           }
         },
         "security" : [ {
@@ -6169,6 +6679,56 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Administrators cannot grant their own badge (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown user (code RESOURCE_NOT_FOUND)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The user is not active, already holds a badge or has a pending request (code CONFLICT)."
           }
         },
         "security" : [ {
@@ -6233,6 +6793,36 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "security" : [ {
@@ -6244,6 +6834,7 @@
     },
     "/api/v1/admin/verification-requests/{id}/approve" : {
       "post" : {
+        "description" : "Approves a PENDING request and grants its badge. The optional body carries internal reviewNotes (at most 2000 characters).",
         "operationId" : "approve",
         "parameters" : [ {
           "in" : "path",
@@ -6273,6 +6864,56 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Administrators cannot decide their own request (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown verification request (code RESOURCE_NOT_FOUND)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The request is not PENDING (code CONFLICT)."
           }
         },
         "security" : [ {
@@ -6284,6 +6925,7 @@
     },
     "/api/v1/admin/verification-requests/{id}/reject" : {
       "post" : {
+        "description" : "Rejects a PENDING request. The optional body carries internal reviewNotes (at most 2000 characters).",
         "operationId" : "reject",
         "parameters" : [ {
           "in" : "path",
@@ -6313,6 +6955,56 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Administrators cannot decide their own request (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown verification request (code RESOURCE_NOT_FOUND)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The request is not PENDING (code CONFLICT)."
           }
         },
         "security" : [ {
@@ -6324,6 +7016,7 @@
     },
     "/api/v1/admin/verification-requests/{id}/revoke" : {
       "post" : {
+        "description" : "Super Admin only. Revokes the badge an APPROVED request granted. The optional body carries the revocation notes (at most 2000 characters).",
         "operationId" : "revoke",
         "parameters" : [ {
           "in" : "path",
@@ -6353,6 +7046,56 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Administrators cannot decide their own request (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown verification request (code RESOURCE_NOT_FOUND)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The request is not APPROVED (code CONFLICT)."
           }
         },
         "security" : [ {
@@ -6386,11 +7129,51 @@
               }
             },
             "description" : "Access token issued"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Wrong email or password, or the account is not ACTIVE (unverified or deactivated). The response does not say which (code UNAUTHORIZED)."
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED).",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "Seconds until the request may be retried.",
+                "schema" : {
+                  "format" : "int64",
+                  "minimum" : 1,
+                  "type" : "integer"
+                }
+              }
+            }
           }
         },
         "security" : [ ],
         "summary" : "Login",
-        "tags" : [ "Authentication", "Identity" ]
+        "tags" : [ "Authentication" ]
       }
     },
     "/api/v1/auth/logout" : {
@@ -6407,6 +7190,16 @@
               }
             },
             "description" : "Token revoked"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
           }
         },
         "summary" : "Logout",
@@ -6427,6 +7220,16 @@
               }
             },
             "description" : "Current user profile"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
           }
         },
         "summary" : "Current user",
@@ -6435,6 +7238,7 @@
     },
     "/api/v1/auth/profile-settings" : {
       "patch" : {
+        "description" : "Changes the caller's display name (1 to 255 characters). Email, role and password are not changed here.",
         "operationId" : "updateProfile",
         "requestBody" : {
           "content" : {
@@ -6456,13 +7260,35 @@
               }
             },
             "description" : "Updated user profile"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
           }
         },
-        "tags" : [ "user-controller" ]
+        "summary" : "Update own profile",
+        "tags" : [ "Identity" ]
       }
     },
     "/api/v1/auth/request-password-reset" : {
       "post" : {
+        "description" : "Emails a 6-digit reset code. Always returns the same message, whether or not the email has an account.",
         "operationId" : "requestPasswordReset",
         "requestBody" : {
           "content" : {
@@ -6484,15 +7310,46 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED).",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "Seconds until the request may be retried.",
+                "schema" : {
+                  "format" : "int64",
+                  "minimum" : 1,
+                  "type" : "integer"
+                }
+              }
+            }
           }
         },
         "security" : [ ],
-        "summary" : "request to reset password",
-        "tags" : [ "Identity" ]
+        "summary" : "Request a password reset code",
+        "tags" : [ "Authentication" ]
       }
     },
     "/api/v1/auth/resend-otp" : {
       "post" : {
+        "description" : "Emails a new 6-digit code for type create (email verification, the default) or reset (password reset). Always returns the same message, whether or not the email has an account.",
         "operationId" : "resendOtp",
         "requestBody" : {
           "content" : {
@@ -6514,15 +7371,46 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED).",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "Seconds until the request may be retried.",
+                "schema" : {
+                  "format" : "int64",
+                  "minimum" : 1,
+                  "type" : "integer"
+                }
+              }
+            }
           }
         },
         "security" : [ ],
-        "summary" : "request for otp resend",
-        "tags" : [ "Identity" ]
+        "summary" : "Resend a one-time code",
+        "tags" : [ "Authentication" ]
       }
     },
     "/api/v1/auth/reset-password" : {
       "post" : {
+        "description" : "Sets a new password (at least 8 characters) using the emailed reset code. A wrong, used or expired code is a 400. Signs the account out on every device.",
         "operationId" : "resetPassword",
         "requestBody" : {
           "content" : {
@@ -6535,20 +7423,50 @@
           "required" : true
         },
         "responses" : {
-          "200" : {
+          "400" : {
             "content" : {
-              "*/*" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/GenericResponseMessage"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             },
-            "description" : "OK"
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "password and confirmPassword differ (code CONFLICT)."
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED).",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "Seconds until the request may be retried.",
+                "schema" : {
+                  "format" : "int64",
+                  "minimum" : 1,
+                  "type" : "integer"
+                }
+              }
+            }
           }
         },
         "security" : [ ],
-        "summary" : "reset password with email code and new password",
-        "tags" : [ "Identity" ]
+        "summary" : "Reset password",
+        "tags" : [ "Authentication" ]
       }
     },
     "/api/v1/auth/signup" : {
@@ -6575,11 +7493,41 @@
               }
             },
             "description" : "Account created; verification code sent"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED).",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "Seconds until the request may be retried.",
+                "schema" : {
+                  "format" : "int64",
+                  "minimum" : 1,
+                  "type" : "integer"
+                }
+              }
+            }
           }
         },
         "security" : [ ],
         "summary" : "Register",
-        "tags" : [ "Authentication", "Identity" ]
+        "tags" : [ "Authentication" ]
       }
     },
     "/api/v1/auth/users" : {
@@ -6628,6 +7576,36 @@
               }
             },
             "description" : "Users retrieved successfully"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "security" : [ {
@@ -6639,6 +7617,7 @@
     },
     "/api/v1/auth/verify-otp" : {
       "post" : {
+        "description" : "Activates a pending account with the 6-digit code emailed at sign-up. A wrong, used or expired code is a 400. Too many wrong codes for one email burn the outstanding code and return 429; request a new code with resend-otp.",
         "operationId" : "verifyOtp",
         "requestBody" : {
           "content" : {
@@ -6659,11 +7638,42 @@
                 }
               }
             },
-            "description" : "Email verified"
+            "description" : "Email verified; the account is ACTIVE"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED).",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "Seconds until the request may be retried.",
+                "schema" : {
+                  "format" : "int64",
+                  "minimum" : 1,
+                  "type" : "integer"
+                }
+              }
+            }
           }
         },
         "security" : [ ],
-        "tags" : [ "Identity" ]
+        "summary" : "Verify email",
+        "tags" : [ "Authentication" ]
       }
     },
     "/api/v1/verification-requests" : {
@@ -6690,6 +7700,46 @@
               }
             },
             "description" : "Created"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller already holds a badge or has a pending request (code CONFLICT)."
           }
         },
         "security" : [ {
@@ -6701,6 +7751,7 @@
     },
     "/api/v1/verification-requests/me" : {
       "get" : {
+        "description" : "The caller's verification requests with their decisions, newest first. Not paged: a user holds at most one pending request or badge at a time.",
         "operationId" : "getOwnRequests",
         "responses" : {
           "200" : {
@@ -6712,6 +7763,26 @@
               }
             },
             "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
           }
         },
         "security" : [ {
@@ -6730,37 +7801,34 @@
     "url" : "http://localhost:8080"
   } ],
   "tags" : [ {
-    "description" : "Planned moderator and admin endpoints",
-    "name" : "Administration"
-  }, {
-    "description" : "Registered-user case lifecycle",
-    "name" : "Case Submission"
-  }, {
-    "description" : "Verification request endpoints",
-    "name" : "Identity"
-  }, {
-    "description" : "Moderator review queue and decisions",
-    "name" : "Administration"
-  }, {
-    "description" : "Registered-user case submission and evidence uploads",
-    "name" : "Case Submission"
-  }, {
-    "description" : "Planned authentication endpoints",
-    "name" : "Authentication"
-  }, {
-    "description" : "Current identity endpoints",
-    "name" : "Identity"
-  }, {
-    "description" : "Verification administration endpoints",
-    "name" : "Administration"
-  }, {
-    "description" : "Application health probes",
+    "description" : "Application health probes.",
     "name" : "Operations"
   }, {
-    "description" : "Public approved case listing and detail endpoints",
+    "description" : "Sign-up, sign-in, one-time codes, password reset and the current session.",
+    "name" : "Authentication"
+  }, {
+    "description" : "Accounts, profiles and verification badges.",
+    "name" : "Identity"
+  }, {
+    "description" : "Approved cases anyone can browse, with their photos. No token needed.",
     "name" : "Public Cases"
   }, {
-    "description" : "Moderator and admin case lifecycle",
+    "description" : "A registered user's own cases: uploads, submission, status updates and closing statements.",
+    "name" : "Case Submission"
+  }, {
+    "description" : "Public comments on approved cases, and reports of abusive comments.",
+    "name" : "Case Discussion"
+  }, {
+    "description" : "Following cases to get notified about their updates.",
+    "name" : "Case Follows"
+  }, {
+    "description" : "The signed-in user's in-app notifications.",
+    "name" : "Notifications"
+  }, {
+    "description" : "Moderators handling reported comments.",
+    "name" : "Comment Moderation"
+  }, {
+    "description" : "Moderator and Super Admin tools: review, lifecycle, all cases, users, verification, retention and the audit log.",
     "name" : "Administration"
   } ]
 }
