@@ -1,0 +1,32 @@
+name: API docs
+
+# Publishes docs/api (reference, integration guide, llms.txt, openapi.json) to GitHub Pages whenever dev changes it.
+on:
+  push:
+    branches: [dev]
+    paths: ['docs/api/**', '.github/workflows/api-docs.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: api-docs
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs/api
+      - id: deployment
+        uses: actions/deploy-pages@v4

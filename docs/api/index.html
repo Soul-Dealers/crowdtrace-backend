@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CrowdTrace API reference</title>
+  <meta name="description" content="Endpoints, fields and errors of the CrowdTrace API. Integration guide: guide.html. Agent summary: llms.txt.">
+  <link rel="alternate" type="application/json" href="openapi.json" title="OpenAPI 3.1 document">
+  <link rel="alternate" type="text/markdown" href="frontend-integration.md" title="Frontend integration guide">
+</head>
+<body>
+  <div id="app"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.87.0/dist/browser/standalone.js"
+          integrity="sha384-+sgZYb2eSTs2GLw3iFI0qYbCoogQntMNTpDj7r+JdL53zyrzVGjlh2zhF9SPmc7M"
+          crossorigin="anonymous"></script>
+  <script>
+    Scalar.createApiReference('#app', {
+      url: './openapi.json',
+      hideClientButton: true,
+      agent: { disabled: true }, // no 'Ask AI': it would send the document to Scalar's hosted service
+      metaData: { title: 'CrowdTrace API reference' },
+    });
+  </script>
+  <noscript>The reference needs JavaScript. Read <a href="openapi.json">openapi.json</a> and the
+    <a href="frontend-integration.md">integration guide</a> directly.</noscript>
+</body>
+</html>
