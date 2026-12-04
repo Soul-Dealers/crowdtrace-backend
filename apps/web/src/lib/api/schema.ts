@@ -912,7 +912,7 @@ export interface paths {
     };
     /**
      * Open a case for review
-     * @description Case, version, evidence metadata, duplicate matches and review history in one snapshot. Send caseDetails.version as expectedCaseVersion. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
+     * @description Case, version, evidence metadata, duplicate matches and review history in one snapshot. Each read is recorded in the audit log. Send caseDetails.version as expectedCaseVersion. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
      */
     get: operations['detail'];
     put?: never;
@@ -935,6 +935,26 @@ export interface paths {
      * @description Returns a signed URL for any live file attached to the case, valid for one minute. Private reports download as attachments unless inline=true, which signs the link for in-app preview. Each link issued is recorded in the audit log. Responses are not cacheable.
      */
     get: operations['fileUrl'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/retention/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preview what the next retention run would clean
+     * @description Cases whose sensitive data is due for deletion now, with the reason, the date the window started, whether sensitive details exist and how many live report files they have. A snapshot: a later run uses later cutoffs and skips cases reopened or restored in between. mode is the configured crowdtrace.retention.mode.
+     */
+    get: operations['preview'];
     put?: never;
     post?: never;
     delete?: never;
@@ -975,6 +995,63 @@ export interface paths {
      * @description The comment's stored text (kept after removal), its case, and every report on it, oldest first.
      */
     get: operations['detail_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List all cases with filters, keyset-paged
+     * @description Filters combine with AND; multi-valued filters repeat the parameter. Timestamp ranges include From and exclude To (UTC); last-seen dates include both ends. Sorting by a date that can be empty (PUBLISHED, RESOLVED, CLOSED) lists only cases with that date. q is a case id when all digits, otherwise a name fragment of at least 3 characters. reporterEmail is Super Admin only. Pass nextCursor back as cursor with the same sort and direction; size is 1 to 100.
+     */
+    get: operations['list_2'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/audit-events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search the audit log, newest first
+     * @description Filters combine with AND; action and actorRole repeat. actor is an email (case-insensitive) or SYSTEM. caseId returns a case's whole history: events on the case and on its files. from is inclusive, to exclusive (UTC). targetId needs targetType. Pass nextCursor back as cursor with the same filters; size is 1 to 100.
+     */
+    get: operations['search'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/audit-events/actions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Every action the audit log can record, for the action filter */
+    get: operations['actions'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1071,7 +1148,7 @@ export interface paths {
      * List case comments
      * @description Returns an approved case's top-level comments, or one comment's direct replies when parentCommentId is set, newest first, under each author's display name and badge only. A comment a moderator removed keeps its place with removed=true, and one its author deleted keeps its place with deleted=true; neither has an author or body, and their replies stay readable. Use nextCursor to load older ones.
      */
-    get: operations['list_2'];
+    get: operations['list_3'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1089,7 +1166,7 @@ export interface paths {
     };
     /**
      * Count case comments
-     * @description Returns how many top-level comments an approved case's thread shows, author-deleted placeholders included and removed comments excluded.
+     * @description Returns how many top-level comments an approved case's thread shows, author-deleted and removed comments included as placeholders.
      */
     get: operations['count'];
     put?: never;
@@ -1830,11 +1907,132 @@ export interface components {
       data?: components['schemas']['AdminUserCursorResponse'];
       errors?: Record<string, never>;
     };
+    /** @description One admin case table row; carries no reporter identity or free-text details */
+    AdminCaseListItem: {
+      /** Format: int64 */
+      id: number;
+      fullName: string;
+      /** Format: int32 */
+      age: number;
+      /** @enum {string} */
+      gender: 'MALE' | 'FEMALE' | 'UNKNOWN';
+      region: string;
+      /** @enum {string} */
+      reviewStatus: 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'TAKEN_DOWN';
+      /** @enum {string} */
+      caseStatus?: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED';
+      priorityMinor: boolean;
+      duplicateFlag: boolean;
+      /** Format: date-time */
+      submittedAt: string;
+      /** Format: date-time */
+      approvedAt?: string;
+      /** Format: date-time */
+      resolvedAt?: string;
+      /** Format: date-time */
+      closedAt?: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /** Format: date */
+      lastSeenDate: string;
+    };
+    AdminCaseCursorResponse: {
+      content?: components['schemas']['AdminCaseListItem'][];
+      /** Format: int32 */
+      size?: number;
+      hasNext?: boolean;
+      nextCursor?: string | null;
+    };
+    /** @description Admin case table cursor page */
+    AdminCaseListResponse: {
+      success?: boolean;
+      message?: string;
+      data?: components['schemas']['AdminCaseCursorResponse'];
+      errors?: Record<string, never>;
+    };
+    /** @description One audit event; actorEmail is null for the system actor */
+    AdminAuditEventResponse: {
+      /** Format: int64 */
+      id: number;
+      /** Format: date-time */
+      occurredAt: string;
+      /** Format: int64 */
+      actorId?: number;
+      actorEmail?: string;
+      /** @enum {string} */
+      actorRole: 'REGISTERED_USER' | 'MODERATOR' | 'SUPER_ADMIN' | 'SYSTEM';
+      action: string;
+      targetType: string;
+      /** Format: int64 */
+      targetId: number;
+      /** @description The target account's email, for USER targets only */
+      targetEmail?: string;
+      metadata: {
+        [key: string]: unknown;
+      };
+      correlationId?: string;
+      /** Format: int64 */
+      correctedBy?: number;
+    };
+    AdminAuditEventCursorResponse: {
+      content?: components['schemas']['AdminAuditEventResponse'][];
+      /** Format: int32 */
+      size?: number;
+      hasNext?: boolean;
+      nextCursor?: string | null;
+    };
+    /** @description Audit log cursor page */
+    AdminAuditEventListResponse: {
+      success?: boolean;
+      message?: string;
+      data?: components['schemas']['AdminAuditEventCursorResponse'];
+      errors?: Record<string, never>;
+    };
     /** @description The updated user */
     AdminUserApiResponse: {
       success?: boolean;
       message?: string;
       data?: components['schemas']['AdminUserResponse'];
+      errors?: Record<string, never>;
+    };
+    RetentionPreviewResponse: {
+      /** @enum {string} */
+      mode: 'OFF' | 'DRY_RUN' | 'DELETE';
+      cutoffs: {
+        /** Format: date-time */
+        resolvedBefore?: string;
+        /** Format: date-time */
+        takenDownBefore?: string;
+        /** Format: date-time */
+        rejectedBefore?: string;
+      };
+      totals: {
+        /** Format: int32 */
+        RESOLVED?: number;
+        /** Format: int32 */
+        TAKEN_DOWN?: number;
+        /** Format: int32 */
+        REJECTED?: number;
+      };
+      cases: {
+        /** Format: int64 */
+        caseId?: number;
+        /** @enum {string} */
+        reason?: 'RESOLVED' | 'TAKEN_DOWN' | 'REJECTED';
+        /** Format: date-time */
+        dueSince?: string;
+        hasDetails?: boolean;
+        /** Format: int32 */
+        reportFiles?: number;
+      }[];
+      /** Format: int32 */
+      pendingObjectRemovals: number;
+    };
+    /** @description What the next retention run would clean */
+    RetentionPreviewApiResponse: {
+      success?: boolean;
+      message?: string;
+      data?: components['schemas']['RetentionPreviewResponse'];
       errors?: Record<string, never>;
     };
     ChangeRoleRequest: {
@@ -4298,6 +4496,26 @@ export interface operations {
       };
     };
   };
+  preview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['RetentionPreviewApiResponse'];
+        };
+      };
+    };
+  };
   queue_1: {
     parameters: {
       query?: {
@@ -4377,6 +4595,122 @@ export interface operations {
         };
         content: {
           'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  list_2: {
+    parameters: {
+      query?: {
+        sort?: 'SUBMITTED' | 'PUBLISHED' | 'RESOLVED' | 'CLOSED' | 'UPDATED' | 'LAST_SEEN';
+        direction?: 'ASC' | 'DESC';
+        reviewStatus?: ('SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'TAKEN_DOWN')[];
+        caseStatus?: ('MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED')[];
+        region?: (
+          | 'AHAFO'
+          | 'ASHANTI'
+          | 'BONO'
+          | 'BONO_EAST'
+          | 'CENTRAL'
+          | 'EASTERN'
+          | 'GREATER_ACCRA'
+          | 'NORTH_EAST'
+          | 'NORTHERN'
+          | 'OTI'
+          | 'SAVANNAH'
+          | 'UPPER_EAST'
+          | 'UPPER_WEST'
+          | 'VOLTA'
+          | 'WESTERN'
+          | 'WESTERN_NORTH'
+        )[];
+        gender?: ('MALE' | 'FEMALE' | 'UNKNOWN')[];
+        priorityMinor?: boolean;
+        duplicateFlag?: boolean;
+        ageMin?: number;
+        ageMax?: number;
+        submittedFrom?: string;
+        submittedTo?: string;
+        publishedFrom?: string;
+        publishedTo?: string;
+        resolvedFrom?: string;
+        resolvedTo?: string;
+        closedFrom?: string;
+        closedTo?: string;
+        updatedFrom?: string;
+        updatedTo?: string;
+        lastSeenFrom?: string;
+        lastSeenTo?: string;
+        q?: string;
+        reporterEmail?: string;
+        cursor?: string;
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminCaseListResponse'];
+        };
+      };
+    };
+  };
+  search: {
+    parameters: {
+      query?: {
+        action?: string[];
+        actor?: string;
+        actorRole?: ('REGISTERED_USER' | 'MODERATOR' | 'SUPER_ADMIN' | 'SYSTEM')[];
+        targetType?: string;
+        targetId?: number;
+        caseId?: number;
+        id?: number;
+        from?: string;
+        to?: string;
+        cursor?: string;
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['AdminAuditEventListResponse'];
+        };
+      };
+    };
+  };
+  actions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          '*/*': components['schemas']['ApiResponse'];
         };
       };
     };
@@ -4535,7 +4869,7 @@ export interface operations {
       };
     };
   };
-  list_2: {
+  list_3: {
     parameters: {
       query?: {
         /** @description List this comment's direct replies instead of top-level comments */

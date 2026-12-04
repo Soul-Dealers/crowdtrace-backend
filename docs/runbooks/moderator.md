@@ -22,6 +22,19 @@ The first Super Admin is made on the server (`launch.md` § 4). After that, Supe
 3. **Verifications** (`/admin/verifications`): approve or reject requests for a badge (police, subject-matter
    expert and so on) after checking the evidence outside the app. Only a Super Admin can revoke a badge.
 
+## Finding a case (`/admin/cases`)
+
+**All Cases** lists every case in any state. Search by case number or 3+ letters of a name, sort by any of its
+dates, and open **Filters** for review state, outcome, region, age, flags and a range on each date. Sorting by
+published, resolved or closed date lists only cases that have that date. The address bar keeps your filters, so
+you can bookmark a view or send it to a colleague. Super Admins can also search by the reporter's email.
+
+## The audit log (`/admin/audit`, Super Admin)
+
+**Audit Log** shows every recorded action, newest first, and never changes. Filter by action, who did it (or
+"the system" for scheduled jobs and scripts), role, target and date. **History** on a case page opens that
+case's events, including access to its files. A row marked **Corrected** links to the event that corrects it.
+
 ## Case changes (`/admin/cases/<id>`)
 
 - **Status:** move a case on (for example to found safe) and add the closing statement the public sees.

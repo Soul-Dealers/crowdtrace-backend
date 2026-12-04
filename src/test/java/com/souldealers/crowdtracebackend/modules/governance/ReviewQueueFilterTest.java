@@ -225,9 +225,13 @@ class ReviewQueueFilterTest extends CasePostgresTestSupport {
                     String.class));
 
             for (String plan : List.of(page, count)) {
-                assertThat(plan).as(plan).doesNotContain("Seq Scan")
-                        .containsAnyOf("idx_cases_review_queue", "idx_cases_public_age")
-                        .containsPattern("Index Cond: \\(+\\(?review_status\\)?");
+                // A date window may instead be served by the CT-035 submitted-date index; either way the
+                // index condition narrows the rows, so the queue never reads the whole table.
+                assertThat(plan).as(plan).doesNotContain("Seq Scan").satisfiesAnyOf(
+                        p -> assertThat(p).containsAnyOf("idx_cases_review_queue", "idx_cases_public_age")
+                                .containsPattern("Index Cond: \\(+\\(?review_status\\)?"),
+                        p -> assertThat(p).contains("idx_cases_admin_submitted")
+                                .containsPattern("Index Cond: \\(+\\(?submitted_at\\)?"));
             }
         }
     }
