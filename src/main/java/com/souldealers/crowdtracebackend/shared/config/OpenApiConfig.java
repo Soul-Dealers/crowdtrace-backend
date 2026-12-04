@@ -209,6 +209,25 @@ public class OpenApiConfig {
         schemas.put("AdminCaseCursorResponse", cursorSchema("#/components/schemas/AdminCaseListItem"));
         schemas.put("AdminCaseListResponse", caseResponseEnvelope("Admin case table cursor page",
                 "#/components/schemas/AdminCaseCursorResponse"));
+        schemas.put("AdminAuditEventResponse", new ObjectSchema()
+                .description("One audit event; actorEmail is null for the system actor")
+                .addProperties("id", new IntegerSchema().format("int64"))
+                .addProperties("occurredAt", new StringSchema().format("date-time"))
+                .addProperties("actorId", new IntegerSchema().format("int64").nullable(true))
+                .addProperties("actorEmail", new StringSchema().nullable(true))
+                .addProperties("actorRole", new StringSchema()._enum(List.of("REGISTERED_USER", "MODERATOR",
+                        "SUPER_ADMIN", "SYSTEM")))
+                .addProperties("action", new StringSchema())
+                .addProperties("targetType", new StringSchema())
+                .addProperties("targetId", new IntegerSchema().format("int64"))
+                .addProperties("metadata", new ObjectSchema().additionalProperties(true))
+                .addProperties("correlationId", new StringSchema().nullable(true))
+                .addProperties("correctedBy", new IntegerSchema().format("int64").nullable(true))
+                .required(List.of("id", "occurredAt", "actorRole", "action", "targetType", "targetId",
+                        "metadata")));
+        schemas.put("AdminAuditEventCursorResponse", cursorSchema("#/components/schemas/AdminAuditEventResponse"));
+        schemas.put("AdminAuditEventListResponse", caseResponseEnvelope("Audit log cursor page",
+                "#/components/schemas/AdminAuditEventCursorResponse"));
         schemas.put("AdminUserApiResponse", caseResponseEnvelope("The updated user",
                 "#/components/schemas/AdminUserResponse"));
         schemas.put("RetentionPreviewResponse", new ObjectSchema()
