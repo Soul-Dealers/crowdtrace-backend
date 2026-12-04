@@ -186,6 +186,20 @@ class OpenApiRulesTest {
     }
 
     @Test
+    void redirectsDocumentARequiredLocation() {
+        assertThat(violations((route, op) -> {
+            List<String> found = new ArrayList<>();
+            op.path("responses").properties().forEach(e -> {
+                JsonNode location = resolve(e.getValue()).path("headers").path("Location");
+                if (e.getKey().startsWith("3") && !location.path("required").asBoolean(false)) {
+                    found.add(e.getKey() + " with a required Location header");
+                }
+            });
+            return found;
+        })).isEmpty();
+    }
+
+    @Test
     void everyApiOperationDocumentsInternalError() {
         assertThat(violations((route, op) -> route.contains(" /api/") && !op.path("responses").has("500")
                 ? List.of("500") : List.of())).isEmpty();

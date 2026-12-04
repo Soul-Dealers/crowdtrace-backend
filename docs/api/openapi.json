@@ -3414,7 +3414,18 @@
         } ],
         "responses" : {
           "302" : {
-            "description" : "Redirect to a signed photo URL valid for five minutes"
+            "description" : "Redirect to a signed photo URL valid for five minutes",
+            "headers" : {
+              "Location" : {
+                "description" : "The signed photo URL",
+                "required" : true,
+                "schema" : {
+                  "format" : "uri",
+                  "type" : "string"
+                },
+                "style" : "simple"
+              }
+            }
           },
           "400" : {
             "content" : {

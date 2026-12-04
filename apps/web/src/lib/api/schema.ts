@@ -2816,6 +2816,8 @@ export interface operations {
       /** @description Redirect to a signed photo URL valid for five minutes */
       302: {
         headers: {
+          /** @description The signed photo URL */
+          Location: string;
           [name: string]: unknown;
         };
         content?: never;
