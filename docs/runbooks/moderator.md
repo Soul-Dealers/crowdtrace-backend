@@ -29,6 +29,14 @@ dates, and open **Filters** for review state, outcome, region, age, flags and a 
 published, resolved or closed date lists only cases that have that date. The address bar keeps your filters, so
 you can bookmark a view or send it to a colleague. Super Admins can also search by the reporter's email.
 
+## Analytics (`/admin/analytics`)
+
+**Analytics** shows how the platform is doing for a range (last 7, 30 or 90 days, this quarter, or your own
+dates) and optionally one region: cases submitted, approved and rejected, review time, resolutions, comments and
+reports, notifications and retention runs, with a trend chart per section. It shows counts only, never names or
+text. Status emails, deliveries and retention always cover all regions and are marked so. "Now" figures are the
+current state and ignore the range. The address bar keeps the range and region.
+
 ## The audit log (`/admin/audit`, Super Admin)
 
 **Audit Log** shows every recorded action, newest first, and never changes. Filter by action, who did it (or
