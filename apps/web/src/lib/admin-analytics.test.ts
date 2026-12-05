@@ -1,5 +1,4 @@
-import { describe, expect, it } from 'vitest';
-import { localDayStartUtc } from '@/lib/admin-cases';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   analyticsFiltersToParams,
   formatDuration,
@@ -48,6 +47,14 @@ describe('analytics filters', () => {
 
 describe('rangeFor', () => {
   const now = new Date('2026-12-05T10:15:00Z');
+  // The API buckets by UTC day; a moderator's own time zone must not move the range.
+  const zone = process.env.TZ;
+  beforeAll(() => {
+    process.env.TZ = 'America/New_York';
+  });
+  afterAll(() => {
+    process.env.TZ = zone;
+  });
 
   it('ends a rolling preset exactly at now', () => {
     expect(rangeFor({ preset: '7d' }, now)).toEqual({
@@ -57,17 +64,20 @@ describe('rangeFor', () => {
     expect(rangeFor({ preset: '90d' }, now).from).toBe('2026-09-06T10:15:00');
   });
 
-  it('starts this quarter on its first local day', () => {
+  it('starts this quarter on its first UTC day', () => {
     expect(rangeFor({ preset: 'quarter' }, now)).toEqual({
-      from: localDayStartUtc('2026-10-01'),
+      from: '2026-10-01T00:00:00',
       to: '2026-12-05T10:15:00',
     });
+    expect(rangeFor({ preset: 'quarter' }, new Date('2027-01-01T02:00:00Z')).from).toBe(
+      '2027-01-01T00:00:00',
+    );
   });
 
-  it('covers whole local days for a custom range, the end day included', () => {
+  it('covers whole UTC days for a custom range, the end day included', () => {
     expect(rangeFor({ preset: 'custom', from: '2026-10-01', to: '2026-10-31' }, now)).toEqual({
-      from: localDayStartUtc('2026-10-01'),
-      to: localDayStartUtc('2026-11-01'),
+      from: '2026-10-01T00:00:00',
+      to: '2026-11-01T00:00:00',
     });
   });
 });

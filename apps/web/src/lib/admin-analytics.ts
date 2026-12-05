@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { localDayStartUtc } from '@/lib/admin-cases';
 import { api, unwrap, type Schemas } from '@/lib/api/client';
 import { REGIONS } from '@/lib/enums';
 
@@ -72,14 +71,25 @@ export function analyticsFiltersToParams(f: AnalyticsFilters): URLSearchParams {
 
 const utc = (date: Date) => date.toISOString().slice(0, 19);
 
-/** The API's `[from, to)` as UTC `LocalDateTime` strings. Rolling presets end at `now`; custom covers whole days. */
+/** UTC midnight starting a `YYYY-MM-DD` day, plus `addDays`, as the API's `LocalDateTime`. */
+function utcDayStart(day: string, addDays = 0) {
+  const [y, m, d] = day.split('-').map(Number);
+  return utc(new Date(Date.UTC(y, m - 1, d + addDays)));
+}
+
+/**
+ * The API's `[from, to)` as UTC `LocalDateTime` strings. Rolling presets end at `now`; custom days and quarters are
+ * UTC days, like the API's buckets (Ghana is UTC+0), so a range means the same everywhere it is opened.
+ */
 export function rangeFor(f: AnalyticsFilters, now: Date): { from: string; to: string } {
   if (f.preset === 'custom' && f.from && f.to) {
-    return { from: localDayStartUtc(f.from), to: localDayStartUtc(f.to, 1) };
+    return { from: utcDayStart(f.from), to: utcDayStart(f.to, 1) };
   }
   if (f.preset === 'quarter') {
-    const month = String(Math.floor(now.getMonth() / 3) * 3 + 1).padStart(2, '0');
-    return { from: localDayStartUtc(`${now.getFullYear()}-${month}-01`), to: utc(now) };
+    const quarterStart = new Date(
+      Date.UTC(now.getUTCFullYear(), Math.floor(now.getUTCMonth() / 3) * 3, 1),
+    );
+    return { from: utc(quarterStart), to: utc(now) };
   }
   const days = ROLLING_DAYS[f.preset] ?? 30;
   return { from: utc(new Date(now.getTime() - days * 86_400_000)), to: utc(now) };

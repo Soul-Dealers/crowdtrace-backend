@@ -52,11 +52,8 @@ function formatWhen(value: string) {
   });
 }
 
-/** The local calendar day of a UTC `LocalDateTime`, as `YYYY-MM-DD`. */
-function localDay(value: string) {
-  const d = new Date(`${value}Z`);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+/** The UTC calendar day of a UTC `LocalDateTime`, as `YYYY-MM-DD`; the API's days are UTC days. */
+const utcDay = (value: string) => value.slice(0, 10);
 
 function Analytics() {
   const [filters, setFilters] = useUrlFilters(parseAnalyticsFilters, analyticsFiltersToParams);
@@ -74,8 +71,8 @@ function Analytics() {
     lastDay.setUTCSeconds(lastDay.getUTCSeconds() - 1);
     setFilters({
       preset,
-      from: localDay(range.from),
-      to: localDay(lastDay.toISOString().slice(0, 19)),
+      from: utcDay(range.from),
+      to: utcDay(lastDay.toISOString()),
       region: filters.region,
     });
   };

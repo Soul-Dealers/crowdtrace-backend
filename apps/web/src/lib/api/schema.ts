@@ -1562,7 +1562,7 @@ export interface components {
         deliveriesFailed: number;
         /**
          * Format: int64
-         * @description Notification deliveries incomplete for over 15 minutes now. All regions; ignores from and to
+         * @description Notification deliveries now incomplete and untouched since publication or their last retry for longer than the retry job's stuck-after time (15 minutes by default). All regions; ignores from and to
          */
         deliveriesPending: number;
         /**

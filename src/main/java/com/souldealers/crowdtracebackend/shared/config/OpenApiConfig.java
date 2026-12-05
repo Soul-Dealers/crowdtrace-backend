@@ -781,8 +781,9 @@ public class OpenApiConfig {
                 "inAppRead", count("Of those, the ones read"),
                 "statusEmailsSent", count("Reporter status emails sent" + inRange + ". All regions"),
                 "deliveriesFailed", count("Notification deliveries failed now. All regions; ignores from and to"),
-                "deliveriesPending", count("Notification deliveries incomplete for over 15 minutes now. All "
-                        + "regions; ignores from and to")));
+                "deliveriesPending", count("Notification deliveries now incomplete and untouched since "
+                        + "publication or their last retry for longer than the retry job's stuck-after time (15 "
+                        + "minutes by default). All regions; ignores from and to")));
         Schema lastRun = objectOf(ordered(
                 "finishedAt", new StringSchema().format("date-time").description("When the run finished"),
                 "outcome", new StringSchema()._enum(List.of("SUCCEEDED", "FAILED"))))
