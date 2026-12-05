@@ -146,6 +146,27 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void shouldRenderWrongMethodAsMethodNotAllowed() throws Exception {
+        mockMvc.perform(get("/validation").accept(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
+        Assertions.assertThat(logAppender.list).isEmpty();
+    }
+
+    @Test
+    void shouldRenderWrongContentTypeAsUnsupportedMediaType() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/validation")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON)
+                        .content("name=x"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("UNSUPPORTED_MEDIA_TYPE"));
+        Assertions.assertThat(logAppender.list).isEmpty();
+    }
+
+    @Test
     void shouldRenderMalformedEnumAsBadRequestWithoutEchoingBody() throws Exception {
         String malformedBody = "{\"verificationType\":\"IDENTITY\",\"evidenceReference\":\"private-proof\"}";
 

@@ -735,7 +735,8 @@ public class OpenApiConfig {
                         .description("The request path."))
                 .addProperties("code", new StringSchema().description("Stable machine-readable error code: "
                         + "VALIDATION_FAILED, INVALID_REQUEST, MALFORMED_REQUEST, UNAUTHORIZED, FORBIDDEN, "
-                        + "RESOURCE_NOT_FOUND, CONFLICT, PAYLOAD_TOO_LARGE, RATE_LIMIT_EXCEEDED, "
+                        + "RESOURCE_NOT_FOUND, METHOD_NOT_ALLOWED, CONFLICT, PAYLOAD_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, "
+                        + "RATE_LIMIT_EXCEEDED, "
                         + "RATE_LIMIT_UNAVAILABLE, FILE_ACCESS_UNAVAILABLE or INTERNAL_ERROR. New codes may be added."))
                 .addProperties("correlationId", new StringSchema()
                         .description("Matches the X-Correlation-ID response header; quote it in support requests."))

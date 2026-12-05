@@ -23,7 +23,7 @@ it matches what the API sends.
 | Prefix | Who calls it |
 |---|---|
 | `/api/public/...` | Anyone, no token |
-| `/api/v1/auth/...` | Sign-up, sign-in and account recovery without a token; profile and logout with one |
+| `/api/v1/auth/...` | Sign-up, sign-in and account recovery without a token; profile and logout with one (`GET /api/v1/auth/users` is Super Admin only) |
 | `/api/user/...`, `/api/v1/verification-requests` | Registered users (Moderators and Super Admins too) |
 | `/api/v1/admin/...` | Moderators and Super Admins; account, verification-grant, retention and audit routes are Super Admin only |
 
@@ -86,8 +86,10 @@ body: the `X-Correlation-ID` header carries the same value, but browsers can't r
 | `UNAUTHORIZED` | 401 | No token, or the token is expired or revoked |
 | `FORBIDDEN` | 403 | The role is too low, or the item isn't yours |
 | `RESOURCE_NOT_FOUND` | 404 | No such item, or it isn't visible to you |
+| `METHOD_NOT_ALLOWED` | 405 | The path exists but not with this HTTP method |
 | `CONFLICT` | 409 | The item's state or version forbids the action |
 | `PAYLOAD_TOO_LARGE` | 413 | The upload is over 10 MB |
+| `UNSUPPORTED_MEDIA_TYPE` | 415 | The body's `Content-Type` is wrong (send `application/json`, or `multipart/form-data` for uploads) |
 | `RATE_LIMIT_EXCEEDED` | 429 | Too many attempts; wait and retry |
 | `RATE_LIMIT_UNAVAILABLE` | 503 | Rate limiting is down; retry in a few seconds |
 | `FILE_ACCESS_UNAVAILABLE` | 503 | File storage can't sign a download link right now |
@@ -106,7 +108,8 @@ Lists come in two shapes, and the reference says which one each endpoint uses.
 ```
 
 Pass `nextCursor` back as `cursor` with the same filters to get the next page. A cursor is opaque; don't build or
-change one. `size` is 1 to 50 (default 20). Cursor lists only go forward.
+change one. `size` sets how many items come back; its default and limit differ by list (most allow up to 50,
+admin cases and audit events up to 100). Cursor lists only go forward.
 
 **Page lists** (my cases, review queue, comment moderation queue, verification requests, user list):
 
@@ -188,6 +191,7 @@ Other generators work too. `local-date-time` is a CrowdTrace format, so a genera
   changes in the same pull request as the code.
 - CI compares each pull request's contract with the target branch using `oasdiff`. A breaking change fails the
   check: a removed endpoint, field or enum value, a newly required request field, or a changed type. It passes
-  only once the change has been agreed with the frontend and the PR carries the `api-breaking-approved` label.
+  only once the change has been agreed with the frontend and the PR carries the `api-breaking-approved` label. A
+  push to the PR removes the label, so the change is approved again after each push.
 - Additive changes ship without notice: new endpoints, new optional request fields, new response fields, new
   enum values and new error codes. Build the client to tolerate them, as described above.

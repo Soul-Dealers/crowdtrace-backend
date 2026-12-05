@@ -205,6 +205,13 @@ class OpenApiRulesTest {
                 ? List.of("500") : List.of())).isEmpty();
     }
 
+    /** A body sent with a content type the operation doesn't read is answered 415 UNSUPPORTED_MEDIA_TYPE. */
+    @Test
+    void everyOperationWithABodyDocumentsUnsupportedMediaType() {
+        assertThat(violations((route, op) -> route.contains(" /api/") && op.has("requestBody")
+                && !op.path("responses").has("415") ? List.of("415") : List.of())).isEmpty();
+    }
+
     /**
      * Timestamps are LocalDateTime written in UTC without an offset, which is not an RFC 3339 date-time. The one
      * Instant, a signed link's expiry, carries an offset.

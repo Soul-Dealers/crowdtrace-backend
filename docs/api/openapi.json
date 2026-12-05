@@ -1786,7 +1786,7 @@
         "description" : "RFC 9457 problem details returned for every API error (content type application/problem+json). Branch on `code`, not on `title` or `detail`.",
         "properties" : {
           "code" : {
-            "description" : "Stable machine-readable error code: VALIDATION_FAILED, INVALID_REQUEST, MALFORMED_REQUEST, UNAUTHORIZED, FORBIDDEN, RESOURCE_NOT_FOUND, CONFLICT, PAYLOAD_TOO_LARGE, RATE_LIMIT_EXCEEDED, RATE_LIMIT_UNAVAILABLE, FILE_ACCESS_UNAVAILABLE or INTERNAL_ERROR. New codes may be added.",
+            "description" : "Stable machine-readable error code: VALIDATION_FAILED, INVALID_REQUEST, MALFORMED_REQUEST, UNAUTHORIZED, FORBIDDEN, RESOURCE_NOT_FOUND, METHOD_NOT_ALLOWED, CONFLICT, PAYLOAD_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, RATE_LIMIT_EXCEEDED, RATE_LIMIT_UNAVAILABLE, FILE_ACCESS_UNAVAILABLE or INTERNAL_ERROR. New codes may be added.",
             "type" : "string"
           },
           "correlationId" : {
@@ -3610,6 +3610,16 @@
             },
             "description" : "File exceeds the multipart upload limit"
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "429" : {
             "content" : {
               "application/problem+json" : {
@@ -3839,6 +3849,16 @@
             },
             "description" : "A referenced file is already attached"
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "500" : {
             "content" : {
               "application/problem+json" : {
@@ -3930,6 +3950,16 @@
               }
             },
             "description" : "No approved case with this id, or the parent comment is missing, removed or deleted"
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "500" : {
             "content" : {
@@ -4393,6 +4423,16 @@
             },
             "description" : "Invalid state, stale version or unchanged statement"
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "500" : {
             "content" : {
               "application/problem+json" : {
@@ -4494,6 +4534,16 @@
               }
             },
             "description" : "Case state, version or attachment conflict"
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "500" : {
             "content" : {
@@ -4598,6 +4648,16 @@
             },
             "description" : "Invalid state, stale version or transition"
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "500" : {
             "content" : {
               "application/problem+json" : {
@@ -4699,6 +4759,16 @@
               }
             },
             "description" : "No visible comment with this id on a public case"
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "429" : {
             "content" : {
@@ -5608,6 +5678,16 @@
             },
             "description" : "Invalid state, stale version or unchanged statement"
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "500" : {
             "content" : {
               "application/problem+json" : {
@@ -5710,6 +5790,16 @@
               }
             },
             "description" : "Case is not taken down or version is stale"
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "500" : {
             "content" : {
@@ -5814,6 +5904,16 @@
             },
             "description" : "Invalid state, stale version or transition"
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "500" : {
             "content" : {
               "application/problem+json" : {
@@ -5916,6 +6016,16 @@
               }
             },
             "description" : "Case is not approved or version is stale"
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "500" : {
             "content" : {
@@ -6179,6 +6289,16 @@
             },
             "description" : "No open reports"
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "500" : {
             "content" : {
               "application/problem+json" : {
@@ -6277,6 +6397,16 @@
               }
             },
             "description" : "Already removed, or no open reports"
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "500" : {
             "content" : {
@@ -6650,6 +6780,16 @@
             },
             "description" : "Stale version, already decided or no report"
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "500" : {
             "content" : {
               "application/problem+json" : {
@@ -6859,6 +6999,16 @@
               }
             },
             "description" : "Stale version or already decided"
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "500" : {
             "content" : {
@@ -7157,6 +7307,16 @@
             },
             "description" : "The user already has this role or is not ACTIVE (code CONFLICT)."
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "500" : {
             "content" : {
               "application/problem+json" : {
@@ -7249,6 +7409,16 @@
               }
             },
             "description" : "The user is not active, already holds a badge or has a pending request (code CONFLICT)."
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "500" : {
             "content" : {
@@ -7455,6 +7625,16 @@
             },
             "description" : "The request is not PENDING (code CONFLICT)."
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "500" : {
             "content" : {
               "application/problem+json" : {
@@ -7555,6 +7735,16 @@
               }
             },
             "description" : "The request is not PENDING (code CONFLICT)."
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "500" : {
             "content" : {
@@ -7657,6 +7847,16 @@
             },
             "description" : "The request is not APPROVED (code CONFLICT)."
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "500" : {
             "content" : {
               "application/problem+json" : {
@@ -7719,6 +7919,16 @@
               }
             },
             "description" : "Wrong email or password, or the account is not ACTIVE (unverified or deactivated). The response does not say which (code UNAUTHORIZED)."
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "429" : {
             "content" : {
@@ -7881,6 +8091,16 @@
             },
             "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "500" : {
             "content" : {
               "application/problem+json" : {
@@ -7930,6 +8150,16 @@
               }
             },
             "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "429" : {
             "content" : {
@@ -8001,6 +8231,16 @@
               }
             },
             "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "429" : {
             "content" : {
@@ -8083,6 +8323,16 @@
             },
             "description" : "password and confirmPassword differ (code CONFLICT)."
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "429" : {
             "content" : {
               "application/problem+json" : {
@@ -8153,6 +8403,16 @@
               }
             },
             "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "429" : {
             "content" : {
@@ -8320,6 +8580,16 @@
             },
             "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
           },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
           "429" : {
             "content" : {
               "application/problem+json" : {
@@ -8420,6 +8690,16 @@
               }
             },
             "description" : "The caller already holds a badge or has a pending request (code CONFLICT)."
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
           },
           "500" : {
             "content" : {

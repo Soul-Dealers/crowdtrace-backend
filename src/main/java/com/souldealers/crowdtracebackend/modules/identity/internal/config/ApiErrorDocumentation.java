@@ -88,6 +88,10 @@ class ApiErrorDocumentation implements OpenApiCustomizer {
                 addIfMissing(operation, "500", "Unexpected server error; quote correlationId when reporting it "
                         + "(code INTERNAL_ERROR).");
             }
+            if (path.startsWith("/api/") && operation.getRequestBody() != null) {
+                addIfMissing(operation, "415", "The body's content type is not one this operation reads "
+                        + "(code UNSUPPORTED_MEDIA_TYPE).");
+            }
             if (hasInput(item, operation)) {
                 addIfMissing(operation, "400", "A parameter or body field is missing, malformed or out of range "
                         + "(codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST).");
