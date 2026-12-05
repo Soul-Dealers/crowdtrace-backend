@@ -3,13 +3,11 @@ package com.souldealers.crowdtracebackend.modules.casefile.internal;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseAnalytics;
 import com.souldealers.crowdtracebackend.modules.identity.RequiresModerator;
 import com.souldealers.crowdtracebackend.shared.analytics.AnalyticsWindow;
-import com.souldealers.crowdtracebackend.shared.analytics.BucketCounts;
+import com.souldealers.crowdtracebackend.shared.analytics.KindBuckets;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -42,18 +40,14 @@ class CaseAnalyticsImpl implements CaseAnalytics {
     @Override
     @RequiresModerator
     public CaseCounts cases(AnalyticsWindow window) {
-        Map<String, Map<LocalDateTime, Long>> byKind = Map.of("submitted", new HashMap<>(),
-                "approved", new HashMap<>());
-        Sql buckets = bucketSql(window);
-        jdbc.sql(buckets.text()).params(buckets.params()).query(rs -> {
-            byKind.get(rs.getString("kind")).put(rs.getTimestamp("bucket").toLocalDateTime(), rs.getLong("n"));
-        });
+        KindBuckets buckets = new KindBuckets("submitted", "approved");
+        Sql bucketSql = bucketSql(window);
+        jdbc.sql(bucketSql.text()).params(bucketSql.params()).query(buckets);
         Sql snapshot = snapshotSql(window);
         CaseSnapshot now = jdbc.sql(snapshot.text()).params(snapshot.params()).query((rs, row) -> new CaseSnapshot(
                 rs.getLong("pending"), rs.getLong("live"), rs.getLong("resolved"), rs.getLong("closed"),
                 rs.getLong("taken_down"), rs.getLong("rejected"))).single();
-        return new CaseCounts(new BucketCounts(byKind.get("submitted")), new BucketCounts(byKind.get("approved")),
-                now);
+        return new CaseCounts(buckets.get("submitted"), buckets.get("approved"), now);
     }
 
     @Override
