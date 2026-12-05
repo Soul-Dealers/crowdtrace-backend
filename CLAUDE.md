@@ -13,7 +13,7 @@ Spring Boot 4.1 / Java 21 modulith (`src/`) and a Next.js 16 app (`apps/web`, pn
 - Playwright's Chromium does not launch inside the Claude sandbox; run E2E with the sandbox off.
 - API contract: `docs/api/openapi.json` is a committed snapshot. After an API change run
   `./mvnw test -Dtest=OpenApiSnapshotTest -Dopenapi.snapshot.update=true`, then `pnpm api:types`. A breaking change
-  fails the `API contract` PR check unless the PR has the `api-breaking-approved` label (agree it with the frontend; a push removes the label).
+  fails the `API contract` PR check unless the PR has the `api-breaking-approved` label (agree it with the frontend; it must be added after the latest push).
 
 ## Verification
 

@@ -191,7 +191,7 @@ Other generators work too. `local-date-time` is a CrowdTrace format, so a genera
   changes in the same pull request as the code.
 - CI compares each pull request's contract with the target branch using `oasdiff`. A breaking change fails the
   check: a removed endpoint, field or enum value, a newly required request field, or a changed type. It passes
-  only once the change has been agreed with the frontend and the PR carries the `api-breaking-approved` label. A
-  push to the PR removes the label, so the change is approved again after each push.
+  only once the change has been agreed with the frontend and the PR carries the `api-breaking-approved` label,
+  added after the latest push. A push makes an earlier approval stale, so the change is approved again after each push.
 - Additive changes ship without notice: new endpoints, new optional request fields, new response fields, new
   enum values and new error codes. Build the client to tolerate them, as described above.
