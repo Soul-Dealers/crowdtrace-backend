@@ -105,6 +105,7 @@ export function useAnalytics(f: AnalyticsFilters) {
   const range = useMemo(() => rangeFor({ preset, from, to }, new Date()), [preset, from, to]);
   return useQuery({
     queryKey: ['admin-analytics', range, region],
+    enabled: range.from < range.to,
     queryFn: async () =>
       unwrap<AnalyticsOverview>(
         await api.GET('/api/v1/admin/analytics/overview', {
