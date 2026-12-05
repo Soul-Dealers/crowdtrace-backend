@@ -38,6 +38,11 @@ public class UserController {
         return ApiResponse.success(result, "Current user retrieved successfully");
     }
 
+    @Operation(
+            summary = "Update own profile",
+            description = "Changes the caller's display name (1 to 255 characters). Email, role and password are "
+                    + "not changed here.",
+            tags = "Identity")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Updated user profile",
             content = @Content(schema = @Schema(ref = "#/components/schemas/UserApiResponse")))
     @PatchMapping("/profile-settings")

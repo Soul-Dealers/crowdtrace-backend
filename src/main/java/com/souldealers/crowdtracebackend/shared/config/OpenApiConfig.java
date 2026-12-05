@@ -26,6 +26,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -48,25 +49,37 @@ public class OpenApiConfig {
                 .servers(List.of(new Server()
                         .url("http://localhost:8080")
                         .description("Local development server")))
-                .tags(List.of(
+                .tags(new ArrayList<>(List.of(
                         new io.swagger.v3.oas.models.tags.Tag()
                                 .name("Operations")
-                                .description("Application health probes"),
-                        new io.swagger.v3.oas.models.tags.Tag()
-                                .name("Identity")
-                                .description("Current identity endpoints"),
-                        new io.swagger.v3.oas.models.tags.Tag()
-                                .name("Case Submission")
-                                .description("Registered-user case submission and evidence uploads"),
+                                .description("Application health probes."),
                         new io.swagger.v3.oas.models.tags.Tag()
                                 .name("Authentication")
-                                .description("Planned authentication endpoints"),
+                                .description("Sign-up, sign-in, one-time codes, password reset and the current session."),
+                        new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Identity")
+                                .description("Accounts, profiles and verification badges."),
                         new io.swagger.v3.oas.models.tags.Tag()
                                 .name("Public Cases")
-                                .description("Public approved case listing and detail endpoints"),
+                                .description("Approved cases anyone can browse, with their photos. No token needed."),
+                        new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Case Submission")
+                                .description("A registered user's own cases: uploads, submission, status updates and closing statements."),
+                        new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Case Discussion")
+                                .description("Public comments on approved cases, and reports of abusive comments."),
+                        new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Case Follows")
+                                .description("Following cases to get notified about their updates."),
+                        new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Notifications")
+                                .description("The signed-in user's in-app notifications."),
+                        new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Comment Moderation")
+                                .description("Moderators handling reported comments."),
                         new io.swagger.v3.oas.models.tags.Tag()
                                 .name("Administration")
-                                .description("Planned moderator and admin endpoints")))
+                                .description("Moderator and Super Admin tools: review, lifecycle, all cases, users, verification, retention and the audit log."))))
                 .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
                 .components(new Components()
                         .addSecuritySchemes("bearerAuth", new SecurityScheme()
@@ -95,6 +108,8 @@ public class OpenApiConfig {
         schemas.put("UserPageResponse", userPageResponseSchema());
         schemas.put("UserListResponse", userListResponseSchema());
         schemas.put("VerificationRequestResponse", verificationRequestResponseSchema());
+        schemas.put("VerificationRequestApiResponse", caseResponseEnvelope("Submitted verification request",
+                "#/components/schemas/VerificationRequestResponse"));
         schemas.put("AdminVerificationRequestResponse", adminVerificationRequestResponseSchema());
         schemas.put("VerificationRequestListResponse", verificationRequestListResponseSchema());
         schemas.put("AdminVerificationPageResponse", adminVerificationPageResponseSchema());
@@ -124,7 +139,7 @@ public class OpenApiConfig {
         schemas.put("SignedFileUrl", new ObjectSchema()
                 .description("Short-lived download link; whoever holds it can download the file until expiresAt.")
                 .addProperties("url", new StringSchema().format("uri"))
-                .addProperties("expiresAt", new StringSchema().format("date-time"))
+                .addProperties("expiresAt", withOffset(new StringSchema().format("date-time")))
                 .required(List.of("url", "expiresAt")));
         schemas.put("SignedFileUrlApiResponse", caseResponseEnvelope("Download link",
                 "#/components/schemas/SignedFileUrl"));
@@ -230,6 +245,9 @@ public class OpenApiConfig {
         schemas.put("AdminAuditEventCursorResponse", cursorSchema("#/components/schemas/AdminAuditEventResponse"));
         schemas.put("AdminAuditEventListResponse", caseResponseEnvelope("Audit log cursor page",
                 "#/components/schemas/AdminAuditEventCursorResponse"));
+        schemas.put("AuditActionList", new ArraySchema().items(new StringSchema()).description("Audit action codes"));
+        schemas.put("AuditActionListApiResponse", caseResponseEnvelope("Audit action codes, sorted",
+                "#/components/schemas/AuditActionList"));
         schemas.put("AdminUserApiResponse", caseResponseEnvelope("The updated user",
                 "#/components/schemas/AdminUserResponse"));
         schemas.put("RetentionPreviewResponse", new ObjectSchema()
@@ -368,6 +386,12 @@ public class OpenApiConfig {
                 .addProperties("version", new IntegerSchema().format("int64"))
                 .addProperties("resolvedAt", nullableString().format("date-time"))
                 .addProperties("closedAt", nullableString().format("date-time"));
+    }
+
+    /** An Instant, written with an offset: stays an RFC 3339 date-time (see {@link SchemaDialectDocumentation}). */
+    private Schema withOffset(Schema schema) {
+        schema.addExtension(SchemaDialectDocumentation.WITH_OFFSET, true);
+        return schema;
     }
 
     private Schema nullableString() {
@@ -534,7 +558,7 @@ public class OpenApiConfig {
                 .addProperties("decision", new StringSchema()._enum(List.of("APPROVED", "REJECTED")))
                 .addProperties("reviewerId", new IntegerSchema().format("int64"))
                 .addProperties("reviewSource", new StringSchema())
-                .addProperties("reviewNotes", new StringSchema())
+                .addProperties("reviewNotes", new StringSchema().nullable(true))
                 .addProperties("decidedAt", new StringSchema().format("date-time"));
     }
 
@@ -569,7 +593,7 @@ public class OpenApiConfig {
                 .addProperties("takenDownBy", new JsonSchema().types(new LinkedHashSet<>(List.of("integer", "null")))
                         .format("int64"))
                 .addProperties("takenDownAt", nullableString().format("date-time"))
-                .addProperties("sensitiveDetails", new ObjectSchema())
+                .addProperties("sensitiveDetails", new ObjectSchema().nullable(true))
                 .addProperties("consents", new ArraySchema().items(new ObjectSchema()));
         return new ObjectSchema()
                 .addProperties("caseDetails", caseDetails)
@@ -588,7 +612,7 @@ public class OpenApiConfig {
                 .addProperties("reviewStatus", new StringSchema()._enum(List.of("APPROVED", "REJECTED")))
                 .addProperties("caseVersion", new IntegerSchema().format("int64"))
                 .addProperties("reviewerId", new IntegerSchema().format("int64"))
-                .addProperties("reviewNotes", new StringSchema())
+                .addProperties("reviewNotes", new StringSchema().nullable(true))
                 .addProperties("decidedAt", new StringSchema().format("date-time"));
     }
 
@@ -695,20 +719,33 @@ public class OpenApiConfig {
                 .addProperties("success", new BooleanSchema())
                 .addProperties("message", new StringSchema())
                 .addProperties("data", new Schema<>().$ref(dataReference))
-                .addProperties("errors", new ObjectSchema());
+                .addProperties("errors", new ObjectSchema().nullable(true));
     }
 
     private Schema problemDetailSchema() {
         return new ObjectSchema()
-                .description("RFC 9457 problem details returned for API errors.")
-                .addProperties("type", new StringSchema().format("uri"))
+                .description("RFC 9457 problem details returned for every API error (content type "
+                        + "application/problem+json). Branch on `code`, not on `title` or `detail`.")
+                .addProperties("type", new StringSchema().format("uri")
+                        .description("urn:crowdtrace:problem:<code in kebab case>"))
                 .addProperties("title", new StringSchema())
                 .addProperties("status", new IntegerSchema().format("int32"))
-                .addProperties("detail", new StringSchema())
-                .addProperties("instance", new StringSchema().format("uri"))
-                .addProperties("code", new StringSchema())
-                .addProperties("correlationId", new StringSchema())
-                .addProperties("errors", new ObjectSchema());
+                .addProperties("detail", new StringSchema().description("Human-readable; safe to show to the user."))
+                .addProperties("instance", new StringSchema().format("uri-reference")
+                        .description("The request path."))
+                .addProperties("code", new StringSchema().description("Stable machine-readable error code: "
+                        + "VALIDATION_FAILED, INVALID_REQUEST, MALFORMED_REQUEST, UNAUTHORIZED, FORBIDDEN, "
+                        + "RESOURCE_NOT_FOUND, METHOD_NOT_ALLOWED, CONFLICT, PAYLOAD_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, "
+                        + "RATE_LIMIT_EXCEEDED, "
+                        + "RATE_LIMIT_UNAVAILABLE, FILE_ACCESS_UNAVAILABLE or INTERNAL_ERROR. New codes may be added."))
+                .addProperties("correlationId", new StringSchema()
+                        .description("Matches the X-Correlation-ID response header; quote it in support requests."))
+                .addProperties("errors", new ObjectSchema()
+                        // ApiErrorDocumentation types the values: springdoc's plain-Jackson copy of this bean
+                        // cannot read a schema-valued additionalProperties.
+                        .description("Only on VALIDATION_FAILED: field name to its messages."))
+                .required(new ArrayList<>(List.of("type", "title", "status", "detail", "instance", "code",
+                        "correlationId")));
     }
 
     private Schema apiResponseSchema() {
@@ -717,7 +754,7 @@ public class OpenApiConfig {
                 .addProperties("success", new BooleanSchema())
                 .addProperties("message", new StringSchema())
                 .addProperties("data", new Schema<>().$ref("#/components/schemas/PagedResponse"))
-                .addProperties("errors", new ObjectSchema());
+                .addProperties("errors", new ObjectSchema().nullable(true));
     }
 
     private Schema pagedResponseSchema() {
@@ -741,7 +778,7 @@ public class OpenApiConfig {
                 .addProperties("accountStatus", new StringSchema())
                 .addProperties("createdAt", new StringSchema().format("date-time"))
                 .addProperties("verified", new BooleanSchema())
-                .addProperties("badgeType", new StringSchema());
+                .addProperties("badgeType", new StringSchema().nullable(true));
     }
 
     private Schema userPageResponseSchema() {
@@ -762,7 +799,7 @@ public class OpenApiConfig {
                 .addProperties("success", new BooleanSchema())
                 .addProperties("message", new StringSchema())
                 .addProperties("data", new Schema<>().$ref("#/components/schemas/UserPageResponse"))
-                .addProperties("errors", new ObjectSchema());
+                .addProperties("errors", new ObjectSchema().nullable(true));
     }
 
     private Schema healthResponseSchema() {
@@ -779,7 +816,7 @@ public class OpenApiConfig {
                 .addProperties("evidenceReference", new StringSchema())
                 .addProperties("status", new StringSchema())
                 .addProperties("createdAt", new StringSchema().format("date-time"))
-                .addProperties("reviewedAt", new StringSchema().format("date-time"));
+                .addProperties("reviewedAt", new StringSchema().format("date-time").nullable(true));
     }
 
     private Schema adminVerificationRequestResponseSchema() {
@@ -790,11 +827,11 @@ public class OpenApiConfig {
                 .addProperties("verificationType", new StringSchema())
                 .addProperties("evidenceReference", new StringSchema())
                 .addProperties("status", new StringSchema())
-                .addProperties("reviewNotes", new StringSchema())
+                .addProperties("reviewNotes", new StringSchema().nullable(true))
                 .addProperties("createdAt", new StringSchema().format("date-time"))
-                .addProperties("reviewedAt", new StringSchema().format("date-time"))
-                .addProperties("revokedAt", new StringSchema().format("date-time"))
-                .addProperties("revocationNotes", new StringSchema());
+                .addProperties("reviewedAt", new StringSchema().format("date-time").nullable(true))
+                .addProperties("revokedAt", new StringSchema().format("date-time").nullable(true))
+                .addProperties("revocationNotes", new StringSchema().nullable(true));
     }
 
     private Schema verificationRequestListResponseSchema() {
@@ -803,7 +840,7 @@ public class OpenApiConfig {
                 .addProperties("message", new StringSchema())
                 .addProperties("data", new ArraySchema().items(
                         new Schema<>().$ref("#/components/schemas/VerificationRequestResponse")))
-                .addProperties("errors", new ObjectSchema());
+                .addProperties("errors", new ObjectSchema().nullable(true));
     }
 
     private Schema adminVerificationPageResponseSchema() {
@@ -822,7 +859,7 @@ public class OpenApiConfig {
                 .addProperties("success", new BooleanSchema())
                 .addProperties("message", new StringSchema())
                 .addProperties("data", new Schema<>().$ref("#/components/schemas/AdminVerificationPageResponse"))
-                .addProperties("errors", new ObjectSchema());
+                .addProperties("errors", new ObjectSchema().nullable(true));
     }
 
     private Schema adminVerificationDecisionResponseSchema() {
@@ -830,14 +867,14 @@ public class OpenApiConfig {
                 .addProperties("success", new BooleanSchema())
                 .addProperties("message", new StringSchema())
                 .addProperties("data", new Schema<>().$ref("#/components/schemas/AdminVerificationRequestResponse"))
-                .addProperties("errors", new ObjectSchema());
+                .addProperties("errors", new ObjectSchema().nullable(true));
     }
 
     private Paths contractPaths() {
         return new Paths()
-                .addPathItem("/actuator/health/liveness", healthPath(
+                .addPathItem("/actuator/health/liveness", healthPath("liveness",
                         "Liveness probe", "Returns the current liveness status."))
-                .addPathItem("/actuator/health/readiness", healthPath(
+                .addPathItem("/actuator/health/readiness", healthPath("readiness",
                         "Readiness probe", "Returns the current readiness status, including database health."))
                 .addPathItem("/api/user/case-files", new PathItem().post(caseFileUploadOperation()))
                 .addPathItem("/api/user/cases", new PathItem().get(reporterCaseListOperation())
@@ -1065,16 +1102,17 @@ public class OpenApiConfig {
                 .schema(new IntegerSchema().format("int64").minimum(BigDecimal.ONE)));
     }
 
-    private PathItem healthPath(String summary, String description) {
+    private PathItem healthPath(String probe, String summary, String description) {
         return new PathItem().get(new Operation()
+                .operationId(probe)
                 .tags(List.of("Operations"))
                 .summary(summary)
                 .description(description)
                 .security(List.of())
                 .responses(new ApiResponses().addApiResponse("200", jsonResponse(
                         "Health status", "#/components/schemas/HealthResponse"))
-                        .addApiResponse("default", jsonResponse(
-                                "Problem details", "#/components/schemas/ProblemDetail"))));
+                        .addApiResponse("503", jsonResponse(
+                                "Status DOWN", "#/components/schemas/HealthResponse"))));
     }
 
     private Operation publicPlannedOperation(String tag, String summary, String description) {

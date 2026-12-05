@@ -50,7 +50,8 @@ public class InAppNotificationController {
     }
 
     @GetMapping("/api/user/notifications/unread-count")
-    @Operation(summary = "Count unread notifications")
+    @Operation(summary = "Count unread notifications",
+            description = "The caller's unread in-app notifications, for the bell badge. Cheap enough to poll.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "OK",
                     content = @Content(schema = @Schema(ref = "#/components/schemas/UnreadCountApiResponse"))),

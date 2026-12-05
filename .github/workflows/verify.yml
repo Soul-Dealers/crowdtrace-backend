@@ -58,6 +58,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      # The client must be generated from the committed contract (docs/api/openapi.json).
+      - run: pnpm api:types && git diff --exit-code apps/web/src/lib/api/schema.ts
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm --filter web test

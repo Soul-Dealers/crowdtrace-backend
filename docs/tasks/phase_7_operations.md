@@ -56,6 +56,11 @@ controlled pilot and public launch.
 - **Acceptance criteria:** Generated OpenAPI matches implemented behavior; public/admin-only fields are
   documented; frontend can generate or consume a stable client contract; breaking changes are reviewed.
 - **Tests:** OpenAPI validation and contract smoke tests for representative public/private endpoints.
+- **Delivery:** `docs/api/openapi.json` is a committed snapshot of the generated contract (`OpenApiSnapshotTest`),
+  every MockMvc response in the suite is validated against it (`OpenApiContractCheck`), `OpenApiRulesTest` pins the
+  conventions, and the `API contract` CI check fails unapproved breaking changes (label `api-breaking-approved`).
+  `docs/api/frontend-integration.md` is the integration guide; `docs/api/` is published to GitHub Pages with a
+  Scalar reference and `llms.txt` (`.github/workflows/api-docs.yml`).
 
 ### CT-038 — Add production observability, dependency health, and operational runbooks
 

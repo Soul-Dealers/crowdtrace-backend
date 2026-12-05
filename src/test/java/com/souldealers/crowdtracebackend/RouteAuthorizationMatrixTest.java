@@ -51,7 +51,7 @@ class RouteAuthorizationMatrixTest {
     /** AUTHENTICATED: any signed-in account, enforced by the filter chain only (no role annotation). */
     enum Access { PUBLIC, AUTHENTICATED, REGISTERED, MODERATOR, SUPER_ADMIN }
 
-    private static final Map<String, Access> POLICY = Map.ofEntries(
+    static final Map<String, Access> POLICY = Map.ofEntries(
             // Guests: sign-up, sign-in and account recovery; public case discovery and discussion.
             entry("POST /api/v1/auth/signup", Access.PUBLIC),
             entry("POST /api/v1/auth/login", Access.PUBLIC),

@@ -1,5 +1,6 @@
 package com.souldealers.crowdtracebackend.modules.casefile.internal;
 
+import com.souldealers.crowdtracebackend.OpenApiContractCheck;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CasePostgresTestSupport;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.storage.FileStorage;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.storage.StoredObject;
@@ -140,6 +141,7 @@ class CaseFileUploadEndpointTest extends CasePostgresTestSupport {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             assertThat(response.statusCode()).isEqualTo(413);
             assertThat((Integer) com.jayway.jsonpath.JsonPath.read(response.body(), "$.status")).isEqualTo(413);
+            OpenApiContractCheck.check("POST", PATH, response);
         }
     }
 

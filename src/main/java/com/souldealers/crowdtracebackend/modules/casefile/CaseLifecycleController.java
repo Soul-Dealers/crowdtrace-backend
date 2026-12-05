@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/user/cases/{id}")
 @RequiredArgsConstructor
 @RequiresRegisteredUser
-@Tag(name = "Case Submission", description = "Registered-user case lifecycle")
+@Tag(name = "Case Submission")
 @SecurityRequirement(name = "bearerAuth")
 public class CaseLifecycleController {
     private static final String PROBLEM = "#/components/schemas/ProblemDetail";

@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/admin/users")
-@Tag(name = "Administration", description = "Verification administration endpoints")
+@Tag(name = "Administration")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminUserController {
     private final AdminUserService adminUserService;
@@ -48,8 +48,11 @@ public class AdminUserController {
     @Operation(summary = "Change a user's role between REGISTERED_USER and MODERATOR",
             description = "403 on yourself or a Super Admin; 400 for SUPER_ADMIN; 409 if unchanged or not ACTIVE.",
             tags = "Administration",
-            responses = @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
-                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminUserApiResponse"))))
+            responses = {@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminUserApiResponse"))),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "The target is yourself or a Super Admin (code FORBIDDEN)."),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Unknown user (code RESOURCE_NOT_FOUND)."),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The user already has this role or is not ACTIVE (code CONFLICT).")})
     public ApiResponse<AdminUserResponse> changeRole(Authentication authentication, @PathVariable long id,
                                                      @Valid @RequestBody ChangeRoleRequest request) {
         return ApiResponse.success(adminUserService.changeRole(authentication.getName(), id, request.role()),
@@ -61,8 +64,11 @@ public class AdminUserController {
     @Operation(summary = "Deactivate a user",
             description = "Signs them out everywhere. 403 on yourself or a Super Admin; 409 if already deactivated.",
             tags = "Administration",
-            responses = @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
-                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminUserApiResponse"))))
+            responses = {@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminUserApiResponse"))),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "The target is yourself or a Super Admin (code FORBIDDEN)."),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Unknown user (code RESOURCE_NOT_FOUND)."),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The user is already deactivated (code CONFLICT).")})
     public ApiResponse<AdminUserResponse> deactivate(Authentication authentication, @PathVariable long id) {
         return ApiResponse.success(adminUserService.deactivate(authentication.getName(), id),
                 "User deactivated successfully");

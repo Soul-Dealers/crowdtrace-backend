@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/admin/retention")
-@Tag(name = "Administration", description = "Verification administration endpoints")
+@Tag(name = "Administration")
 @SecurityRequirement(name = "bearerAuth")
 public class RetentionAdminController {
     private final CaseRetentionService retentionService;

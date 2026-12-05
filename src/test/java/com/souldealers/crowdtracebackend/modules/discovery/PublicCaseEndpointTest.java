@@ -1,5 +1,6 @@
 package com.souldealers.crowdtracebackend.modules.discovery;
 
+import com.souldealers.crowdtracebackend.OpenApiContractCheck;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseStatus;
 import com.souldealers.crowdtracebackend.modules.casefile.Gender;
 import com.souldealers.crowdtracebackend.modules.casefile.GhanaRegion;
@@ -105,6 +106,29 @@ class PublicCaseEndpointTest extends CasePostgresTestSupport {
         assertThat(fields).containsExactlyInAnyOrder("id", "fullName", "age", "gender", "lastSeenDate", "region",
                 "lastSeenLocation", "physicalDescription", "clothing", "circumstances", "caseStatus",
                 "closingStatement", "publicContactNumber", "approvedAt", "resolvedAt", "presentation", "photoIds");
+    }
+
+    /** The contract's public fields are exactly what is sent: none leaked, none documented but missing. */
+    @Test
+    void listAndDetailSendExactlyTheFieldsTheContractDocuments() throws Exception {
+        CaseRecord visible = createCase("Ama Owusu", ReviewStatus.APPROVED, CaseStatus.MISSING, 12);
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var list = mapper.readTree(mvc.perform(get(PATH)).andReturn().getResponse().getContentAsString())
+                .path("data").path("content").path(0);
+        var detail = mapper.readTree(mvc.perform(get(PATH + "/" + visible.getId())).andReturn().getResponse()
+                .getContentAsString()).path("data");
+
+        assertThat(fieldNames(list))
+                .isEqualTo(OpenApiContractCheck.documentedDataFields("get", PATH, "content", "[]"));
+        assertThat(fieldNames(detail))
+                .isEqualTo(OpenApiContractCheck.documentedDataFields("get", PATH + "/{caseId}"));
+    }
+
+    private static Set<String> fieldNames(com.fasterxml.jackson.databind.JsonNode node) {
+        Set<String> names = new java.util.TreeSet<>();
+        node.fieldNames().forEachRemaining(names::add);
+        assertThat(names).isNotEmpty();
+        return names;
     }
 
     @Test

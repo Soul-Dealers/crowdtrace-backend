@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "api:types": "openapi-typescript ${API_URL:-http://localhost:8080}/v3/api-docs -o src/lib/api/schema.ts",
+    "api:types": "openapi-typescript ../../docs/api/openapi.json -o src/lib/api/schema.ts && prettier --write src/lib/api/schema.ts",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
