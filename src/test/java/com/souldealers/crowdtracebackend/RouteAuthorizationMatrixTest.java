@@ -99,6 +99,7 @@ class RouteAuthorizationMatrixTest {
             entry("POST /api/v1/admin/cases/{id}/takedown", Access.MODERATOR),
             entry("POST /api/v1/admin/cases/{id}/restore", Access.MODERATOR),
             entry("GET /api/v1/admin/cases", Access.MODERATOR),
+            entry("GET /api/v1/admin/analytics/overview", Access.MODERATOR),
             entry("GET /api/v1/admin/moderation/comments", Access.MODERATOR),
             entry("GET /api/v1/admin/moderation/comments/{commentId}", Access.MODERATOR),
             entry("POST /api/v1/admin/moderation/comments/{commentId}/remove", Access.MODERATOR),

@@ -436,6 +436,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/analytics/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Aggregate platform analytics for a date range
+     * @description Moderators and Super Admins. Totals for [from, to) plus each count per time bucket. from is inclusive, to exclusive (UTC); the default is the 30 days ending now. The range must be positive and at most 732 days. Buckets: up to 31 days DAY, up to 182 days WEEK (Monday start), else MONTH; the first point starts at from. region narrows case-linked counts; status emails, deliveries and retention always cover all regions. Only counts, durations (seconds), rates and dates are returned.
+     */
+    get: operations['overview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/audit-events': {
     parameters: {
       query?: never;
@@ -1387,6 +1407,308 @@ export interface components {
       /** Format: int64 */
       userId: number;
       verificationType: string;
+    };
+    /** @description Aggregate platform analytics */
+    AnalyticsOverviewApiResponse: {
+      data: components['schemas']['AnalyticsOverviewResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    /** @description Aggregate platform analytics: counts, durations in seconds, rates and dates only */
+    AnalyticsOverviewResponse: {
+      /**
+       * @description Series bucket size
+       * @enum {string}
+       */
+      bucket: 'DAY' | 'WEEK' | 'MONTH';
+      cases: {
+        /**
+         * Format: double
+         * @description approved / (approved + rejected); null when both are 0
+         */
+        approvalRate: number | null;
+        /**
+         * Format: int64
+         * @description Cases approved in [from, to)
+         */
+        approved: number;
+        /**
+         * Format: int64
+         * @description Median time from submission to a case's first decision, for first decisions in [from, to); null when none
+         */
+        medianReviewSeconds: number | null;
+        /** @description Current case counts by state; ignores from and to, honours region */
+        now: {
+          /**
+           * Format: int64
+           * @description APPROVED and CLOSED now
+           */
+          closed: number;
+          /**
+           * Format: int64
+           * @description APPROVED and MISSING now
+           */
+          live: number;
+          /**
+           * Format: int64
+           * @description SUBMITTED or UNDER_REVIEW now
+           */
+          pendingReview: number;
+          /**
+           * Format: int64
+           * @description REJECTED now
+           */
+          rejected: number;
+          /**
+           * Format: int64
+           * @description APPROVED and FOUND_SAFE or FOUND_DECEASED now
+           */
+          resolved: number;
+          /**
+           * Format: int64
+           * @description TAKEN_DOWN now
+           */
+          takenDown: number;
+        };
+        /**
+         * Format: int64
+         * @description 90th percentile of the same review times; null when none
+         */
+        p90ReviewSeconds: number | null;
+        /**
+         * Format: int64
+         * @description Rejection decisions in [from, to)
+         */
+        rejected: number;
+        /**
+         * Format: int64
+         * @description Changes to FOUND_SAFE or FOUND_DECEASED in [from, to), from the audit log
+         */
+        resolved: number;
+        /**
+         * Format: int64
+         * @description Cases submitted in [from, to)
+         */
+        submitted: number;
+        /**
+         * Format: int64
+         * @description Takedowns in [from, to), from the audit log
+         */
+        takenDown: number;
+      };
+      community: {
+        /**
+         * Format: int64
+         * @description Comments posted in [from, to)
+         */
+        comments: number;
+        /**
+         * Format: int64
+         * @description Follows made in [from, to) and still active
+         */
+        follows: number;
+        /**
+         * Format: int64
+         * @description Active follows now; ignores from and to
+         */
+        followsNow: number;
+        /**
+         * Format: int64
+         * @description Median time from report to resolution, for reports resolved in [from, to); null when none
+         */
+        medianModerationResponseSeconds: number | null;
+        /**
+         * Format: int64
+         * @description Reports open now; ignores from and to
+         */
+        openReportsNow: number;
+        /**
+         * Format: int64
+         * @description Comments removed in [from, to)
+         */
+        removed: number;
+        /**
+         * Format: int64
+         * @description Comment reports filed in [from, to)
+         */
+        reports: number;
+        /**
+         * Format: double
+         * @description reports * 100 / comments; null when comments is 0
+         */
+        reportsPer100Comments: number | null;
+        /**
+         * Format: int64
+         * @description Reports resolved in [from, to)
+         */
+        reportsResolved: number;
+      };
+      /**
+       * Format: local-date-time
+       * @description Range start, inclusive. UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      from: string;
+      /**
+       * Format: local-date-time
+       * @description When the counts were taken. UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      generatedAt: string;
+      notifications: {
+        /**
+         * Format: int64
+         * @description Notification deliveries failed now. All regions; ignores from and to
+         */
+        deliveriesFailed: number;
+        /**
+         * Format: int64
+         * @description Notification deliveries incomplete for over 15 minutes now. All regions; ignores from and to
+         */
+        deliveriesPending: number;
+        /**
+         * Format: int64
+         * @description In-app notifications created in [from, to)
+         */
+        inApp: number;
+        /**
+         * Format: int64
+         * @description Of those, the ones read
+         */
+        inAppRead: number;
+        /**
+         * Format: int64
+         * @description Reporter status emails sent in [from, to). All regions
+         */
+        statusEmailsSent: number;
+      };
+      /**
+       * @description The region filter; null for all regions
+       * @enum {string|null}
+       */
+      region:
+        | 'AHAFO'
+        | 'ASHANTI'
+        | 'BONO'
+        | 'BONO_EAST'
+        | 'CENTRAL'
+        | 'EASTERN'
+        | 'GREATER_ACCRA'
+        | 'NORTH_EAST'
+        | 'NORTHERN'
+        | 'OTI'
+        | 'SAVANNAH'
+        | 'UPPER_EAST'
+        | 'UPPER_WEST'
+        | 'VOLTA'
+        | 'WESTERN'
+        | 'WESTERN_NORTH'
+        | null;
+      /** @description Retention runs. All regions */
+      retention: {
+        /**
+         * Format: int64
+         * @description Cases cleaned by those runs
+         */
+        casesCleaned: number;
+        /**
+         * Format: int64
+         * @description Cases those runs failed to clean
+         */
+        casesFailed: number;
+        /**
+         * Format: int64
+         * @description Of those, runs that failed
+         */
+        failed: number;
+        /** @description The latest DELETE retention run ever, regardless of range; null when none. All regions */
+        lastRun: {
+          /**
+           * Format: local-date-time
+           * @description When the run finished. UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+           */
+          finishedAt: string;
+          /** @enum {string} */
+          outcome: 'SUCCEEDED' | 'FAILED';
+        } | null;
+        /**
+         * Format: int64
+         * @description Stored files those runs deleted
+         */
+        objectsDeleted: number;
+        /**
+         * Format: int64
+         * @description Stored files those runs failed to delete
+         */
+        objectsFailed: number;
+        /**
+         * Format: int64
+         * @description DELETE retention runs finished in [from, to). All regions
+         */
+        runs: number;
+        /**
+         * Format: int64
+         * @description Of those, runs that succeeded
+         */
+        succeeded: number;
+      };
+      /** @description One point per bucket, oldest first; empty buckets are zeros */
+      series: {
+        /**
+         * Format: int64
+         * @description Cases approved
+         */
+        approved: number;
+        /**
+         * Format: int64
+         * @description Comments posted
+         */
+        comments: number;
+        /**
+         * Format: int64
+         * @description Follows made and still active
+         */
+        follows: number;
+        /**
+         * Format: int64
+         * @description Rejection decisions
+         */
+        rejected: number;
+        /**
+         * Format: int64
+         * @description Comments removed
+         */
+        removed: number;
+        /**
+         * Format: int64
+         * @description Reports filed
+         */
+        reports: number;
+        /**
+         * Format: int64
+         * @description Resolutions
+         */
+        resolved: number;
+        /**
+         * Format: local-date-time
+         * @description Bucket start, or from for the first bucket. UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
+        start: string;
+        /**
+         * Format: int64
+         * @description Cases submitted
+         */
+        submitted: number;
+        /**
+         * Format: int64
+         * @description Takedowns
+         */
+        takenDown: number;
+      }[];
+      /**
+       * Format: local-date-time
+       * @description Range end, exclusive. UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      to: string;
     };
     /** @description Standard successful CrowdTrace response envelope. */
     ApiResponse: {
@@ -4086,6 +4408,82 @@ export interface operations {
       };
       /** @description No notification of the caller's with this id */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  overview: {
+    parameters: {
+      query?: {
+        from?: string;
+        to?: string;
+        region?:
+          | 'AHAFO'
+          | 'ASHANTI'
+          | 'BONO'
+          | 'BONO_EAST'
+          | 'CENTRAL'
+          | 'EASTERN'
+          | 'GREATER_ACCRA'
+          | 'NORTH_EAST'
+          | 'NORTHERN'
+          | 'OTI'
+          | 'SAVANNAH'
+          | 'UPPER_EAST'
+          | 'UPPER_WEST'
+          | 'VOLTA'
+          | 'WESTERN'
+          | 'WESTERN_NORTH';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AnalyticsOverviewApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
         headers: {
           [name: string]: unknown;
         };

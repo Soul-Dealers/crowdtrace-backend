@@ -18,6 +18,7 @@ import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.BooleanSchema;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.JsonSchema;
+import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
@@ -270,6 +271,9 @@ public class OpenApiConfig {
                 .required(List.of("mode", "cutoffs", "totals", "cases", "pendingObjectRemovals")));
         schemas.put("RetentionPreviewApiResponse", caseResponseEnvelope("What the next retention run would clean",
                 "#/components/schemas/RetentionPreviewResponse"));
+        schemas.put("AnalyticsOverviewResponse", analyticsOverviewSchema());
+        schemas.put("AnalyticsOverviewApiResponse", caseResponseEnvelope("Aggregate platform analytics",
+                "#/components/schemas/AnalyticsOverviewResponse"));
         schemas.put("ChangeRoleRequest", new ObjectSchema()
                 .addProperties("role", new StringSchema()._enum(List.of("REGISTERED_USER", "MODERATOR")))
                 .required(List.of("role")));
@@ -712,6 +716,108 @@ public class OpenApiConfig {
 
     private Schema genericResponseMessageSchema() {
         return new ObjectSchema().addProperties("message", new StringSchema());
+    }
+
+    private static Schema count(String description) {
+        return new IntegerSchema().format("int64").description(description);
+    }
+
+    private static Schema seconds(String description) {
+        return new IntegerSchema().format("int64").nullable(true).description(description);
+    }
+
+    private static Schema objectOf(Map<String, Schema> properties) {
+        ObjectSchema schema = new ObjectSchema();
+        properties.forEach(schema::addProperties);
+        return schema.required(List.copyOf(properties.keySet()));
+    }
+
+    private static <V> Map<String, V> ordered(Object... pairs) {
+        Map<String, V> map = new LinkedHashMap<>();
+        for (int i = 0; i < pairs.length; i += 2) {
+            @SuppressWarnings("unchecked") V value = (V) pairs[i + 1];
+            map.put((String) pairs[i], value);
+        }
+        return map;
+    }
+
+    /** CT-036: counts, durations (seconds), rates and dates only; no identity, text or ids. */
+    private Schema analyticsOverviewSchema() {
+        String inRange = " in [from, to)";
+        Schema now = objectOf(ordered(
+                "pendingReview", count("SUBMITTED or UNDER_REVIEW now"),
+                "live", count("APPROVED and MISSING now"),
+                "resolved", count("APPROVED and FOUND_SAFE or FOUND_DECEASED now"),
+                "closed", count("APPROVED and CLOSED now"),
+                "takenDown", count("TAKEN_DOWN now"),
+                "rejected", count("REJECTED now")))
+                .description("Current case counts by state; ignores from and to, honours region");
+        Schema cases = objectOf(ordered(
+                "submitted", count("Cases submitted" + inRange),
+                "approved", count("Cases approved" + inRange),
+                "rejected", count("Rejection decisions" + inRange),
+                "approvalRate", new NumberSchema().format("double").nullable(true)
+                        .description("approved / (approved + rejected); null when both are 0"),
+                "medianReviewSeconds", seconds("Median time from submission to a case's first decision, for "
+                        + "first decisions" + inRange + "; null when none"),
+                "p90ReviewSeconds", seconds("90th percentile of the same review times; null when none"),
+                "resolved", count("Changes to FOUND_SAFE or FOUND_DECEASED" + inRange + ", from the audit log"),
+                "takenDown", count("Takedowns" + inRange + ", from the audit log"),
+                "now", now));
+        Schema community = objectOf(ordered(
+                "comments", count("Comments posted" + inRange),
+                "reports", count("Comment reports filed" + inRange),
+                "reportsPer100Comments", new NumberSchema().format("double").nullable(true)
+                        .description("reports * 100 / comments; null when comments is 0"),
+                "removed", count("Comments removed" + inRange),
+                "reportsResolved", count("Reports resolved" + inRange),
+                "medianModerationResponseSeconds", seconds("Median time from report to resolution, for reports "
+                        + "resolved" + inRange + "; null when none"),
+                "openReportsNow", count("Reports open now; ignores from and to"),
+                "follows", count("Follows made" + inRange + " and still active"),
+                "followsNow", count("Active follows now; ignores from and to")));
+        Schema notifications = objectOf(ordered(
+                "inApp", count("In-app notifications created" + inRange),
+                "inAppRead", count("Of those, the ones read"),
+                "statusEmailsSent", count("Reporter status emails sent" + inRange + ". All regions"),
+                "deliveriesFailed", count("Notification deliveries failed now. All regions; ignores from and to"),
+                "deliveriesPending", count("Notification deliveries incomplete for over 15 minutes now. All "
+                        + "regions; ignores from and to")));
+        Schema lastRun = objectOf(ordered(
+                "finishedAt", new StringSchema().format("date-time").description("When the run finished"),
+                "outcome", new StringSchema()._enum(List.of("SUCCEEDED", "FAILED"))))
+                .description("The latest DELETE retention run ever, regardless of range; null when none. All regions");
+        lastRun.nullable(true);
+        Schema retention = objectOf(ordered(
+                "runs", count("DELETE retention runs finished" + inRange + ". All regions"),
+                "succeeded", count("Of those, runs that succeeded"),
+                "failed", count("Of those, runs that failed"),
+                "casesCleaned", count("Cases cleaned by those runs"),
+                "casesFailed", count("Cases those runs failed to clean"),
+                "objectsDeleted", count("Stored files those runs deleted"),
+                "objectsFailed", count("Stored files those runs failed to delete"),
+                "lastRun", lastRun)).description("Retention runs. All regions");
+        Schema point = objectOf(ordered(
+                "start", new StringSchema().format("date-time")
+                        .description("Bucket start, or from for the first bucket"),
+                "submitted", count("Cases submitted"), "approved", count("Cases approved"),
+                "rejected", count("Rejection decisions"), "resolved", count("Resolutions"),
+                "takenDown", count("Takedowns"), "comments", count("Comments posted"),
+                "reports", count("Reports filed"), "removed", count("Comments removed"),
+                "follows", count("Follows made and still active")));
+        return objectOf(ordered(
+                "from", new StringSchema().format("date-time").description("Range start, inclusive"),
+                "to", new StringSchema().format("date-time").description("Range end, exclusive"),
+                "region", new StringSchema().nullable(true)._enum(List.of("AHAFO", "ASHANTI", "BONO",
+                        "BONO_EAST", "CENTRAL", "EASTERN", "GREATER_ACCRA", "NORTH_EAST", "NORTHERN", "OTI",
+                        "SAVANNAH", "UPPER_EAST", "UPPER_WEST", "VOLTA", "WESTERN", "WESTERN_NORTH"))
+                        .description("The region filter; null for all regions"),
+                "bucket", new StringSchema()._enum(List.of("DAY", "WEEK", "MONTH")).description("Series bucket size"),
+                "generatedAt", new StringSchema().format("date-time").description("When the counts were taken"),
+                "cases", cases, "community", community, "notifications", notifications, "retention", retention,
+                "series", new ArraySchema().items(point).description("One point per bucket, oldest first; empty "
+                        + "buckets are zeros")))
+                .description("Aggregate platform analytics: counts, durations in seconds, rates and dates only");
     }
 
     private Schema caseResponseEnvelope(String description, String dataReference) {
