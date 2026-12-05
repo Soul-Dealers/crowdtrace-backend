@@ -240,27 +240,33 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ProblemDetail handleMethodNotSupported(
+    public ResponseEntity<ProblemDetail> handleMethodNotSupported(
             HttpRequestMethodNotSupportedException exception,
             HttpServletRequest request) {
-        return problem(
-                HttpStatus.METHOD_NOT_ALLOWED,
-                "Method not allowed",
-                exception.getMessage(),
-                "METHOD_NOT_ALLOWED",
-                request);
+        // The exception's headers (Allow, or Accept and Accept-Patch) tell the client what would work.
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .headers(exception.getHeaders())
+                .body(problem(
+                        HttpStatus.METHOD_NOT_ALLOWED,
+                        "Method not allowed",
+                        exception.getMessage(),
+                        "METHOD_NOT_ALLOWED",
+                        request));
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
-    public ProblemDetail handleMediaTypeNotSupported(
+    public ResponseEntity<ProblemDetail> handleMediaTypeNotSupported(
             HttpMediaTypeNotSupportedException exception,
             HttpServletRequest request) {
-        return problem(
-                HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-                "Unsupported media type",
-                exception.getMessage(),
-                "UNSUPPORTED_MEDIA_TYPE",
-                request);
+        // The exception's headers (Allow, or Accept and Accept-Patch) tell the client what would work.
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .headers(exception.getHeaders())
+                .body(problem(
+                        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                        "Unsupported media type",
+                        exception.getMessage(),
+                        "UNSUPPORTED_MEDIA_TYPE",
+                        request));
     }
 
     @ExceptionHandler(Exception.class)
