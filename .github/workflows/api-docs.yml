@@ -1,10 +1,11 @@
 name: API docs
 
-# Publishes docs/api (reference, integration guide, llms.txt, openapi.json) to GitHub Pages whenever dev changes it.
+# Publishes docs/api (reference, integration guide, llms.txt, openapi.json) and the product spec to GitHub Pages
+# whenever dev changes them.
 on:
   push:
     branches: [dev]
-    paths: ['docs/api/**', '.github/workflows/api-docs.yml']
+    paths: ['docs/api/**', 'docs/product-spec.md', '.github/workflows/api-docs.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,6 +26,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Add the product spec
+        run: cp docs/product-spec.md docs/api/product-spec.md
       - uses: actions/upload-pages-artifact@v4
         with:
           path: docs/api

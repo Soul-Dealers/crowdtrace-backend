@@ -15,6 +15,7 @@ generated from the code and checked against real responses; generate types from 
 - [Frontend integration guide](https://soul-dealers.github.io/crowdtrace-backend/frontend-integration.md): auth, roles, envelope, error codes, cursor and page lists, case versions, uploads, public vs private fields, data formats, change policy
 - [OpenAPI 3.1 document](https://soul-dealers.github.io/crowdtrace-backend/openapi.json): every endpoint, parameter, schema, role and error response
 - [Interactive reference](https://soul-dealers.github.io/crowdtrace-backend/): the same document, browsable
+- [Product specification](https://soul-dealers.github.io/crowdtrace-backend/product-spec.md): users, roles, case lifecycle, screens' requirements, privacy rules, user stories. Where it and the OpenAPI document differ, the OpenAPI document describes what is built
 
 ## Optional
 
