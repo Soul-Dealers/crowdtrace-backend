@@ -2,6 +2,7 @@ package com.souldealers.crowdtracebackend.modules.casefile.internal;
 
 import com.souldealers.crowdtracebackend.modules.casefile.CaseAnalytics;
 import com.souldealers.crowdtracebackend.modules.identity.RequiresModerator;
+import com.souldealers.crowdtracebackend.shared.analytics.AnalyticsSql;
 import com.souldealers.crowdtracebackend.shared.analytics.AnalyticsWindow;
 import com.souldealers.crowdtracebackend.shared.analytics.KindBuckets;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -33,17 +34,13 @@ class CaseAnalyticsImpl implements CaseAnalytics {
         this.jdbc = jdbc;
     }
 
-    /** A statement and its named parameters; package-visible so the query-plan test can EXPLAIN it. */
-    record Sql(String text, Map<String, Object> params) {
-    }
-
     @Override
     @RequiresModerator
     public CaseCounts cases(AnalyticsWindow window) {
         KindBuckets buckets = new KindBuckets("submitted", "approved");
-        Sql bucketSql = bucketSql(window);
+        AnalyticsSql bucketSql = bucketSql(window);
         jdbc.sql(bucketSql.text()).params(bucketSql.params()).query(buckets);
-        Sql snapshot = snapshotSql(window);
+        AnalyticsSql snapshot = snapshotSql(window);
         CaseSnapshot now = jdbc.sql(snapshot.text()).params(snapshot.params()).query((rs, row) -> new CaseSnapshot(
                 rs.getLong("pending"), rs.getLong("live"), rs.getLong("resolved"), rs.getLong("closed"),
                 rs.getLong("taken_down"), rs.getLong("rejected"))).single();
@@ -62,10 +59,10 @@ class CaseAnalyticsImpl implements CaseAnalytics {
     }
 
     /** Submitted and approved counts per bucket, as rows {@code (kind, bucket, n)}. */
-    static Sql bucketSql(AnalyticsWindow window) {
+    static AnalyticsSql bucketSql(AnalyticsWindow window) {
         String unit = window.bucket().sqlUnit();
         String region = window.region() == null ? "" : " AND region = :region";
-        return new Sql("""
+        return new AnalyticsSql("""
                 SELECT 'submitted' AS kind, date_trunc('%1$s', submitted_at) AS bucket, count(*) AS n
                 FROM cases WHERE submitted_at >= :from AND submitted_at < :to%2$s GROUP BY 2
                 UNION ALL
@@ -74,9 +71,9 @@ class CaseAnalyticsImpl implements CaseAnalytics {
                 .formatted(unit, region), params(window, true));
     }
 
-    static Sql snapshotSql(AnalyticsWindow window) {
+    static AnalyticsSql snapshotSql(AnalyticsWindow window) {
         String region = window.region() == null ? "" : " WHERE region = :region";
-        return new Sql("""
+        return new AnalyticsSql("""
                 SELECT count(*) FILTER (WHERE review_status IN ('SUBMITTED', 'UNDER_REVIEW')) AS pending,
                        count(*) FILTER (WHERE review_status = 'APPROVED' AND case_status = 'MISSING') AS live,
                        count(*) FILTER (WHERE review_status = 'APPROVED'

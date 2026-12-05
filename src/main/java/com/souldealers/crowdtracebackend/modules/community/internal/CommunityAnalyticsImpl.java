@@ -2,6 +2,7 @@ package com.souldealers.crowdtracebackend.modules.community.internal;
 
 import com.souldealers.crowdtracebackend.modules.community.CommunityAnalytics;
 import com.souldealers.crowdtracebackend.modules.identity.RequiresModerator;
+import com.souldealers.crowdtracebackend.shared.analytics.AnalyticsSql;
 import com.souldealers.crowdtracebackend.shared.analytics.AnalyticsWindow;
 import com.souldealers.crowdtracebackend.shared.analytics.KindBuckets;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -20,25 +21,21 @@ class CommunityAnalyticsImpl implements CommunityAnalytics {
         this.jdbc = jdbc;
     }
 
-    /** A statement and its named parameters; package-visible so the query-plan test can EXPLAIN it. */
-    record Sql(String text, Map<String, Object> params) {
-    }
-
     @Override
     @RequiresModerator
     public CommunityCounts counts(AnalyticsWindow window) {
         KindBuckets buckets = new KindBuckets("comments", "removed", "follows");
-        Sql bucketSql = bucketSql(window);
+        AnalyticsSql bucketSql = bucketSql(window);
         jdbc.sql(bucketSql.text()).params(bucketSql.params()).query(buckets);
-        Sql nowSql = followsNowSql(window);
+        AnalyticsSql nowSql = followsNowSql(window);
         long followsNow = jdbc.sql(nowSql.text()).params(nowSql.params()).query(Long.class).single();
         return new CommunityCounts(buckets.get("comments"), buckets.get("removed"), buckets.get("follows"),
                 followsNow);
     }
 
     /** Comments, removals and follows per bucket, as rows {@code (kind, bucket, n)}. */
-    static Sql bucketSql(AnalyticsWindow window) {
-        return new Sql("""
+    static AnalyticsSql bucketSql(AnalyticsWindow window) {
+        return new AnalyticsSql("""
                 SELECT 'comments' AS kind, date_trunc('%1$s', created_at) AS bucket, count(*) AS n
                 FROM comments WHERE created_at >= :from AND created_at < :to%2$s GROUP BY 2
                 UNION ALL
@@ -50,9 +47,9 @@ class CommunityAnalyticsImpl implements CommunityAnalytics {
                 .formatted(window.bucket().sqlUnit(), region(window)), params(window, true));
     }
 
-    static Sql followsNowSql(AnalyticsWindow window) {
+    static AnalyticsSql followsNowSql(AnalyticsWindow window) {
         String where = window.region() == null ? "" : " WHERE true" + region(window);
-        return new Sql("SELECT count(*) FROM case_follows" + where, params(window, false));
+        return new AnalyticsSql("SELECT count(*) FROM case_follows" + where, params(window, false));
     }
 
     private static String region(AnalyticsWindow window) {

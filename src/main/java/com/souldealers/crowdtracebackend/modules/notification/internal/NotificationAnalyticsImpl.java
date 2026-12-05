@@ -2,6 +2,7 @@ package com.souldealers.crowdtracebackend.modules.notification.internal;
 
 import com.souldealers.crowdtracebackend.modules.identity.RequiresModerator;
 import com.souldealers.crowdtracebackend.modules.notification.NotificationAnalytics;
+import com.souldealers.crowdtracebackend.shared.analytics.AnalyticsSql;
 import com.souldealers.crowdtracebackend.shared.analytics.AnalyticsWindow;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -42,14 +43,10 @@ class NotificationAnalyticsImpl implements NotificationAnalytics {
         this.stuckAfter = stuckAfter;
     }
 
-    /** A statement and its named parameters; package-visible so the query-plan test can EXPLAIN it. */
-    record Sql(String text, Map<String, Object> params) {
-    }
-
     @Override
     @RequiresModerator
     public NotificationCounts counts(AnalyticsWindow window) {
-        Sql inApp = inAppSql(window);
+        AnalyticsSql inApp = inAppSql(window);
         long[] sent = jdbc.sql(inApp.text()).params(inApp.params()).query((rs, row) -> new long[] {
                 rs.getLong("in_app"), rs.getLong("in_app_read"), rs.getLong("emails")}).single();
         long[] deliveries = jdbc.sql(DELIVERIES_SQL).param("listener", NOTIFICATION_LISTENER)
@@ -59,7 +56,7 @@ class NotificationAnalyticsImpl implements NotificationAnalytics {
     }
 
     /** In-app notifications created in the range and region, read ones among them, and status emails sent. */
-    static Sql inAppSql(AnalyticsWindow window) {
+    static AnalyticsSql inAppSql(AnalyticsWindow window) {
         String region = window.region() == null ? ""
                 : " AND case_id IN (SELECT id FROM cases WHERE region = :region)";
         Map<String, Object> params = new LinkedHashMap<>();
@@ -68,7 +65,7 @@ class NotificationAnalyticsImpl implements NotificationAnalytics {
         if (window.region() != null) {
             params.put("region", window.region());
         }
-        return new Sql("""
+        return new AnalyticsSql("""
                 SELECT count(*) AS in_app, count(read_at) AS in_app_read,
                        (SELECT count(*) FROM reporter_status_emails
                         WHERE sent_at >= :from AND sent_at < :to) AS emails

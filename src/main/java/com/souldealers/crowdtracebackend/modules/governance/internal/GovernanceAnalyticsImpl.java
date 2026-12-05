@@ -2,6 +2,7 @@ package com.souldealers.crowdtracebackend.modules.governance.internal;
 
 import com.souldealers.crowdtracebackend.modules.governance.GovernanceAnalytics;
 import com.souldealers.crowdtracebackend.modules.identity.RequiresModerator;
+import com.souldealers.crowdtracebackend.shared.analytics.AnalyticsSql;
 import com.souldealers.crowdtracebackend.shared.analytics.AnalyticsWindow;
 import com.souldealers.crowdtracebackend.shared.analytics.KindBuckets;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -25,17 +26,13 @@ class GovernanceAnalyticsImpl implements GovernanceAnalytics {
         this.jdbc = jdbc;
     }
 
-    /** A statement and its named parameters; package-visible so the query-plan test can EXPLAIN it. */
-    record Sql(String text, Map<String, Object> params) {
-    }
-
     @Override
     @RequiresModerator
     public ReviewCounts reviews(AnalyticsWindow window) {
         KindBuckets buckets = new KindBuckets("rejected", "resolved", "takenDown");
-        Sql bucketSql = reviewBucketSql(window);
+        AnalyticsSql bucketSql = reviewBucketSql(window);
         jdbc.sql(bucketSql.text()).params(bucketSql.params()).query(buckets);
-        Sql timeSql = reviewTimeSql(window);
+        AnalyticsSql timeSql = reviewTimeSql(window);
         Long[] times = jdbc.sql(timeSql.text()).params(timeSql.params())
                 .query((rs, row) -> new Long[] {seconds(rs, "median"), seconds(rs, "p90")}).single();
         return new ReviewCounts(buckets.get("rejected"), buckets.get("resolved"), buckets.get("takenDown"),
@@ -46,21 +43,21 @@ class GovernanceAnalyticsImpl implements GovernanceAnalytics {
     @RequiresModerator
     public ReportCounts reports(AnalyticsWindow window) {
         KindBuckets buckets = new KindBuckets("filed");
-        Sql filedSql = reportBucketSql(window);
+        AnalyticsSql filedSql = reportBucketSql(window);
         jdbc.sql(filedSql.text()).params(filedSql.params()).query(buckets);
-        Sql summarySql = reportSummarySql(window);
+        AnalyticsSql summarySql = reportSummarySql(window);
         return jdbc.sql(summarySql.text()).params(summarySql.params())
                 .query((rs, row) -> new ReportCounts(buckets.get("filed"), rs.getLong("resolved"),
                         seconds(rs, "median"), rs.getLong("open_now"))).single();
     }
 
     /** Rejections, resolutions and takedowns per bucket, as rows {@code (kind, bucket, n)}. */
-    static Sql reviewBucketSql(AnalyticsWindow window) {
+    static AnalyticsSql reviewBucketSql(AnalyticsWindow window) {
         String unit = window.bucket().sqlUnit();
         boolean region = window.region() != null;
         String reviewRegion = region ? " AND case_id IN (" + CASE_IN_REGION + ")" : "";
         String auditRegion = region ? " AND target_id IN (" + CASE_IN_REGION + ")" : "";
-        return new Sql("""
+        return new AnalyticsSql("""
                 SELECT 'rejected' AS kind, date_trunc('%1$s', created_at) AS bucket, count(*) AS n
                 FROM case_reviews
                 WHERE decision = 'REJECTED' AND created_at >= :from AND created_at < :to%2$s GROUP BY 2
@@ -75,30 +72,31 @@ class GovernanceAnalyticsImpl implements GovernanceAnalytics {
     }
 
     /** Median and p90 of first-decision time for cases whose first decision is in the range. */
-    static Sql reviewTimeSql(AnalyticsWindow window) {
+    static AnalyticsSql reviewTimeSql(AnalyticsWindow window) {
         String region = window.region() == null ? "" : " AND r.case_id IN (" + CASE_IN_REGION + ")";
-        return new Sql("""
+        return new AnalyticsSql("""
                 SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY t.secs) AS median,
                        percentile_cont(0.9) WITHIN GROUP (ORDER BY t.secs) AS p90
-                FROM (SELECT extract(epoch FROM r.created_at - k.submitted_at) AS secs
-                      FROM case_reviews r JOIN cases k ON k.id = r.case_id
+                FROM (SELECT extract(epoch FROM r.created_at
+                                     - (SELECT k.submitted_at FROM cases k WHERE k.id = r.case_id)) AS secs
+                      FROM case_reviews r
                       WHERE r.created_at >= :from AND r.created_at < :to%s
-                        AND NOT EXISTS (SELECT 1 FROM case_reviews e WHERE e.case_id = r.case_id
-                                        AND (e.created_at, e.id) < (r.created_at, r.id))) t"""
+                        AND r.id = (SELECT e.id FROM case_reviews e WHERE e.case_id = r.case_id
+                                    ORDER BY e.created_at, e.id LIMIT 1)) t"""
                 .formatted(region), params(window));
     }
 
-    static Sql reportBucketSql(AnalyticsWindow window) {
-        return new Sql("""
+    static AnalyticsSql reportBucketSql(AnalyticsWindow window) {
+        return new AnalyticsSql("""
                 SELECT 'filed' AS kind, date_trunc('%s', created_at) AS bucket, count(*) AS n
                 FROM content_reports WHERE created_at >= :from AND created_at < :to%s GROUP BY 2"""
                 .formatted(window.bucket().sqlUnit(), reportRegion(window)), params(window));
     }
 
     /** Reports resolved in the range and their median response time, plus reports open now. */
-    static Sql reportSummarySql(AnalyticsWindow window) {
+    static AnalyticsSql reportSummarySql(AnalyticsWindow window) {
         String region = reportRegion(window);
-        return new Sql("""
+        return new AnalyticsSql("""
                 SELECT (SELECT count(*) FROM content_reports WHERE status = 'OPEN'%1$s) AS open_now,
                        count(*) AS resolved,
                        percentile_cont(0.5) WITHIN GROUP (
