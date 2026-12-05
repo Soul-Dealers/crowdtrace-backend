@@ -27,9 +27,11 @@ if gh api "repos/${REPO}/issues/${PR}/labels" --jq '.[].name' | grep -qx "$label
   labeled_at="$(gh api --paginate "repos/${REPO}/issues/${PR}/events" \
     --jq ".[] | select(.event == \"labeled\" and .label.name == \"${label}\") | .created_at" | sort | tail -n 1)"
 fi
-# When the head commit reached the PR: the first pull_request run for it.
-pushed_at="$(gh api --paginate "repos/${REPO}/actions/runs?head_sha=${HEAD_SHA}&event=pull_request" \
-  --jq '.workflow_runs[].created_at' | sort | head -n 1)"
+# When the head commit last became this PR's head: the latest run of this workflow that a push, open or reopen of
+# this PR started for it (the run-name records the action and PR). Cancelled runs count too.
+pushed_at="$(gh api --paginate "repos/${REPO}/actions/workflows/api-contract.yml/runs?head_sha=${HEAD_SHA}&event=pull_request" \
+  --jq ".workflow_runs[] | select(.display_title | test(\"^API contract \\\\((opened|synchronize|reopened) #${PR}\\\\)$\")) | .created_at" \
+  | sort | tail -n 1)"
 
 # ISO-8601 UTC timestamps sort as strings.
 if [ -n "$labeled_at" ] && [ -n "$pushed_at" ] && [[ "$labeled_at" > "$pushed_at" ]]; then
