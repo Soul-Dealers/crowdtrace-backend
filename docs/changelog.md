@@ -1,5 +1,14 @@
 ## Unreleased
 
+- CT-036 (aggregate analytics): `GET /api/v1/admin/analytics/overview` (moderators and up) returns totals for a
+  `[from, to)` range (default the last 30 days, at most 732 days) and the same counts per DAY, WEEK or MONTH
+  bucket, optionally for one region: submissions, approvals, rejections, approval rate, median and p90 review
+  time, resolutions and takedowns (from the audit log), current case states, comments, reports per 100 comments,
+  removals, moderation response time, follows, in-app notifications, status emails, failed or stuck deliveries
+  and retention runs. Only counts, durations, rates and dates are returned; status emails, deliveries and
+  retention cover all regions. Each module counts its own tables in SQL, so a request runs a fixed number of
+  statements; V34 indexes the date ranges a query-plan test showed scanning whole tables. Web: `/admin/analytics`
+  with range presets, a custom range and a region filter kept in the URL, stat tiles and two SVG trend charts.
 - CT-037 (API contract): every response the test suite sees is now validated against the published OpenAPI 3.1
   document, which was corrected to match: nullable fields list `null`, timestamps are documented as UTC without an
   offset (`local-date-time`), every success-body property is required (Jackson always writes it), and missing
