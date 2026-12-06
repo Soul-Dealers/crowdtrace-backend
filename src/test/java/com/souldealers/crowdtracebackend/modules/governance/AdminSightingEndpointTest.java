@@ -130,6 +130,41 @@ class AdminSightingEndpointTest extends CasePostgresTestSupport {
     }
 
     @Test
+    void queueScanIsBoundedAndTheCursorResumesAfterTheLastScannedRow() throws Exception {
+        jdbc.update("DELETE FROM sightings");
+        long frozenCase = approvedCase(CaseStatus.FOUND_SAFE);
+        // size 1 reads 2 rows per batch; 5 batches cover 10 rows, so 12 frozen rows outlast one request.
+        for (int i = 0; i < 12; i++) {
+            sighting(frozenCase, "F" + i, "UNCHECKED", "2026-10-01 08:" + String.format("%02d", i) + ":00");
+        }
+        long open = sighting(liveCase, "Open", "UNCHECKED", "2026-10-01 09:00:00");
+        long openLater = sighting(liveCase, "Later", "UNCHECKED", "2026-10-01 10:00:00");
+
+        List<Long> seen = new java.util.ArrayList<>();
+        String cursor = null;
+        int requests = 0;
+        boolean first = true;
+        do {
+            String body = mvc.perform(as(get("/api/v1/admin/sightings?size=1"
+                    + (cursor == null ? "" : "&cursor=" + cursor)), moderatorEmail)).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            List<Number> ids = com.jayway.jsonpath.JsonPath.read(body, "$.data.content[*].id");
+            if (first) {
+                assertThat(ids).isEmpty();
+                assertThat((Boolean) com.jayway.jsonpath.JsonPath.read(body, "$.data.hasNext")).isTrue();
+                first = false;
+            }
+            ids.forEach(i -> seen.add(i.longValue()));
+            boolean hasNext = com.jayway.jsonpath.JsonPath.read(body, "$.data.hasNext");
+            cursor = hasNext ? com.jayway.jsonpath.JsonPath.read(body, "$.data.nextCursor") : null;
+            requests++;
+        } while (cursor != null && requests < 20);
+
+        assertThat(seen).containsExactly(open, openLater);
+        assertThat(requests).isGreaterThan(1);
+    }
+
+    @Test
     void aModeratorMarksFromTheQueue() throws Exception {
         long sighting = sighting(liveCase, "Madina", "UNCHECKED", "2026-10-01 10:00:00");
 

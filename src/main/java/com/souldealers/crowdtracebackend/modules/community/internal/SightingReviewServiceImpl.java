@@ -47,6 +47,7 @@ import static com.souldealers.crowdtracebackend.shared.CustomMessages.CASE_NOT_F
 class SightingReviewServiceImpl implements SightingReviewService {
     static final int MAX_PUBLIC_AREA = 60;
     static final int MAX_QUEUE_SIZE = 50;
+    static final int MAX_QUEUE_SCANS = 5;
     private static final String SIGHTING_NOT_FOUND = "Sighting not found";
 
     private final ActorLookup actorLookup;
@@ -130,12 +131,16 @@ class SightingReviewServiceImpl implements SightingReviewService {
         }
         SeekCursor from = cursor == null ? null : SeekCursor.decode(cursor);
         List<SightingQueueItem> items = new ArrayList<>();
-        // Sightings on frozen cases stay UNCHECKED forever, so keep reading past them until the page is full.
-        while (items.size() <= size) {
+        SeekCursor lastScanned = null;
+        boolean exhausted = false;
+        // Sightings on frozen cases stay UNCHECKED forever, so read past them, but only a bounded number of batches
+        // per request; a capped page may be short or empty and its cursor resumes after the last row scanned.
+        for (int scans = 0; scans < MAX_QUEUE_SCANS && items.size() <= size; scans++) {
             Limit limit = Limit.of(size + 1);
             List<Sighting> batch = from == null ? sightings.findUncheckedFirst(limit)
                     : sightings.findUncheckedAfter(from.createdAt(), from.id(), limit);
             if (batch.isEmpty()) {
+                exhausted = true;
                 break;
             }
             Map<Long, String> names = caseQueryService.getOpenSightingCaseNames(
@@ -147,15 +152,18 @@ class SightingReviewServiceImpl implements SightingReviewService {
                 }
             }
             Sighting last = batch.getLast();
-            from = new SeekCursor(last.getCreatedAt(), last.getId());
+            from = lastScanned = new SeekCursor(last.getCreatedAt(), last.getId());
             if (batch.size() < size + 1) {
+                exhausted = true;
                 break;
             }
         }
-        boolean hasNext = items.size() > size;
-        List<SightingQueueItem> page = hasNext ? List.copyOf(items.subList(0, size)) : items;
-        String next = hasNext ? new SeekCursor(page.getLast().createdAt(), page.getLast().id()).encode() : null;
-        return new CursorResponse<>(page, size, hasNext, next);
+        if (items.size() > size) {
+            List<SightingQueueItem> page = List.copyOf(items.subList(0, size));
+            return new CursorResponse<>(page, size, true,
+                    new SeekCursor(page.getLast().createdAt(), page.getLast().id()).encode());
+        }
+        return new CursorResponse<>(items, size, !exhausted, exhausted ? null : lastScanned.encode());
     }
 
     @Override
