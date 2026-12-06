@@ -87,6 +87,7 @@ class RouteAuthorizationMatrixTest {
             entry("GET /api/user/notifications", Access.REGISTERED),
             entry("GET /api/user/notifications/unread-count", Access.REGISTERED),
             entry("POST /api/user/notifications/{notificationId}/read", Access.REGISTERED),
+            entry("POST /api/user/notifications/read-all", Access.REGISTERED),
             entry("POST /api/v1/verification-requests", Access.REGISTERED),
             entry("GET /api/v1/verification-requests/me", Access.REGISTERED),
             // Moderators: review, live-case management, comment moderation, verification requests.

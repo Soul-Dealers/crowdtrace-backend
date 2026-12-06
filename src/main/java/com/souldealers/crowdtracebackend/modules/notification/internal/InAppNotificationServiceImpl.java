@@ -96,6 +96,12 @@ class InAppNotificationServiceImpl implements InAppNotifications {
         }
     }
 
+    @Override
+    @Transactional
+    public void markAllRead(Long userId) {
+        notifications.markAllRead(userId, now());
+    }
+
     /** Microseconds match Postgres precision, so a cursor built from a saved row stays valid. */
     private LocalDateTime now() {
         return LocalDateTime.now(clock).truncatedTo(ChronoUnit.MICROS);

@@ -5110,6 +5110,49 @@
         "tags" : [ "Notifications" ]
       }
     },
+    "/api/user/notifications/read-all" : {
+      "post" : {
+        "description" : "Marks every unread notification of the caller's read. Marking them again is harmless.",
+        "operationId" : "markAllRead",
+        "responses" : {
+          "204" : {
+            "description" : "All read"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "summary" : "Mark all notifications read",
+        "tags" : [ "Notifications" ]
+      }
+    },
     "/api/user/notifications/unread-count" : {
       "get" : {
         "description" : "The caller's unread in-app notifications, for the bell badge. Cheap enough to poll.",

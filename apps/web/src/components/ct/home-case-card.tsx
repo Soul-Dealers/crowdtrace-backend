@@ -46,7 +46,7 @@ export function HomeCaseCard({ item }: { item: HomeCase }) {
   return (
     <Link href={`/cases/${item.id}`} className="group block space-y-2 p-3 transition-colors hover:bg-white/[0.02]">
       <div className="relative">
-        <PhotoOrInitials item={item} className="aspect-[4/5] transition-transform group-hover:scale-[1.01]" />
+        <PhotoOrInitials item={item} className="aspect-square transition-transform group-hover:scale-[1.01]" />
         <span className="absolute bottom-2 left-2 rounded-full bg-black/75 px-2 py-0.5 text-xs text-white">
           Missing {days} {days === 1 ? 'day' : 'days'}
         </span>

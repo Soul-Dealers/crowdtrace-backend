@@ -58,6 +58,9 @@ test('a reported comment removed by a moderator shows as a placeholder and tells
   const main = (await reporter.locator('main').boundingBox())!;
   expect(list.width).toBeLessThanOrEqual(672);
   expect(Math.abs(list.x + list.width / 2 - (main.x + main.width / 2))).toBeLessThanOrEqual(2);
+  await reporter.getByRole('button', { name: 'Mark all as read' }).click();
+  await expect(reporter.getByRole('button', { name: 'Mark all as read' })).toBeHidden();
+  await expect(reporter.getByText('Unread', { exact: true })).toHaveCount(0);
 });
 
 test('a moderator whose comment was already handled sees why it vanished', async ({ browser }) => {
