@@ -17,3 +17,18 @@ test('the discussion heading shows how many top-level comments the case has', as
   await expect(badge).toHaveText(String(before + 1));
   await expect(badge).toHaveAccessibleName(`${before + 1} comments`);
 });
+
+test('the comment box is a one-line pill that grows as you type', async ({ page }) => {
+  await logIn(page, users.user);
+  await page.goto(CASE);
+  const box = page.getByLabel('Share what you saw');
+  const height = async () => (await box.boundingBox())!.height;
+  const oneLine = await height();
+  expect(oneLine).toBeLessThan(48);
+
+  await box.fill('First line\nSecond line\nThird line');
+  expect(await height()).toBeGreaterThan(oneLine * 2);
+
+  await box.fill('');
+  expect(await height()).toBe(oneLine);
+});

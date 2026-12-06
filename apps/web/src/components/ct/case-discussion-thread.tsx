@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { errorMessage } from '@/lib/api/client';
 import { useSession } from '@/lib/auth';
 import {
@@ -50,6 +50,15 @@ export function CommentComposer({
   const [draft, setDraft] = useState('');
   const body = draft.trim();
   const id = `composer-${parentCommentId ?? 'root'}`;
+  const field = useRef<HTMLTextAreaElement>(null);
+
+  // A one-line pill that grows with what is typed, up to max-h, then scrolls.
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    if (draft) el.style.height = `${el.scrollHeight}px`;
+  }, [draft]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -68,39 +77,42 @@ export function CommentComposer({
 
   return (
     <form onSubmit={submit} className="space-y-2">
-      <label htmlFor={id} className="text-sm text-muted-foreground">
+      <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <textarea
-        id={id}
-        rows={parentCommentId ? 2 : 3}
-        maxLength={2000}
-        value={draft}
-        autoFocus={autoFocus}
-        readOnly={post.isPending}
-        onChange={(e) => setDraft(e.target.value)}
-        placeholder={placeholder}
-        className="w-full resize-none rounded-xl border border-border bg-black p-3 text-sm placeholder:text-text-subtle read-only:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
-      />
+      <div className="flex items-end gap-2 rounded-3xl border border-border bg-black py-1 pl-4 pr-1 focus-within:ring-2 focus-within:ring-ring/25">
+        <textarea
+          ref={field}
+          id={id}
+          rows={1}
+          maxLength={2000}
+          value={draft}
+          autoFocus={autoFocus}
+          readOnly={post.isPending}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={placeholder}
+          className="max-h-40 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1.5 text-sm leading-5 placeholder:truncate placeholder:text-text-subtle read-only:opacity-60 focus-visible:outline-none"
+        />
+        <button
+          type="submit"
+          disabled={!body || post.isPending}
+          className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-black disabled:opacity-50"
+        >
+          {post.isPending ? 'Posting…' : parentCommentId ? 'Reply' : 'Post'}
+        </button>
+      </div>
       {post.isError && (
         <p role="alert" className="text-sm text-destructive">
           {errorMessage(post.error)}
         </p>
       )}
-      <div className="flex items-center justify-end gap-3">
-        {onCancel && (
+      {onCancel && (
+        <div className="flex justify-end">
           <button type="button" onClick={onCancel} className={action}>
             Cancel
           </button>
-        )}
-        <button
-          type="submit"
-          disabled={!body || post.isPending}
-          className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-black disabled:opacity-50"
-        >
-          {post.isPending ? 'Posting…' : parentCommentId ? 'Reply' : 'Post'}
-        </button>
-      </div>
+        </div>
+      )}
     </form>
   );
 }
@@ -302,7 +314,7 @@ function LiveComment({
                 parentCommentId={c.id}
                 autoFocus
                 label={`Reply to ${c.author?.displayName}`}
-                placeholder="Add what you know. Say what you saw yourself."
+                placeholder="Add what you know"
                 onPosted={() => {
                   setReplying(false);
                   setExpanded(true);

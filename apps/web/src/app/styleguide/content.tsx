@@ -91,7 +91,7 @@ export function StyleguideContent() {
         </div>
       </section>
 
-      <Panel title="Tips and updates" meta={<><b className="text-foreground">6</b> posts · names are pseudonyms</>} className="bg-panel">
+      <Panel title="Tips and updates" meta={<><b className="text-foreground">6</b> posts</>} className="bg-panel">
         <div className="flex items-center gap-3 border-b border-border bg-black px-4 py-3 text-sm text-muted-foreground">
           Sort
           <Segmented label="Sort" value={sort} onChange={setSort} options={[

@@ -70,16 +70,10 @@ function Discussion({ caseId, name }: { caseId: number; name: string }) {
   const mySeed = useMyAvatarSeed();
   return (
     <div>
-      <div className="border-b border-border p-4">
-        <p role="note" className="flex gap-2 rounded-lg bg-chip px-3 py-2 text-sm text-foreground/90">
-          <span aria-hidden>💛</span>
-          <span><b className="font-medium">Be kind.</b> Families read these threads. Share what you saw, not rumors or blame.</span>
-        </p>
-      </div>
       {session ? (
         <div className="border-b border-border bg-panel p-4">
           <CommentComposer caseId={caseId} label="Share what you saw"
-            placeholder={`Where and when did you see ${name.split(' ')[0]}? What were they doing, and who were they with?`} />
+            placeholder={`Where and when did you see ${name.split(' ')[0]}?`} />
           <p className="mt-2 text-xs text-muted-foreground">Say what you saw yourself. Don’t name suspects or post anyone’s address.</p>
         </div>
       ) : (
@@ -172,7 +166,7 @@ export default function PublicCasePage() {
       </div>
 
       <div ref={discussionRef} id="discussion" className="scroll-mt-4">
-        <Panel className="mt-8 bg-panel" meta="names are pseudonyms" title={
+        <Panel className="mt-8 bg-panel" title={
           <span className="flex items-center">
             Tips and updates
             {commentCount !== undefined && (
