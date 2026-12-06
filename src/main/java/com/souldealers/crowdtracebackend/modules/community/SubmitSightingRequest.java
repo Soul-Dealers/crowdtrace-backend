@@ -16,5 +16,5 @@ public record SubmitSightingRequest(
         @NotNull(message = "region is required") GhanaRegion region,
         @NotNull(message = "area is required") String area,
         @NotNull(message = "details is required") String details,
-        List<Long> photoFileIds) {
+        List<@NotNull(message = "photoFileIds must not contain null") Long> photoFileIds) {
 }

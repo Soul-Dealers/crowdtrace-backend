@@ -76,7 +76,7 @@ public class Sighting {
     }
 
     /** The latest mark wins. publicArea is required for CREDIBLE and must be null for NOT_CREDIBLE. */
-    void markChecked(SightingVerdict verdict, String publicArea, long checkerId, LocalDateTime now) {
+    public void markChecked(SightingVerdict verdict, String publicArea, long checkerId, LocalDateTime now) {
         this.verdict = verdict;
         this.publicArea = publicArea;
         this.checkedBy = checkerId;

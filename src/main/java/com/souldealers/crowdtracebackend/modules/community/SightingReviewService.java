@@ -1,0 +1,31 @@
+package com.souldealers.crowdtracebackend.modules.community;
+
+import com.souldealers.crowdtracebackend.modules.casefile.SignedFileUrl;
+
+import java.util.List;
+
+/**
+ * Reading and marking the sightings of a case. Every method resolves the actor from the email and answers 404
+ * (NotFoundException) unless the actor may act as {@code as} on that case: the case's reporter for FAMILY, a
+ * moderator or super admin for MODERATOR.
+ */
+public interface SightingReviewService {
+
+    /** Unchecked first, then newest. Frozen cases can still be read. */
+    List<SightingDetailResponse> listForCase(String actorEmail, long caseId, Reviewer as);
+
+    /**
+     * The latest mark wins and is audited. ConflictException when the case is no longer missing;
+     * ValidationException for UNCHECKED or a missing or overlong public area.
+     */
+    SightingDetailResponse mark(String actorEmail, long caseId, long sightingId, MarkSightingRequest request,
+                                Reviewer as);
+
+    /** Audited. ConflictException when the case is no longer missing. */
+    void setAreasHidden(String actorEmail, long caseId, boolean hidden, Reviewer as);
+
+    boolean areasHidden(long caseId);
+
+    /** A signed inline link to a photo of that sighting, else NotFoundException. */
+    SignedFileUrl photoUrl(String actorEmail, long caseId, long sightingId, long fileId, Reviewer as);
+}

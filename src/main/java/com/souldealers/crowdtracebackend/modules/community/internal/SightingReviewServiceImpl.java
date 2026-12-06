@@ -1,0 +1,180 @@
+package com.souldealers.crowdtracebackend.modules.community.internal;
+
+import com.souldealers.crowdtracebackend.modules.casefile.CaseQueryService;
+import com.souldealers.crowdtracebackend.modules.casefile.CaseSightingFiles;
+import com.souldealers.crowdtracebackend.modules.casefile.SightingCaseView;
+import com.souldealers.crowdtracebackend.modules.casefile.SignedFileUrl;
+import com.souldealers.crowdtracebackend.modules.community.MarkSightingRequest;
+import com.souldealers.crowdtracebackend.modules.community.Reviewer;
+import com.souldealers.crowdtracebackend.modules.community.SightingDetailResponse;
+import com.souldealers.crowdtracebackend.modules.community.SightingReviewService;
+import com.souldealers.crowdtracebackend.modules.community.SightingVerdict;
+import com.souldealers.crowdtracebackend.modules.community.SightingVerdictOverriddenEvent;
+import com.souldealers.crowdtracebackend.modules.community.internal.model.CaseSightingSettings;
+import com.souldealers.crowdtracebackend.modules.community.internal.model.Sighting;
+import com.souldealers.crowdtracebackend.modules.community.internal.repository.CaseSightingSettingsRepository;
+import com.souldealers.crowdtracebackend.modules.community.internal.repository.SightingRepository;
+import com.souldealers.crowdtracebackend.modules.identity.ActorLookup;
+import com.souldealers.crowdtracebackend.modules.identity.ActorView;
+import com.souldealers.crowdtracebackend.shared.ConflictException;
+import com.souldealers.crowdtracebackend.shared.NotFoundException;
+import com.souldealers.crowdtracebackend.shared.ValidationException;
+import com.souldealers.crowdtracebackend.shared.audit.AuditActor;
+import com.souldealers.crowdtracebackend.shared.audit.AuditActorRole;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static com.souldealers.crowdtracebackend.shared.CustomMessages.CASE_NOT_FOUND;
+
+@Service
+@RequiredArgsConstructor
+class SightingReviewServiceImpl implements SightingReviewService {
+    static final int MAX_PUBLIC_AREA = 60;
+    private static final String SIGHTING_NOT_FOUND = "Sighting not found";
+
+    private final ActorLookup actorLookup;
+    private final CaseQueryService caseQueryService;
+    private final CaseSightingFiles sightingFiles;
+    private final SightingRepository sightings;
+    private final CaseSightingSettingsRepository settings;
+    private final SightingAuditWriter audit;
+    private final ApplicationEventPublisher events;
+    private final Clock clock;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SightingDetailResponse> listForCase(String actorEmail, long caseId, Reviewer as) {
+        requireAccess(actorEmail, caseId, as, false);
+        List<Sighting> found = sightings.findForReview(caseId);
+        Map<Long, List<Long>> photos = photosOf(found);
+        return found.stream().map(s -> toResponse(s, photos.getOrDefault(s.getId(), List.of()))).toList();
+    }
+
+    @Override
+    @Transactional
+    public SightingDetailResponse mark(String actorEmail, long caseId, long sightingId, MarkSightingRequest request,
+                                       Reviewer as) {
+        Access access = requireAccess(actorEmail, caseId, as, true);
+        requireOpen(access.theCase());
+        SightingVerdict verdict = request.verdict();
+        require(verdict != null && verdict != SightingVerdict.UNCHECKED, "verdict must be CREDIBLE or NOT_CREDIBLE");
+        String publicArea = null;
+        if (verdict == SightingVerdict.CREDIBLE) {
+            publicArea = request.publicArea() == null ? "" : request.publicArea().strip();
+            require(!publicArea.isEmpty() && publicArea.length() <= MAX_PUBLIC_AREA,
+                    "publicArea must be 1-" + MAX_PUBLIC_AREA + " characters");
+        }
+        Sighting sighting = sightings.lockByIdAndCaseId(sightingId, caseId)
+                .orElseThrow(() -> new NotFoundException(SIGHTING_NOT_FOUND));
+        SightingVerdict before = sighting.getVerdict();
+        boolean familyHadChecked = sighting.isChecked() && access.theCase().reporterId() != null
+                && access.theCase().reporterId().equals(sighting.getCheckedBy());
+
+        Instant at = clock.instant();
+        sighting.markChecked(verdict, publicArea, access.actor().userId(),
+                LocalDateTime.now(clock).truncatedTo(ChronoUnit.MICROS));
+        sightings.saveAndFlush(sighting);
+        audit.marked(auditActor(access.actor()), sighting);
+        if (as == Reviewer.MODERATOR && familyHadChecked && before != verdict) {
+            events.publishEvent(SightingVerdictOverriddenEvent.of(caseId, sightingId, at));
+        }
+        return toResponse(sighting, photosOf(List.of(sighting)).getOrDefault(sightingId, List.of()));
+    }
+
+    @Override
+    @Transactional
+    public void setAreasHidden(String actorEmail, long caseId, boolean hidden, Reviewer as) {
+        Access access = requireAccess(actorEmail, caseId, as, true);
+        requireOpen(access.theCase());
+        settings.findById(caseId).ifPresentOrElse(s -> s.setAreasHidden(hidden),
+                () -> settings.save(new CaseSightingSettings(caseId, hidden)));
+        settings.flush();
+        audit.areasSet(auditActor(access.actor()), caseId, hidden);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean areasHidden(long caseId) {
+        return settings.findById(caseId).map(CaseSightingSettings::isAreasHidden).orElse(false);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SignedFileUrl photoUrl(String actorEmail, long caseId, long sightingId, long fileId, Reviewer as) {
+        requireAccess(actorEmail, caseId, as, false);
+        if (!sightings.existsByIdAndCaseId(sightingId, caseId) || !sightings.hasPhoto(sightingId, fileId)) {
+            throw new NotFoundException("File not found");
+        }
+        return sightingFiles.familyPhotoUrl(caseId, fileId);
+    }
+
+    private record Access(ActorView actor, SightingCaseView theCase) { }
+
+    /** The case's reporter for FAMILY, a moderator or super admin for MODERATOR; anyone else is told 404. */
+    private Access requireAccess(String actorEmail, long caseId, Reviewer as, boolean lock) {
+        ActorView actor = actorLookup.byEmail(actorEmail);
+        Optional<SightingCaseView> found = lock ? caseQueryService.lockSightingCase(caseId)
+                : caseQueryService.findSightingCase(caseId);
+        SightingCaseView theCase = found.orElseThrow(() -> new NotFoundException(CASE_NOT_FOUND));
+        boolean allowed = switch (as) {
+            case FAMILY -> theCase.reporterId() != null && theCase.reporterId().equals(actor.userId());
+            case MODERATOR -> switch (actor.role()) {
+                case MODERATOR, SUPER_ADMIN -> true;
+                case REGISTERED_USER -> false;
+            };
+        };
+        if (!allowed) {
+            throw new NotFoundException(CASE_NOT_FOUND);
+        }
+        return new Access(actor, theCase);
+    }
+
+    private static void requireOpen(SightingCaseView theCase) {
+        if (!theCase.open()) {
+            throw new ConflictException("This case is no longer missing");
+        }
+    }
+
+    private static void require(boolean ok, String message) {
+        if (!ok) {
+            throw new ValidationException(message);
+        }
+    }
+
+    private Map<Long, List<Long>> photosOf(List<Sighting> found) {
+        Map<Long, List<Long>> byId = new HashMap<>();
+        if (found.isEmpty()) {
+            return byId;
+        }
+        for (var link : sightings.findPhotoLinks(found.stream().map(Sighting::getId).toList())) {
+            byId.computeIfAbsent(link.getSightingId(), k -> new ArrayList<>()).add(link.getFileId());
+        }
+        return byId;
+    }
+
+    /** Mirrors identity's AuditRoleMapper, which is internal to identity. */
+    private static AuditActor auditActor(ActorView actor) {
+        return AuditActor.user(actor.userId(), switch (actor.role()) {
+            case REGISTERED_USER -> AuditActorRole.REGISTERED_USER;
+            case MODERATOR -> AuditActorRole.MODERATOR;
+            case SUPER_ADMIN -> AuditActorRole.SUPER_ADMIN;
+        });
+    }
+
+    private static SightingDetailResponse toResponse(Sighting s, List<Long> photoFileIds) {
+        return new SightingDetailResponse(s.getId(), s.getSeenOn(), s.getRegion(), s.getArea(), s.getDetails(),
+                s.getVerdict(), s.getPublicArea(), photoFileIds, s.getCreatedAt(), s.getCheckedAt());
+    }
+}

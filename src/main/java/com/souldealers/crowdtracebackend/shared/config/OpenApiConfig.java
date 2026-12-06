@@ -197,7 +197,7 @@ public class OpenApiConfig {
         schemas.put("SubmitSightingRequest", new ObjectSchema()
                 .addProperties("seenOn", new StringSchema().format("date")
                         .description("Between the case's last seen date and today (Africa/Accra)"))
-                .addProperties("region", new StringSchema())
+                .addProperties("region", regionSchema())
                 .addProperties("area", new StringSchema().minLength(1).maxLength(80).description("Trimmed first"))
                 .addProperties("details", new StringSchema().minLength(1).maxLength(1000).description("Trimmed first"))
                 .addProperties("photoFileIds", new ArraySchema().items(new IntegerSchema().format("int64"))
@@ -216,6 +216,35 @@ public class OpenApiConfig {
                 .items(new Schema<>().$ref("#/components/schemas/OwnSightingResponse")));
         schemas.put("OwnSightingListApiResponse", caseResponseEnvelope("The caller's sightings of the case",
                 "#/components/schemas/OwnSightingList"));
+        schemas.put("SightingDetailResponse", new ObjectSchema()
+                .addProperties("id", new IntegerSchema().format("int64"))
+                .addProperties("seenOn", new StringSchema().format("date"))
+                .addProperties("region", regionSchema())
+                .addProperties("area", new StringSchema())
+                .addProperties("details", new StringSchema())
+                .addProperties("verdict", new StringSchema()._enum(List.of("UNCHECKED", "CREDIBLE", "NOT_CREDIBLE")))
+                .addProperties("publicArea", new StringSchema().nullable(true)
+                        .description("Set exactly when the verdict is CREDIBLE"))
+                .addProperties("photoFileIds", new ArraySchema().items(new IntegerSchema().format("int64"))
+                        .description("In the order sent; fetch each from the sighting photo path"))
+                .addProperties("createdAt", new StringSchema().format("date-time"))
+                .addProperties("checkedAt", new StringSchema().format("date-time").nullable(true))
+                .required(List.of("id", "seenOn", "region", "area", "details", "verdict", "photoFileIds",
+                        "createdAt")));
+        schemas.put("SightingDetailApiResponse", caseResponseEnvelope("The sighting",
+                "#/components/schemas/SightingDetailResponse"));
+        schemas.put("SightingDetailList", new ArraySchema()
+                .items(new Schema<>().$ref("#/components/schemas/SightingDetailResponse")));
+        schemas.put("SightingDetailListApiResponse", caseResponseEnvelope("Sightings of the case",
+                "#/components/schemas/SightingDetailList"));
+        schemas.put("MarkSightingRequest", new ObjectSchema()
+                .addProperties("verdict", new StringSchema()._enum(List.of("CREDIBLE", "NOT_CREDIBLE"))
+                        .description("UNCHECKED is refused"))
+                .addProperties("publicArea", new StringSchema().minLength(1).maxLength(60).nullable(true)
+                        .description("Required for CREDIBLE, trimmed first; ignored for NOT_CREDIBLE"))
+                .required(List.of("verdict")));
+        schemas.put("SightingSettingsRequest", new ObjectSchema()
+                .addProperties("areasHidden", new BooleanSchema()).required(List.of("areasHidden")));
         schemas.put("FollowedCaseResponse", new ObjectSchema()
                 .addProperties("followedCase", new Schema<>().$ref("#/components/schemas/PublicCaseSummaryResponse"))
                 .addProperties("followedAt", new StringSchema().format("date-time"))
@@ -524,6 +553,13 @@ public class OpenApiConfig {
                         .description("When the case was first featured; renewals keep it"))
                 .addProperties("expiresAt", new StringSchema().format("date-time"))
                 .required(List.of("id", "reason", "featuredBy", "featuredAt", "expiresAt"));
+    }
+
+    private static Schema<?> regionSchema() {
+        // Literal on purpose: shared must not depend on a feature module.
+        return new StringSchema()._enum(List.of("AHAFO", "ASHANTI", "BONO", "BONO_EAST", "CENTRAL", "EASTERN",
+                "GREATER_ACCRA", "NORTH_EAST", "NORTHERN", "OTI", "SAVANNAH", "UPPER_EAST", "UPPER_WEST", "VOLTA",
+                "WESTERN", "WESTERN_NORTH"));
     }
 
     private Schema publicCaseSummarySchema() {

@@ -2,11 +2,15 @@ package com.souldealers.crowdtracebackend.modules.community.internal.repository;
 
 import com.souldealers.crowdtracebackend.modules.community.internal.model.Sighting;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import jakarta.persistence.LockModeType;
+
 import java.util.List;
+import java.util.Optional;
 
 public interface SightingRepository extends JpaRepository<Sighting, Long> {
 
@@ -25,4 +29,32 @@ public interface SightingRepository extends JpaRepository<Sighting, Long> {
     @Modifying(flushAutomatically = true)
     @Query(value = "DELETE FROM case_sighting_settings WHERE case_id = :caseId", nativeQuery = true)
     void deleteSettingsByCase(@Param("caseId") long caseId);
+
+    /** Unchecked first, then newest. */
+    @Query("SELECT s FROM Sighting s WHERE s.caseId = :caseId ORDER BY "
+            + "CASE WHEN s.verdict = com.souldealers.crowdtracebackend.modules.community.SightingVerdict.UNCHECKED "
+            + "THEN 0 ELSE 1 END, s.createdAt DESC, s.id DESC")
+    List<Sighting> findForReview(@Param("caseId") long caseId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT s FROM Sighting s WHERE s.id = :id AND s.caseId = :caseId")
+    Optional<Sighting> lockByIdAndCaseId(@Param("id") long id, @Param("caseId") long caseId);
+
+    boolean existsByIdAndCaseId(long id, long caseId);
+
+    /** Live photos only, in the order they were sent. */
+    @Query(value = "SELECT sp.sighting_id AS sightingId, sp.file_id AS fileId FROM sighting_photos sp "
+            + "JOIN case_files f ON f.id = sp.file_id WHERE sp.sighting_id IN (:sightingIds) "
+            + "AND f.deleted_at IS NULL ORDER BY sp.sighting_id, sp.position", nativeQuery = true)
+    List<PhotoLink> findPhotoLinks(@Param("sightingIds") List<Long> sightingIds);
+
+    @Query(value = "SELECT count(*) > 0 FROM sighting_photos WHERE sighting_id = :sightingId AND file_id = :fileId",
+            nativeQuery = true)
+    boolean hasPhoto(@Param("sightingId") long sightingId, @Param("fileId") long fileId);
+
+    interface PhotoLink {
+        long getSightingId();
+
+        long getFileId();
+    }
 }

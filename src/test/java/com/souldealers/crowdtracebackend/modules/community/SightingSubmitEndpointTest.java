@@ -20,6 +20,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
@@ -48,6 +50,7 @@ class SightingSubmitEndpointTest extends CasePostgresTestSupport {
     @Autowired private CaseRecordRepository cases;
     @Autowired private CaseFileRepository files;
     @Autowired private ApplicationEventPublisher events;
+    @Autowired private PlatformTransactionManager txManager;
 
     private String senderEmail;
     private long senderId;
@@ -103,6 +106,13 @@ class SightingSubmitEndpointTest extends CasePostgresTestSupport {
         send(liveCase, request(today.plusDays(1), "Madina", "Details", null)).andExpect(status().isBadRequest());
         send(liveCase, request(today, "Madina", "Details", null)).andExpect(status().isCreated());
         assertThat(sightings()).isEqualTo(1);
+    }
+
+    @Test
+    void aNullPhotoIdIs400() throws Exception {
+        send(liveCase, request(LAST_SEEN, "Madina", "Details", java.util.Arrays.asList(photo(senderId), null)))
+                .andExpect(status().isBadRequest());
+        assertThat(sightings()).isZero();
     }
 
     @Test
@@ -162,7 +172,8 @@ class SightingSubmitEndpointTest extends CasePostgresTestSupport {
         jdbc.update("INSERT INTO case_sighting_settings (case_id, areas_hidden) VALUES (?, true)", liveCase);
         jdbc.update("INSERT INTO case_sighting_settings (case_id, areas_hidden) VALUES (?, true)", other);
 
-        events.publishEvent(new CaseSensitiveDataPurgedEvent(liveCase));
+        new TransactionTemplate(txManager).executeWithoutResult(
+                tx -> events.publishEvent(new CaseSensitiveDataPurgedEvent(liveCase)));
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM sightings WHERE case_id = ?", Long.class, liveCase)).isZero();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM sighting_photos", Long.class)).isZero();

@@ -1742,6 +1742,23 @@
         "required" : [ "displayName", "email", "role", "token" ],
         "type" : "object"
       },
+      "MarkSightingRequest" : {
+        "properties" : {
+          "publicArea" : {
+            "description" : "Required for CREDIBLE, trimmed first; ignored for NOT_CREDIBLE",
+            "maxLength" : 60,
+            "minLength" : 1,
+            "type" : [ "string", "null" ]
+          },
+          "verdict" : {
+            "description" : "UNCHECKED is refused",
+            "enum" : [ "CREDIBLE", "NOT_CREDIBLE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "verdict" ],
+        "type" : "object"
+      },
       "ModerationDecisionApiResponse" : {
         "description" : "Moderation decision",
         "properties" : {
@@ -2871,6 +2888,111 @@
         "required" : [ "closingStatement", "expectedCaseVersion" ],
         "type" : "object"
       },
+      "SightingDetailApiResponse" : {
+        "description" : "The sighting",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SightingDetailResponse"
+          },
+          "errors" : {
+            "type" : [ "object", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "errors", "message", "success" ],
+        "type" : "object"
+      },
+      "SightingDetailList" : {
+        "items" : {
+          "$ref" : "#/components/schemas/SightingDetailResponse"
+        },
+        "type" : "array"
+      },
+      "SightingDetailListApiResponse" : {
+        "description" : "Sightings of the case",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SightingDetailList"
+          },
+          "errors" : {
+            "type" : [ "object", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "errors", "message", "success" ],
+        "type" : "object"
+      },
+      "SightingDetailResponse" : {
+        "properties" : {
+          "area" : {
+            "type" : "string"
+          },
+          "checkedAt" : {
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : "string"
+          },
+          "details" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "photoFileIds" : {
+            "description" : "In the order sent; fetch each from the sighting photo path",
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "publicArea" : {
+            "description" : "Set exactly when the verdict is CREDIBLE",
+            "type" : [ "string", "null" ]
+          },
+          "region" : {
+            "enum" : [ "AHAFO", "ASHANTI", "BONO", "BONO_EAST", "CENTRAL", "EASTERN", "GREATER_ACCRA", "NORTH_EAST", "NORTHERN", "OTI", "SAVANNAH", "UPPER_EAST", "UPPER_WEST", "VOLTA", "WESTERN", "WESTERN_NORTH" ],
+            "type" : "string"
+          },
+          "seenOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "verdict" : {
+            "enum" : [ "UNCHECKED", "CREDIBLE", "NOT_CREDIBLE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "area", "checkedAt", "createdAt", "details", "id", "photoFileIds", "publicArea", "region", "seenOn", "verdict" ],
+        "type" : "object"
+      },
+      "SightingSettingsRequest" : {
+        "properties" : {
+          "areasHidden" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "areasHidden" ],
+        "type" : "object"
+      },
       "SignUpRequest" : {
         "properties" : {
           "displayName" : {
@@ -2948,6 +3070,7 @@
             "type" : "array"
           },
           "region" : {
+            "enum" : [ "AHAFO", "ASHANTI", "BONO", "BONO_EAST", "CENTRAL", "EASTERN", "GREATER_ACCRA", "NORTH_EAST", "NORTHERN", "OTI", "SAVANNAH", "UPPER_EAST", "UPPER_WEST", "VOLTA", "WESTERN", "WESTERN_NORTH" ],
             "type" : "string"
           },
           "seenOn" : {
@@ -3698,7 +3821,7 @@
     "/api/public/cases/{caseId}/photos/{fileId}" : {
       "get" : {
         "description" : "Redirects to the photo. Only photos of approved cases are served; location, time and device metadata were removed at upload. Use this path as the image source; the redirect itself is not cacheable.",
-        "operationId" : "photo",
+        "operationId" : "photo_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "caseId",
@@ -4518,7 +4641,186 @@
         "tags" : [ "Case Follows" ]
       }
     },
+    "/api/user/cases/{caseId}/sighting-settings" : {
+      "put" : {
+        "description" : "With areasHidden true the public case shows that credible sightings exist but not where. Audited.",
+        "operationId" : "settings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "caseId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SightingSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Saved"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such approved case, sighting or photo, or the caller is not the case's reporter"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The case is no longer missing"
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "summary" : "Hide or show sighting areas publicly",
+        "tags" : [ "Sightings" ]
+      }
+    },
     "/api/user/cases/{caseId}/sightings" : {
+      "get" : {
+        "description" : "Every sighting sent to the case with its details, photo ids and verdict, unchecked first and then newest. Readable after the case is resolved. Never includes who sent it.",
+        "operationId" : "forFamily",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "caseId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SightingDetailListApiResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such approved case, sighting or photo, or the caller is not the case's reporter"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "summary" : "List the sightings of the caller's case",
+        "tags" : [ "Sightings" ]
+      },
       "post" : {
         "description" : "Sends the family of an approved, still-missing case a private sighting: when and where the caller saw the person, what they saw, and up to 3 photos uploaded beforehand with purpose SIGHTING_PHOTO. Area and details are trimmed and must be 1-80 and 1-1000 characters. seenOn must fall between the date last seen and today (Africa/Accra). Limited to 10 per hour; a rejected request does not count.",
         "operationId" : "submit_2",
@@ -4703,6 +5005,232 @@
           }
         },
         "summary" : "List own sightings of a case",
+        "tags" : [ "Sightings" ]
+      }
+    },
+    "/api/user/cases/{caseId}/sightings/{sightingId}/photos/{fileId}" : {
+      "get" : {
+        "description" : "Redirects to a signed inline link to a photo of that sighting. Sighting photos are private and never served on the public photo path. The redirect is not cacheable.",
+        "operationId" : "photo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "caseId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sightingId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "fileId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "302" : {
+            "description" : "Redirect to a signed photo URL",
+            "headers" : {
+              "Location" : {
+                "description" : "The signed photo URL",
+                "required" : true,
+                "schema" : {
+                  "format" : "uri",
+                  "type" : "string"
+                },
+                "style" : "simple"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such approved case, sighting or photo, or the caller is not the case's reporter"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          },
+          "503" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "File storage cannot issue download links"
+          }
+        },
+        "summary" : "Get a sighting photo",
+        "tags" : [ "Sightings" ]
+      }
+    },
+    "/api/user/cases/{caseId}/sightings/{sightingId}/verdict" : {
+      "put" : {
+        "description" : "Marks a sighting CREDIBLE or NOT_CREDIBLE. CREDIBLE needs a publicArea of 1-60 characters, the only place shown publicly; NOT_CREDIBLE drops it. The latest mark wins and every mark is audited. A sighting never goes back to UNCHECKED.",
+        "operationId" : "mark",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "caseId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sightingId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MarkSightingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SightingDetailApiResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "UNCHECKED, or CREDIBLE without a valid publicArea"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such approved case, sighting or photo, or the caller is not the case's reporter"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The case is no longer missing"
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "summary" : "Mark a sighting",
         "tags" : [ "Sightings" ]
       }
     },

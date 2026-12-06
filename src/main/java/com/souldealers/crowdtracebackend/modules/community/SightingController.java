@@ -1,6 +1,7 @@
 package com.souldealers.crowdtracebackend.modules.community;
 
 import com.souldealers.crowdtracebackend.modules.community.internal.SightingRateLimitGuard;
+import com.souldealers.crowdtracebackend.modules.casefile.SignedFileUrl;
 import com.souldealers.crowdtracebackend.modules.identity.RequiresRegisteredUser;
 import com.souldealers.crowdtracebackend.modules.identity.SecurityUser;
 import com.souldealers.crowdtracebackend.shared.ApiResponse;
@@ -13,12 +14,17 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import io.swagger.v3.oas.annotations.headers.Header;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,6 +38,7 @@ public class SightingController {
     private static final String PROBLEM = "#/components/schemas/ProblemDetail";
 
     private final SightingService sightingService;
+    private final SightingReviewService reviewService;
     private final SightingRateLimitGuard rateLimitGuard;
 
     @RequiresRegisteredUser
@@ -86,5 +93,95 @@ public class SightingController {
     public ApiResponse<List<OwnSightingResponse>> mine(@AuthenticationPrincipal SecurityUser principal,
                                                        @PathVariable Long caseId) {
         return ApiResponse.success(sightingService.listOwn(principal.userId(), caseId), "Sightings retrieved successfully");
+    }
+
+    private static final String NOT_THE_FAMILY = "No such approved case, sighting or photo, or the caller is not the "
+            + "case's reporter";
+
+    @RequiresRegisteredUser
+    @GetMapping("/api/user/cases/{caseId}/sightings")
+    @Operation(summary = "List the sightings of the caller's case", description = "Every sighting sent to the case "
+            + "with its details, photo ids and verdict, unchecked first and then newest. Readable after the case "
+            + "is resolved. Never includes who sent it.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "OK",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/SightingDetailListApiResponse"))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not signed in",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = NOT_THE_FAMILY,
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))})
+    public ApiResponse<List<SightingDetailResponse>> forFamily(Authentication authentication,
+                                                               @PathVariable Long caseId) {
+        return ApiResponse.success(reviewService.listForCase(authentication.getName(), caseId, Reviewer.FAMILY),
+                "Sightings retrieved successfully");
+    }
+
+    @RequiresRegisteredUser
+    @PutMapping(path = "/api/user/cases/{caseId}/sightings/{sightingId}/verdict",
+            consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Mark a sighting", description = "Marks a sighting CREDIBLE or NOT_CREDIBLE. CREDIBLE needs "
+            + "a publicArea of 1-60 characters, the only place shown publicly; NOT_CREDIBLE drops it. The latest "
+            + "mark wins and every mark is audited. A sighting never goes back to UNCHECKED.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "OK",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/SightingDetailApiResponse"))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "UNCHECKED, or "
+                    + "CREDIBLE without a valid publicArea", content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not signed in",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = NOT_THE_FAMILY,
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The case is no "
+                    + "longer missing", content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(ref = PROBLEM)))})
+    public ApiResponse<SightingDetailResponse> mark(Authentication authentication, @PathVariable Long caseId,
+                                                    @PathVariable Long sightingId,
+                                                    @Valid @RequestBody MarkSightingRequest request) {
+        return ApiResponse.success(reviewService.mark(authentication.getName(), caseId, sightingId, request,
+                Reviewer.FAMILY), "Sighting marked");
+    }
+
+    @RequiresRegisteredUser
+    @PutMapping(path = "/api/user/cases/{caseId}/sighting-settings", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Hide or show sighting areas publicly", description = "With areasHidden true the public case "
+            + "shows that credible sightings exist but not where. Audited.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204", description = "Saved"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not signed in",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = NOT_THE_FAMILY,
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The case is no "
+                    + "longer missing", content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(ref = PROBLEM)))})
+    public void settings(Authentication authentication, @PathVariable Long caseId,
+                         @Valid @RequestBody SightingSettingsRequest request) {
+        reviewService.setAreasHidden(authentication.getName(), caseId, request.areasHidden(), Reviewer.FAMILY);
+    }
+
+    @RequiresRegisteredUser
+    @GetMapping("/api/user/cases/{caseId}/sightings/{sightingId}/photos/{fileId}")
+    @Operation(summary = "Get a sighting photo", description = "Redirects to a signed inline link to a photo of that "
+            + "sighting. Sighting photos are private and never served on the public photo path. The redirect is not "
+            + "cacheable.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "302", description = "Redirect to a "
+                    + "signed photo URL", headers = @Header(name = "Location", required = true,
+                    description = "The signed photo URL", schema = @Schema(type = "string", format = "uri"))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not signed in",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = NOT_THE_FAMILY,
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "503", description = "File storage "
+                    + "cannot issue download links", content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(ref = PROBLEM)))})
+    public ResponseEntity<Void> photo(Authentication authentication, @PathVariable Long caseId,
+                                      @PathVariable Long sightingId, @PathVariable Long fileId) {
+        SignedFileUrl url = reviewService.photoUrl(authentication.getName(), caseId, sightingId, fileId,
+                Reviewer.FAMILY);
+        return ResponseEntity.status(HttpStatus.FOUND).location(url.url()).cacheControl(CacheControl.noStore())
+                .build();
     }
 }
