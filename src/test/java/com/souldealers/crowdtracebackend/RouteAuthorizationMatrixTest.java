@@ -78,6 +78,8 @@ class RouteAuthorizationMatrixTest {
             entry("POST /api/user/cases/{id}/photos", Access.REGISTERED),
             entry("POST /api/user/case-files", Access.REGISTERED),
             entry("POST /api/user/cases/{caseId}/comments", Access.REGISTERED),
+            entry("POST /api/user/cases/{caseId}/sightings", Access.REGISTERED),
+            entry("GET /api/user/cases/{caseId}/sightings/mine", Access.REGISTERED),
             entry("DELETE /api/user/cases/{caseId}/comments/{commentId}", Access.REGISTERED),
             entry("POST /api/user/comments/{commentId}/reports", Access.REGISTERED),
             entry("POST /api/user/cases/{caseId}/follow", Access.REGISTERED),

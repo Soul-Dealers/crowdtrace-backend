@@ -276,6 +276,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/user/cases/{caseId}/sightings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send a private sighting
+     * @description Sends the family of an approved, still-missing case a private sighting: when and where the caller saw the person, what they saw, and up to 3 photos uploaded beforehand with purpose SIGHTING_PHOTO. Area and details are trimmed and must be 1-80 and 1-1000 characters. seenOn must fall between the date last seen and today (Africa/Accra). Limited to 10 per hour; a rejected request does not count.
+     */
+    post: operations['submit_2'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{caseId}/sightings/mine': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List own sightings of a case
+     * @description The caller's own sightings of the case, newest first. The state is RECEIVED until the family or a moderator has checked it, then CHECKED; the verdict itself is never shown to the sender.
+     */
+    get: operations['mine'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/user/cases/{id}': {
     parameters: {
       query?: never;
@@ -2026,6 +2066,35 @@ export interface components {
       /** Format: int32 */
       resolvedReports: number;
     };
+    /** @description The sent sighting */
+    OwnSightingApiResponse: {
+      data: components['schemas']['OwnSightingResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    OwnSightingList: components['schemas']['OwnSightingResponse'][];
+    /** @description The caller's sightings of the case */
+    OwnSightingListApiResponse: {
+      data: components['schemas']['OwnSightingList'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    OwnSightingResponse: {
+      area: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      /** Format: int64 */
+      id: number;
+      /** Format: date */
+      seenOn: string;
+      /** @enum {string} */
+      state: 'RECEIVED' | 'CHECKED';
+    };
     /** @description Page metadata and content returned by list endpoints. */
     PagedResponse: {
       content?: Record<string, never>[];
@@ -2499,6 +2568,20 @@ export interface components {
       errors: Record<string, never> | null;
       message: string;
       success: boolean;
+    };
+    SubmitSightingRequest: {
+      /** @description Trimmed first */
+      area: string;
+      /** @description Trimmed first */
+      details: string;
+      /** @description The caller's own SIGHTING_PHOTO uploads; may be omitted */
+      photoFileIds?: number[];
+      region: string;
+      /**
+       * Format: date
+       * @description Between the case's last seen date and today (Africa/Accra)
+       */
+      seenOn: string;
     };
     SubmitVerificationRequest: {
       evidenceReference: string;
@@ -3537,6 +3620,162 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  submit_2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubmitSightingRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OwnSightingApiResponse'];
+        };
+      };
+      /** @description Invalid body, dates or photos */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, it was taken down, or a photo is not the caller's */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The case is no longer missing */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many sightings sent */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  mine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OwnSightingListApiResponse'];
+        };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
       400: {

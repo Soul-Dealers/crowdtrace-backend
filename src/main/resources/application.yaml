@@ -47,6 +47,7 @@ rate-limit:
     identity-otp-attempt: { limit: 5, window: 10m }
     user-case-upload: { limit: 20, window: 24h }
     user-comment-report: { limit: 10, window: 1h }
+    user-sighting: { limit: 10, window: 1h }
 
 crowdtrace:
   monitoring:

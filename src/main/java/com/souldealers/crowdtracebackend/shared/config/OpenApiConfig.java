@@ -69,6 +69,9 @@ public class OpenApiConfig {
                                 .name("Case Discussion")
                                 .description("Public comments on approved cases, and reports of abusive comments."),
                         new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Sightings")
+                                .description("Private sightings sent to a missing person's family, with photos."),
+                        new io.swagger.v3.oas.models.tags.Tag()
                                 .name("Case Follows")
                                 .description("Following cases to get notified about their updates."),
                         new io.swagger.v3.oas.models.tags.Tag()
@@ -191,6 +194,28 @@ public class OpenApiConfig {
                 .addProperties("topLevel", new IntegerSchema().format("int64")).required(List.of("topLevel")));
         schemas.put("CommentCountApiResponse", caseResponseEnvelope("Case comment count",
                 "#/components/schemas/CommentCountResponse"));
+        schemas.put("SubmitSightingRequest", new ObjectSchema()
+                .addProperties("seenOn", new StringSchema().format("date")
+                        .description("Between the case's last seen date and today (Africa/Accra)"))
+                .addProperties("region", new StringSchema())
+                .addProperties("area", new StringSchema().minLength(1).maxLength(80).description("Trimmed first"))
+                .addProperties("details", new StringSchema().minLength(1).maxLength(1000).description("Trimmed first"))
+                .addProperties("photoFileIds", new ArraySchema().items(new IntegerSchema().format("int64"))
+                        .maxItems(3).description("The caller's own SIGHTING_PHOTO uploads; may be omitted"))
+                .required(List.of("seenOn", "region", "area", "details")));
+        schemas.put("OwnSightingResponse", new ObjectSchema()
+                .addProperties("id", new IntegerSchema().format("int64"))
+                .addProperties("seenOn", new StringSchema().format("date"))
+                .addProperties("area", new StringSchema())
+                .addProperties("state", new StringSchema()._enum(List.of("RECEIVED", "CHECKED")))
+                .addProperties("createdAt", new StringSchema().format("date-time"))
+                .required(List.of("id", "seenOn", "area", "state", "createdAt")));
+        schemas.put("OwnSightingApiResponse", caseResponseEnvelope("The sent sighting",
+                "#/components/schemas/OwnSightingResponse"));
+        schemas.put("OwnSightingList", new ArraySchema()
+                .items(new Schema<>().$ref("#/components/schemas/OwnSightingResponse")));
+        schemas.put("OwnSightingListApiResponse", caseResponseEnvelope("The caller's sightings of the case",
+                "#/components/schemas/OwnSightingList"));
         schemas.put("FollowedCaseResponse", new ObjectSchema()
                 .addProperties("followedCase", new Schema<>().$ref("#/components/schemas/PublicCaseSummaryResponse"))
                 .addProperties("followedAt", new StringSchema().format("date-time"))

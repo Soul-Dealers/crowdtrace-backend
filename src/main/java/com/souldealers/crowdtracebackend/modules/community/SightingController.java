@@ -1,0 +1,90 @@
+package com.souldealers.crowdtracebackend.modules.community;
+
+import com.souldealers.crowdtracebackend.modules.community.internal.SightingRateLimitGuard;
+import com.souldealers.crowdtracebackend.modules.identity.RequiresRegisteredUser;
+import com.souldealers.crowdtracebackend.modules.identity.SecurityUser;
+import com.souldealers.crowdtracebackend.shared.ApiResponse;
+import com.souldealers.crowdtracebackend.shared.ValidationException;
+import com.souldealers.crowdtracebackend.shared.ratelimit.RateLimitDecision;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequiredArgsConstructor
+@Tag(name = "Sightings")
+public class SightingController {
+    private static final String PROBLEM = "#/components/schemas/ProblemDetail";
+
+    private final SightingService sightingService;
+    private final SightingRateLimitGuard rateLimitGuard;
+
+    @RequiresRegisteredUser
+    @PostMapping(path = "/api/user/cases/{caseId}/sightings", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Send a private sighting", description = "Sends the family of an approved, still-missing case "
+            + "a private sighting: when and where the caller saw the person, what they saw, and up to 3 photos "
+            + "uploaded beforehand with purpose SIGHTING_PHOTO. Area and details are trimmed and must be 1-80 and "
+            + "1-1000 characters. seenOn must fall between the date last seen and today (Africa/Accra). Limited to "
+            + "10 per hour; a rejected request does not count.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Created",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/OwnSightingApiResponse"))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid body, "
+                    + "dates or photos", content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not signed in",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No such "
+                    + "approved case, it was taken down, or a photo is not the caller's",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The case is no "
+                    + "longer missing", content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Too many "
+                    + "sightings sent", content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(ref = PROBLEM)))})
+    public ApiResponse<OwnSightingResponse> submit(
+            @AuthenticationPrincipal SecurityUser principal,
+            @PathVariable Long caseId,
+            @Valid @RequestBody SubmitSightingRequest request) {
+        Long userId = principal.userId();
+        RateLimitDecision reservation = rateLimitGuard.check(userId);
+        try {
+            return ApiResponse.success(sightingService.submit(caseId, userId, request), "Sighting sent");
+        } catch (ValidationException rejection) {
+            rateLimitGuard.refund(userId, reservation);
+            throw rejection;
+        }
+    }
+
+    @RequiresRegisteredUser
+    @GetMapping("/api/user/cases/{caseId}/sightings/mine")
+    @Operation(summary = "List own sightings of a case", description = "The caller's own sightings of the case, "
+            + "newest first. The state is RECEIVED until the family or a moderator has checked it, then CHECKED; "
+            + "the verdict itself is never shown to the sender.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "OK",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/OwnSightingListApiResponse"))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not signed in",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))})
+    public ApiResponse<List<OwnSightingResponse>> mine(@AuthenticationPrincipal SecurityUser principal,
+                                                       @PathVariable Long caseId) {
+        return ApiResponse.success(sightingService.listOwn(principal.userId(), caseId), "Sightings retrieved successfully");
+    }
+}
