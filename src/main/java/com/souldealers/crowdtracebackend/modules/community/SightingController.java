@@ -40,6 +40,22 @@ public class SightingController {
     private final SightingService sightingService;
     private final SightingReviewService reviewService;
     private final SightingRateLimitGuard rateLimitGuard;
+    private final PublicSightingService publicSightingService;
+
+    @GetMapping("/api/public/cases/{caseId}/sightings")
+    @Operation(summary = "Credible sightings of a case", description = "Counts of credible sightings for each of the "
+            + "last 14 days ending today (Africa/Accra), zeros included, and up to 10 recent credible sightings, "
+            + "newest seen date first. publicArea is null when the family hides areas. A case that is no longer "
+            + "missing shows zeros and no list. Never includes who sent a sighting or what they wrote.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "OK",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/PublicSightingsApiResponse"))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No approved "
+                    + "case with this id", content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(ref = PROBLEM)))})
+    public ApiResponse<PublicSightingsResponse> publicSightings(@PathVariable Long caseId) {
+        return ApiResponse.success(publicSightingService.forCase(caseId), "Sightings retrieved successfully");
+    }
 
     @RequiresRegisteredUser
     @PostMapping(path = "/api/user/cases/{caseId}/sightings", consumes = MediaType.APPLICATION_JSON_VALUE)

@@ -243,6 +243,25 @@ public class OpenApiConfig {
                 .addProperties("publicArea", new StringSchema().minLength(1).maxLength(60).nullable(true)
                         .description("Required for CREDIBLE, trimmed first; ignored for NOT_CREDIBLE"))
                 .required(List.of("verdict")));
+        schemas.put("DayCount", new ObjectSchema()
+                .addProperties("date", new StringSchema().format("date"))
+                .addProperties("count", new IntegerSchema().format("int32"))
+                .required(List.of("date", "count")));
+        schemas.put("PublicSighting", new ObjectSchema()
+                .addProperties("seenOn", new StringSchema().format("date"))
+                .addProperties("publicArea", new StringSchema().nullable(true)
+                        .description("The family's public place; null when areas are hidden"))
+                .required(List.of("seenOn")));
+        schemas.put("PublicSightingsResponse", new ObjectSchema()
+                .addProperties("last14Days", new ArraySchema()
+                        .items(new Schema<>().$ref("#/components/schemas/DayCount"))
+                        .description("Exactly 14 days ending today, zeros included"))
+                .addProperties("recent", new ArraySchema()
+                        .items(new Schema<>().$ref("#/components/schemas/PublicSighting"))
+                        .description("Credible sightings, newest seen date first, at most 10"))
+                .required(List.of("last14Days", "recent")));
+        schemas.put("PublicSightingsApiResponse", caseResponseEnvelope("Credible sightings for the case page",
+                "#/components/schemas/PublicSightingsResponse"));
         schemas.put("SightingSettingsRequest", new ObjectSchema()
                 .addProperties("areasHidden", new BooleanSchema()).required(List.of("areasHidden")));
         schemas.put("SightingSettingsResponse", new ObjectSchema()

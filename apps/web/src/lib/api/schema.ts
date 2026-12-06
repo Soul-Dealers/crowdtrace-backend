@@ -144,6 +144,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/public/cases/{caseId}/sightings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Credible sightings of a case
+     * @description Counts of credible sightings for each of the last 14 days ending today (Africa/Accra), zeros included, and up to 10 recent credible sightings, newest seen date first. publicArea is null when the family hides areas. A case that is no longer missing shows zeros and no list. Never includes who sent a sighting or what they wrote.
+     */
+    get: operations['publicSightings'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/public/home': {
     parameters: {
       query?: never;
@@ -2085,6 +2105,12 @@ export interface components {
       /** Format: int64 */
       parentCommentId?: number;
     };
+    DayCount: {
+      /** Format: int32 */
+      count: number;
+      /** Format: date */
+      date: string;
+    };
     DuplicateMatchResponse: {
       algorithmVersion: string;
       /** Format: int32 */
@@ -2446,6 +2472,25 @@ export interface components {
       recentlyFoundSafe: components['schemas']['PublicCaseSummaryResponse'][];
       recentlyMissing: components['schemas']['PublicCaseSummaryResponse'][];
       stillMissing: components['schemas']['PublicCaseSummaryResponse'][];
+    };
+    PublicSighting: {
+      /** @description The family's public place; null when areas are hidden */
+      publicArea: string | null;
+      /** Format: date */
+      seenOn: string;
+    };
+    /** @description Credible sightings for the case page */
+    PublicSightingsApiResponse: {
+      data: components['schemas']['PublicSightingsResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    PublicSightingsResponse: {
+      /** @description Exactly 14 days ending today, zeros included */
+      last14Days: components['schemas']['DayCount'][];
+      /** @description Credible sightings, newest seen date first, at most 10 */
+      recent: components['schemas']['PublicSighting'][];
     };
     /** @description Pseudonymous author: display name, avatar seed and verification badge only. */
     PublicUserResponse: {
@@ -3367,6 +3412,55 @@ export interface operations {
       };
       /** @description File storage cannot issue download links */
       503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  publicSightings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicSightingsApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No approved case with this id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };

@@ -1400,6 +1400,20 @@
         "required" : [ "body" ],
         "type" : "object"
       },
+      "DayCount" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "date" ],
+        "type" : "object"
+      },
       "DuplicateMatchResponse" : {
         "properties" : {
           "algorithmVersion" : {
@@ -2217,6 +2231,59 @@
           }
         },
         "required" : [ "featured", "foundSafeCount", "openCount", "recentlyFoundSafe", "recentlyMissing", "stillMissing" ],
+        "type" : "object"
+      },
+      "PublicSighting" : {
+        "properties" : {
+          "publicArea" : {
+            "description" : "The family's public place; null when areas are hidden",
+            "type" : [ "string", "null" ]
+          },
+          "seenOn" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "publicArea", "seenOn" ],
+        "type" : "object"
+      },
+      "PublicSightingsApiResponse" : {
+        "description" : "Credible sightings for the case page",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PublicSightingsResponse"
+          },
+          "errors" : {
+            "type" : [ "object", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "errors", "message", "success" ],
+        "type" : "object"
+      },
+      "PublicSightingsResponse" : {
+        "properties" : {
+          "last14Days" : {
+            "description" : "Exactly 14 days ending today, zeros included",
+            "items" : {
+              "$ref" : "#/components/schemas/DayCount"
+            },
+            "type" : "array"
+          },
+          "recent" : {
+            "description" : "Credible sightings, newest seen date first, at most 10",
+            "items" : {
+              "$ref" : "#/components/schemas/PublicSighting"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "last14Days", "recent" ],
         "type" : "object"
       },
       "PublicUserResponse" : {
@@ -4001,6 +4068,66 @@
         "security" : [ ],
         "summary" : "Get a public case photo",
         "tags" : [ "Public Cases" ]
+      }
+    },
+    "/api/public/cases/{caseId}/sightings" : {
+      "get" : {
+        "description" : "Counts of credible sightings for each of the last 14 days ending today (Africa/Accra), zeros included, and up to 10 recent credible sightings, newest seen date first. publicArea is null when the family hides areas. A case that is no longer missing shows zeros and no list. Never includes who sent a sighting or what they wrote.",
+        "operationId" : "publicSightings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "caseId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicSightingsApiResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No approved case with this id"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "security" : [ ],
+        "summary" : "Credible sightings of a case",
+        "tags" : [ "Sightings" ]
       }
     },
     "/api/public/home" : {
