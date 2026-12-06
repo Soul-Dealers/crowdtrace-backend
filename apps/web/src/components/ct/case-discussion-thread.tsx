@@ -63,7 +63,8 @@ export function CommentComposer({
     const el = field.current;
     if (!el) return;
     el.style.height = 'auto';
-    if (draft) el.style.height = `${el.scrollHeight}px`;
+    // scrollHeight leaves out the border, which border-box height includes.
+    if (draft) el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
   }, [draft]);
 
   function submit(e: React.FormEvent) {
@@ -99,7 +100,7 @@ export function CommentComposer({
           readOnly={post.isPending}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={placeholder}
-          className="block max-h-40 w-full resize-none overflow-y-auto border-b border-border bg-transparent py-1.5 text-sm leading-5 placeholder:truncate placeholder:text-text-subtle read-only:opacity-60 focus-visible:border-foreground focus-visible:outline-none"
+          className="block max-h-40 w-full resize-none overflow-y-auto rounded-3xl border border-border bg-black px-4 py-2 text-sm leading-5 placeholder:truncate placeholder:text-text-subtle read-only:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
         />
         {post.isError && (
           <p role="alert" className="text-sm text-destructive">
