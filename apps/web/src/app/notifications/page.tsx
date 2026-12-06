@@ -49,7 +49,7 @@ function Notifications() {
   const query = useNotifications();
   const items = query.data?.pages.flatMap((page) => page.content ?? []) ?? [];
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-2xl space-y-5">
       <header>
         <h1 className="text-2xl font-semibold sm:text-3xl">Notifications</h1>
         <p className="mt-1 text-sm text-muted-foreground">Comments on your cases, replies to your conversations, and status changes on cases you follow.</p>

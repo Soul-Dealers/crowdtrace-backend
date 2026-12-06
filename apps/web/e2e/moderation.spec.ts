@@ -53,6 +53,11 @@ test('a reported comment removed by a moderator shows as a placeholder and tells
 
   await reporter.goto('/notifications');
   await expect(reporter.getByText('A comment you reported was removed').first()).toBeVisible();
+  // The list is a readable column centred in the page, not stretched across it.
+  const list = (await reporter.locator('main ul').first().boundingBox())!;
+  const main = (await reporter.locator('main').boundingBox())!;
+  expect(list.width).toBeLessThanOrEqual(672);
+  expect(Math.abs(list.x + list.width / 2 - (main.x + main.width / 2))).toBeLessThanOrEqual(2);
 });
 
 test('a moderator whose comment was already handled sees why it vanished', async ({ browser }) => {
