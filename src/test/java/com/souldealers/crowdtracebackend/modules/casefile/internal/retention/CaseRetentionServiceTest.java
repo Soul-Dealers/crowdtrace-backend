@@ -194,6 +194,19 @@ class CaseRetentionServiceTest extends CasePostgresTestSupport {
     }
 
     @Test
+    void runRemovesSightingPhotoObjectsToo() {
+        long id = seed.resolved(CaseStatus.CLOSED, NOW.minusYears(2));
+        long sighting = seed.file(id, CaseFilePurpose.SIGHTING_PHOTO);
+        storage.store(key(sighting));
+
+        RetentionRunCounts result = run();
+
+        assertThat(result.objectsDeleted()).isEqualTo(1);
+        assertThat(storage.contains(key(sighting))).isFalse();
+        assertThat(seed.fileRow(sighting).get("storage_deleted_at")).isNotNull();
+    }
+
+    @Test
     void countsSoFarSurviveAnEscapedException() {
         long id = seed.resolved(CaseStatus.CLOSED, NOW.minusYears(2));
         doThrow(new IllegalStateException("database down")).when(files)

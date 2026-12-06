@@ -79,6 +79,11 @@ public class CaseFileAccessServiceImpl implements CaseFileAccessService {
         return url;
     }
 
+    /** Inline link for the family reading a sighting photo; same lifetime as a reviewer link. */
+    public SignedFileUrl signForFamily(CaseFile file) {
+        return sign(file, REVIEWER_TTL, true);
+    }
+
     @Override
     public boolean signedAccessAvailable() {
         return signer != null;

@@ -28,6 +28,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class CaseRetentionServiceImpl implements CaseRetentionService {
+    private static final List<CaseFilePurpose> PRIVATE_PURPOSES = List.of(CaseFilePurpose.REPORT,
+            CaseFilePurpose.SIGHTING_PHOTO);
     private static final Logger log = LoggerFactory.getLogger(CaseRetentionServiceImpl.class);
 
     private final CaseRecordRepository caseRepository;
@@ -52,10 +54,11 @@ public class CaseRetentionServiceImpl implements CaseRetentionService {
                 log.warn("Retention cleanup failed for case {}: {}", id, e.getClass().getName());
             }
         }
-        for (CaseFile file : fileRepository.findByPurposeAndDeletedAtIsNotNullAndStorageDeletedAtIsNull(
-                CaseFilePurpose.REPORT)) {
+        List<CaseFile> pendingRemoval = PRIVATE_PURPOSES.stream().flatMap(purpose -> fileRepository
+                .findByPurposeAndDeletedAtIsNotNullAndStorageDeletedAtIsNull(purpose).stream()).toList();
+        for (CaseFile file : pendingRemoval) {
             try {
-                storage.delete(StorageKey.parse(file.getStorageKey(), CaseFilePurpose.REPORT));
+                storage.delete(StorageKey.parse(file.getStorageKey(), file.getPurpose()));
                 fileRepository.markStorageDeleted(file.getId(), LocalDateTime.now(clock));
                 counts.objectDeleted();
             } catch (Exception e) {
@@ -73,8 +76,8 @@ public class CaseRetentionServiceImpl implements CaseRetentionService {
                 .map(row -> new RetentionDueCase(row.getCaseId(), RetentionReason.valueOf(row.getReason()),
                         row.getDueSince(), row.getHasDetails(), row.getReportFiles()))
                 .toList();
-        long pending = fileRepository.countByPurposeAndDeletedAtIsNotNullAndStorageDeletedAtIsNull(
-                CaseFilePurpose.REPORT);
+        long pending = PRIVATE_PURPOSES.stream()
+                .mapToLong(fileRepository::countByPurposeAndDeletedAtIsNotNullAndStorageDeletedAtIsNull).sum();
         return new RetentionPreview(new RetentionCutoffsView(cutoffs.resolvedBefore(), cutoffs.takenDownBefore(),
                 cutoffs.rejectedBefore()), due, Math.toIntExact(pending));
     }

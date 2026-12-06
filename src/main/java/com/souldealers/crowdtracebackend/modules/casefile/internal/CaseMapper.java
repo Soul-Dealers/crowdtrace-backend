@@ -1,5 +1,6 @@
 package com.souldealers.crowdtracebackend.modules.casefile.internal;
 
+import com.souldealers.crowdtracebackend.modules.casefile.CaseFilePurpose;
 import com.souldealers.crowdtracebackend.modules.casefile.AdminCaseResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.AdminCaseSummaryResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseConsentResponse;
@@ -67,7 +68,9 @@ final class CaseMapper {
                 c.getClothing(), c.getCircumstances(), c.getPublicContactNumber(), c.getReviewStatus(), c.getCaseStatus(),
                 c.getClosingStatement(), c.isPriorityMinor(), c.isDuplicateFlag(), c.getVersion(), c.getSubmittedAt(),
                 c.getApprovedAt(), c.getResolvedAt(), c.getClosedAt(), toSensitive(d),
-                liveFiles.stream().map(CaseMapper::toFileMetadata).toList(),
+                // Sighting photos belong to the sighting review, not the case evidence.
+                liveFiles.stream().filter(f -> f.getPurpose() != CaseFilePurpose.SIGHTING_PHOTO)
+                        .map(CaseMapper::toFileMetadata).toList(),
                 consents.stream().map(consent -> new CaseConsentResponse(consent.getConsentType(), consent.getConsentVersion(),
                         consent.getSource(), consent.getAcceptedAt())).toList(), c.getTakedownReason(), c.getTakenDownBy(),
                 c.getTakenDownAt(), feature);

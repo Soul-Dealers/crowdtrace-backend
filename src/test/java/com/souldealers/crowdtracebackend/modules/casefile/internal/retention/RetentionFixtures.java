@@ -72,7 +72,7 @@ record RetentionFixtures(JdbcTemplate jdbc, CaseRecordRepository cases, LocalDat
                     size_bytes, checksum_sha256, uploaded_at, attached_at)
                 VALUES (?, (SELECT reporter_id FROM cases WHERE id = ?), ?, ?, ?, 'application/pdf', 10, ?, ?, ?)
                 RETURNING id""", Long.class, caseId, caseId, purpose.name(),
-                purpose == CaseFilePurpose.REPORT ? "PRIVATE" : "PUBLIC", StorageKey.generate(purpose).value(),
+                purpose.visibility().name(), StorageKey.generate(purpose).value(),
                 "a".repeat(64), now.minusYears(3), now.minusYears(3));
     }
 

@@ -13,7 +13,9 @@ import com.souldealers.crowdtracebackend.modules.casefile.PublicCaseSummaryRespo
 import com.souldealers.crowdtracebackend.modules.casefile.ReporterCaseResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.ReporterCaseSummaryResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.ModerationCaseRef;
+import com.souldealers.crowdtracebackend.modules.casefile.CaseStatus;
 import com.souldealers.crowdtracebackend.modules.casefile.ReviewStatus;
+import com.souldealers.crowdtracebackend.modules.casefile.SightingCaseView;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.model.CaseRecord;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseConsentRepository;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseDuplicateMatchRepository;
@@ -80,6 +82,26 @@ public class CaseQueryServiceImpl implements CaseQueryService {
     @Transactional(propagation = Propagation.MANDATORY)
     public boolean lockPublicCase(Long caseId) {
         return caseRepository.findSharedByIdAndReviewStatus(caseId, ReviewStatus.APPROVED).isPresent();
+    }
+
+    @Override
+    public Optional<SightingCaseView> findSightingCase(Long caseId) {
+        return caseRepository.findById(caseId).flatMap(CaseQueryServiceImpl::toSightingView);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<SightingCaseView> lockSightingCase(Long caseId) {
+        return caseRepository.findSharedById(caseId).flatMap(CaseQueryServiceImpl::toSightingView);
+    }
+
+    private static Optional<SightingCaseView> toSightingView(CaseRecord c) {
+        if (c.getApprovedAt() == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new SightingCaseView(c.getId(), c.getReporterId(),
+                c.getReviewStatus() == ReviewStatus.APPROVED && c.getCaseStatus() == CaseStatus.MISSING,
+                c.getLastSeenDate()));
     }
 
     @Override
