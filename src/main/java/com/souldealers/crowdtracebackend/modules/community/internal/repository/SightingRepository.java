@@ -9,6 +9,9 @@ import org.springframework.data.repository.query.Param;
 
 import jakarta.persistence.LockModeType;
 
+import org.springframework.data.domain.Limit;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,6 +42,18 @@ public interface SightingRepository extends JpaRepository<Sighting, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT s FROM Sighting s WHERE s.id = :id AND s.caseId = :caseId")
     Optional<Sighting> lockByIdAndCaseId(@Param("id") long id, @Param("caseId") long caseId);
+
+    /** The moderator queue: unchecked sightings, oldest first, from the start. */
+    @Query("SELECT s FROM Sighting s WHERE s.verdict = "
+            + "com.souldealers.crowdtracebackend.modules.community.SightingVerdict.UNCHECKED "
+            + "ORDER BY s.createdAt, s.id")
+    List<Sighting> findUncheckedFirst(Limit limit);
+
+    @Query("SELECT s FROM Sighting s WHERE s.verdict = "
+            + "com.souldealers.crowdtracebackend.modules.community.SightingVerdict.UNCHECKED "
+            + "AND (s.createdAt > :createdAt OR (s.createdAt = :createdAt AND s.id > :id)) "
+            + "ORDER BY s.createdAt, s.id")
+    List<Sighting> findUncheckedAfter(@Param("createdAt") LocalDateTime createdAt, @Param("id") long id, Limit limit);
 
     boolean existsByIdAndCaseId(long id, long caseId);
 

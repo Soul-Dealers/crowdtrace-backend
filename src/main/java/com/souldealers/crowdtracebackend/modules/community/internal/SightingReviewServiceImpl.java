@@ -7,6 +7,7 @@ import com.souldealers.crowdtracebackend.modules.casefile.SignedFileUrl;
 import com.souldealers.crowdtracebackend.modules.community.MarkSightingRequest;
 import com.souldealers.crowdtracebackend.modules.community.Reviewer;
 import com.souldealers.crowdtracebackend.modules.community.SightingDetailResponse;
+import com.souldealers.crowdtracebackend.modules.community.SightingQueueItem;
 import com.souldealers.crowdtracebackend.modules.community.SightingReviewService;
 import com.souldealers.crowdtracebackend.modules.community.SightingVerdict;
 import com.souldealers.crowdtracebackend.modules.community.SightingVerdictOverriddenEvent;
@@ -17,12 +18,15 @@ import com.souldealers.crowdtracebackend.modules.community.internal.repository.S
 import com.souldealers.crowdtracebackend.modules.identity.ActorLookup;
 import com.souldealers.crowdtracebackend.modules.identity.ActorView;
 import com.souldealers.crowdtracebackend.shared.ConflictException;
+import com.souldealers.crowdtracebackend.shared.CursorResponse;
+import com.souldealers.crowdtracebackend.shared.SeekCursor;
 import com.souldealers.crowdtracebackend.shared.NotFoundException;
 import com.souldealers.crowdtracebackend.shared.ValidationException;
 import com.souldealers.crowdtracebackend.shared.audit.AuditActor;
 import com.souldealers.crowdtracebackend.shared.audit.AuditActorRole;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +46,7 @@ import static com.souldealers.crowdtracebackend.shared.CustomMessages.CASE_NOT_F
 @RequiredArgsConstructor
 class SightingReviewServiceImpl implements SightingReviewService {
     static final int MAX_PUBLIC_AREA = 60;
+    static final int MAX_QUEUE_SIZE = 50;
     private static final String SIGHTING_NOT_FOUND = "Sighting not found";
 
     private final ActorLookup actorLookup;
@@ -119,11 +124,58 @@ class SightingReviewServiceImpl implements SightingReviewService {
 
     @Override
     @Transactional(readOnly = true)
-    public SignedFileUrl photoUrl(String actorEmail, long caseId, long sightingId, long fileId, Reviewer as) {
+    public CursorResponse<SightingQueueItem> queue(String cursor, int size) {
+        if (size < 1 || size > MAX_QUEUE_SIZE) {
+            throw new ValidationException("size must be between 1 and " + MAX_QUEUE_SIZE);
+        }
+        SeekCursor from = cursor == null ? null : SeekCursor.decode(cursor);
+        List<SightingQueueItem> items = new ArrayList<>();
+        // Sightings on frozen cases stay UNCHECKED forever, so keep reading past them until the page is full.
+        while (items.size() <= size) {
+            Limit limit = Limit.of(size + 1);
+            List<Sighting> batch = from == null ? sightings.findUncheckedFirst(limit)
+                    : sightings.findUncheckedAfter(from.createdAt(), from.id(), limit);
+            if (batch.isEmpty()) {
+                break;
+            }
+            Map<Long, String> names = caseQueryService.getOpenSightingCaseNames(
+                    batch.stream().map(Sighting::getCaseId).distinct().toList());
+            for (Sighting s : batch) {
+                if (names.containsKey(s.getCaseId())) {
+                    items.add(new SightingQueueItem(s.getId(), s.getCaseId(), names.get(s.getCaseId()), s.getSeenOn(),
+                            s.getRegion(), s.getArea(), s.getCreatedAt()));
+                }
+            }
+            Sighting last = batch.getLast();
+            from = new SeekCursor(last.getCreatedAt(), last.getId());
+            if (batch.size() < size + 1) {
+                break;
+            }
+        }
+        boolean hasNext = items.size() > size;
+        List<SightingQueueItem> page = hasNext ? List.copyOf(items.subList(0, size)) : items;
+        String next = hasNext ? new SeekCursor(page.getLast().createdAt(), page.getLast().id()).encode() : null;
+        return new CursorResponse<>(page, size, hasNext, next);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void requireSightingPhoto(String actorEmail, long caseId, long sightingId, long fileId, Reviewer as) {
         requireAccess(actorEmail, caseId, as, false);
+        requirePhotoOf(caseId, sightingId, fileId);
+    }
+
+    private void requirePhotoOf(long caseId, long sightingId, long fileId) {
         if (!sightings.existsByIdAndCaseId(sightingId, caseId) || !sightings.hasPhoto(sightingId, fileId)) {
             throw new NotFoundException("File not found");
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SignedFileUrl photoUrl(String actorEmail, long caseId, long sightingId, long fileId, Reviewer as) {
+        requireAccess(actorEmail, caseId, as, false);
+        requirePhotoOf(caseId, sightingId, fileId);
         return sightingFiles.familyPhotoUrl(caseId, fileId);
     }
 

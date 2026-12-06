@@ -249,6 +249,18 @@ public class OpenApiConfig {
                 .addProperties("areasHidden", new BooleanSchema()).required(List.of("areasHidden")));
         schemas.put("SightingSettingsApiResponse", caseResponseEnvelope("The sighting settings",
                 "#/components/schemas/SightingSettingsResponse"));
+        schemas.put("SightingQueueItem", new ObjectSchema()
+                .addProperties("id", new IntegerSchema().format("int64"))
+                .addProperties("caseId", new IntegerSchema().format("int64"))
+                .addProperties("caseFullName", new StringSchema())
+                .addProperties("seenOn", new StringSchema().format("date"))
+                .addProperties("region", regionSchema())
+                .addProperties("area", new StringSchema())
+                .addProperties("createdAt", new StringSchema().format("date-time"))
+                .required(List.of("id", "caseId", "caseFullName", "seenOn", "region", "area", "createdAt")));
+        schemas.put("SightingQueueCursorResponse", cursorSchema("#/components/schemas/SightingQueueItem"));
+        schemas.put("SightingQueueListApiResponse", caseResponseEnvelope("Unchecked sightings cursor page",
+                "#/components/schemas/SightingQueueCursorResponse"));
         schemas.put("FollowedCaseResponse", new ObjectSchema()
                 .addProperties("followedCase", new Schema<>().$ref("#/components/schemas/PublicCaseSummaryResponse"))
                 .addProperties("followedAt", new StringSchema().format("date-time"))
@@ -515,7 +527,7 @@ public class OpenApiConfig {
                 .description("Ids only; load the case or comment for details.")
                 .addProperties("id", new IntegerSchema().format("int64"))
                 .addProperties("type", new StringSchema()._enum(List.of("NEW_COMMENT", "COMMENT_REPLY", "CASE_STATUS_CHANGED",
-                        "COMMENT_REMOVED")))
+                        "COMMENT_REMOVED", "NEW_SIGHTING", "SIGHTING_VERDICT_CHANGED")))
                 .addProperties("caseId", new IntegerSchema().format("int64"))
                 .addProperties("commentId", new JsonSchema().types(new LinkedHashSet<>(List.of("integer", "null")))
                         .format("int64").description("Set for NEW_COMMENT and COMMENT_REPLY only"))

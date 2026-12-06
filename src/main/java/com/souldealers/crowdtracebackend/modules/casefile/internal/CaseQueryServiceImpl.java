@@ -95,6 +95,17 @@ public class CaseQueryServiceImpl implements CaseQueryService {
         return caseRepository.findSharedById(caseId).flatMap(CaseQueryServiceImpl::toSightingView);
     }
 
+    @Override
+    @RequiresModerator
+    public Map<Long, String> getOpenSightingCaseNames(Collection<Long> caseIds) {
+        if (caseIds.isEmpty()) {
+            return Map.of();
+        }
+        return caseRepository.findAllById(caseIds).stream()
+                .filter(c -> toSightingView(c).filter(SightingCaseView::open).isPresent())
+                .collect(Collectors.toMap(CaseRecord::getId, CaseRecord::getFullName));
+    }
+
     private static Optional<SightingCaseView> toSightingView(CaseRecord c) {
         if (c.getApprovedAt() == null) {
             return Optional.empty();

@@ -65,6 +65,20 @@ class InAppNotificationServiceImpl implements InAppNotifications {
     }
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void notifyNewSighting(String eventId, long recipientId, long caseId) {
+        notifications.insertIfAbsent(eventId, recipientId, caseId, NotificationType.NEW_SIGHTING.name(), null, null,
+                now());
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void notifySightingVerdictChanged(String eventId, long recipientId, long caseId) {
+        notifications.insertIfAbsent(eventId, recipientId, caseId, NotificationType.SIGHTING_VERDICT_CHANGED.name(),
+                null, null, now());
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public CursorResponse<InAppNotificationResponse> listOwn(Long userId, String token, int size) {
         if (size < 1 || size > MAX_PAGE_SIZE) {
