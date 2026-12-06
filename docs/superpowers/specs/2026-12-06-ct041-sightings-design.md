@@ -9,7 +9,9 @@ the family or a moderator has checked it.
 ## Goals
 
 - A signed-in user reports a sighting on a public, missing case: the date they saw the person, the region, a short
-  area ("Adum, Kumasi"), and what they saw.
+  area ("Adum, Kumasi"), what they saw, and up to 3 photos.
+- Sighting photos are private for good: only the family, moderators and super admins see them, even after the sighting
+  is marked credible. They may show bystanders or where the person is staying.
 - A sighting is private when it arrives. Only the case's reporter (the family), moderators and super admins can read
   it. The person who sent it sees only whether each of their sightings is **received** or **checked**, never the
   verdict or the public area (Edem's call: a verdict tells a stranger something about the case that isn't public, and
@@ -29,7 +31,7 @@ the family or a moderator has checked it.
 ## Non-goals
 
 - A map, GPS or exact coordinates.
-- Photos in a sighting.
+- Photos in comments. Comments are public the moment they are posted; a photo there would skip the check.
 - Sending sightings to the police. The family takes it from there, outside the app.
 - Contacting the sender through the app.
 - Sightings from signed-out visitors.
@@ -40,6 +42,7 @@ the family or a moderator has checked it.
 - Anything a sender wrote shown publicly before a check.
 - The sender's identity, or the details text, ever shown publicly.
 - An exact address on the public page.
+- A sighting photo reachable by anyone but the family, moderators and super admins.
 
 ## Constraints
 
@@ -70,6 +73,19 @@ Edem picked the public-visibility option "counts plus a rough area and date", wi
   verdict (UNCHECKED, CREDIBLE, NOT_CREDIBLE), public_area (≤ 60, set when credible), checked_by, checked_at,
   created_at.
 - `case_sighting_settings`: case_id (PK), areas_hidden. No row means areas are shown.
+- `sighting_photos`: sighting_id, file_id (a casefile file), position.
+
+### Photos
+
+Reuse the case file pipeline: upload, then attach.
+- A new file purpose `SIGHTING_PHOTO`, private, under its own storage prefix. The sender uploads through the existing
+  `POST /api/user/case-files` (same size, type checks, metadata stripping and upload rate limit as case photos).
+- Sending the sighting names up to 3 uploaded file ids. community asks casefile, through a new public method, to
+  attach them to the case. Only the uploader's own unattached `SIGHTING_PHOTO` files are accepted.
+- Because the files are attached to the case, retention deletes them with the case like any case file.
+- Viewing: community checks the caller may read the case's sightings, then asks casefile for a short-lived signed URL.
+  The public photo endpoint never serves `SIGHTING_PHOTO` files.
+- Photos stay viewable to the family and moderators after the case freezes, like the sighting text.
 - Indexes for: credible sightings of a case by seen_on; unchecked sightings oldest first; a case's sightings; a
   sender's sightings.
 
@@ -96,7 +112,9 @@ Edem picked the public-visibility option "counts plus a rough area and date", wi
 
 - `POST /api/user/cases/{caseId}/sightings`: send a sighting.
 - `GET /api/user/sightings?caseId=`: the caller's own sightings, each RECEIVED or CHECKED.
-- `GET /api/user/cases/{caseId}/sightings`: the family's view of all sightings on their case.
+- `GET /api/user/cases/{caseId}/sightings`: the family's view of all sightings on their case, with photo ids.
+- `GET /api/user/cases/{caseId}/sightings/{id}/photos/{fileId}`: redirect to a signed URL, for the family; plus an
+  admin equivalent.
 - `PUT /api/user/cases/{caseId}/sightings/{id}/verdict` `{verdict, publicArea}`: the family marks one.
 - `PUT /api/user/cases/{caseId}/sighting-settings` `{areasHidden}`: the family hides or shows areas.
 - `GET /api/v1/admin/sightings?verdict=UNCHECKED`: moderator queue; plus admin equivalents of marking and hiding.
@@ -111,7 +129,8 @@ In-app types to the case's reporter, ids only, like `NEW_COMMENT`:
 
 ### Web
 
-- Case page (missing cases): an "I saw them" button by the contact card opens a short form. Signed-out visitors go to
+- Case page (missing cases): an "I saw them" button by the contact card opens a short form, with an optional photo
+  picker (up to 3). Signed-out visitors go to
   login. After sending, the sender sees "Thanks — the family and moderators will check it" and their own sightings'
   states.
 - The rail's Sightings panel shows the real bars and the credible list (dates only when areas are hidden).
@@ -122,9 +141,10 @@ In-app types to the case's reporter, ids only, like `NEW_COMMENT`:
 ### Tests
 
 - E2E: a user sends a sighting, it is not public, the family marks it credible with an edited area, and the bars and
-  list show it; a moderator marks one from the queue; a moderator overrules the family and the family is told; hidden
+  list show it, but its photo is never public; a moderator marks one from the queue; a moderator overrules the family and the family is told; hidden
   areas show dates only; the sender sees "Checked" but not the verdict.
-- Backend: who can read and mark (route matrix and 404 for strangers), validation and dates, audit rows, rate limit,
+- Backend: who can read and mark (route matrix and 404 for strangers), sighting photos refused by the public photo
+  endpoint and to strangers, only the sender's own unattached photos attach, validation and dates, audit rows, rate limit,
   verdict changes, retention deletion, OpenAPI contract.
 
 ## Left to the builder
