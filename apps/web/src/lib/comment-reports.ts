@@ -60,13 +60,20 @@ export function notificationText(n: Notification, caseName: string): string {
       return `New comment on your case: ${caseName}`;
     case 'COMMENT_REMOVED':
       return 'A comment you reported was removed';
+    case 'NEW_SIGHTING':
+      return 'Someone reported a sighting on your case';
+    case 'SIGHTING_VERDICT_CHANGED':
+      return 'A moderator changed a sighting check on your case';
     default:
       return `${caseName} was marked ${STATUS[n.caseStatus ?? ''] ?? 'updated'}`;
   }
 }
 
+/** Sighting notices go to the family's own case page, where sightings are checked; the rest to the public case. */
 export function notificationHref(n: Notification): string {
-  return `/cases/${n.caseId}`;
+  return n.type === 'NEW_SIGHTING' || n.type === 'SIGHTING_VERDICT_CHANGED'
+    ? `/my/cases/${n.caseId}#sightings`
+    : `/cases/${n.caseId}`;
 }
 
 /** Resolves to the text to show the reporter; rejects with a message ready to display. */

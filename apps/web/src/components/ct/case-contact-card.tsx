@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy, Link2, Phone, Plus } from 'lucide-react';
+import { Check, Copy, Eye, Link2, Phone, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { formatPhone } from '@/lib/case-display';
 import { cn } from '@/lib/utils';
@@ -22,7 +22,7 @@ function useFlash() {
 }
 
 /** The family's public contact number with call / copy / share / follow actions. */
-export function CaseContactCard({ phone, gender, sharePath, following, followBusy, onFollow, className }: {
+export function CaseContactCard({ phone, gender, sharePath, following, followBusy, onFollow, onSaw, className }: {
   phone: string;
   gender: keyof typeof pronoun;
   /** Path of the public case page; the full link is built on click so server and client render the same markup. */
@@ -31,6 +31,8 @@ export function CaseContactCard({ phone, gender, sharePath, following, followBus
   following?: boolean;
   followBusy?: boolean;
   onFollow?: () => void;
+  /** Opens the private sighting form; omitted where sightings can't be sent. */
+  onSaw?: () => void;
   className?: string;
 }) {
   const { flashed, copy } = useFlash();
@@ -60,6 +62,12 @@ export function CaseContactCard({ phone, gender, sharePath, following, followBus
             className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black px-3 py-1.5 text-sm font-semibold">
             Copy Link {icon('link', Link2)}
           </button>
+          {onSaw && (
+            <button type="button" onClick={onSaw}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black px-3 py-1.5 text-sm font-semibold">
+              I saw them <Eye />
+            </button>
+          )}
         </div>
         <p className="text-xs text-[#e9b9a1]/80">
           This number belongs to the family or a contact they chose. It is not the family’s private account.

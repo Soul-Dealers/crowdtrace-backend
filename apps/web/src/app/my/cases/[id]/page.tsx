@@ -4,14 +4,32 @@ import { useQuery } from '@tanstack/react-query';
 import { MessagesSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { DetailList } from '@/components/app/detail-list';
 import { FormMessage } from '@/components/app/form';
 import { LifecycleActions } from '@/components/app/lifecycle-actions';
 import { RequireAuth } from '@/components/app/require-auth';
+import { SightingReviewList } from '@/components/app/sighting-review-list';
 import { StatusBadge } from '@/components/app/status-badge';
+import { Panel } from '@/components/ct/panel';
 import { buttonVariants } from '@/components/ui/button';
 import { api, unwrap, type Schemas } from '@/lib/api/client';
 import { formatDate, humanize } from '@/lib/enums';
+
+/** Sightings sent to the family's case; a sighting notification links here with #sightings. */
+function Sightings({ caseId, missing }: { caseId: number; missing: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.location.hash === '#sightings') ref.current?.scrollIntoView({ block: 'start' });
+  }, []);
+  return (
+    <div ref={ref} id="sightings" className="scroll-mt-4">
+      <Panel title="Sightings" meta="Only you and moderators see these">
+        <SightingReviewList caseId={caseId} as="family" readOnly={!missing} />
+      </Panel>
+    </div>
+  );
+}
 
 function ReporterCase({ id }: { id: number }) {
   const queryKey = ['reporter-case', id];
@@ -62,6 +80,7 @@ function ReporterCase({ id }: { id: number }) {
       {c.reviewStatus === 'APPROVED' && (
         <LifecycleActions caseId={c.id!} version={c.version!} as="reporter" queryKey={queryKey} />
       )}
+      {c.reviewStatus === 'APPROVED' && <Sightings caseId={c.id!} missing={c.caseStatus === 'MISSING'} />}
     </div>
   );
 }

@@ -105,4 +105,21 @@ describe('notifications', () => {
       ),
     ).toBe('Kofi was marked found safe');
   });
+
+  it('sends the family to their case page for sighting notices', () => {
+    const base = {
+      id: 9,
+      caseId: 42,
+      commentId: null,
+      caseStatus: null,
+      read: false,
+      createdAt: '2026-11-18T10:00:00',
+    };
+    const added = { ...base, type: 'NEW_SIGHTING' as const };
+    const changed = { ...base, type: 'SIGHTING_VERDICT_CHANGED' as const };
+    expect(notificationText(added, 'Kofi')).toBe('Someone reported a sighting on your case');
+    expect(notificationText(changed, 'Kofi')).toBe('A moderator changed a sighting check on your case');
+    expect(notificationHref(added)).toBe('/my/cases/42#sightings');
+    expect(notificationHref(changed)).toBe('/my/cases/42#sightings');
+  });
 });
