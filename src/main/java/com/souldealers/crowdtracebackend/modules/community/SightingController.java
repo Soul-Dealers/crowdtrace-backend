@@ -14,7 +14,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import io.swagger.v3.oas.annotations.headers.Header;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -196,14 +195,13 @@ public class SightingController {
     }
 
     @RequiresRegisteredUser
-    @GetMapping("/api/user/cases/{caseId}/sightings/{sightingId}/photos/{fileId}")
-    @Operation(summary = "Get a sighting photo", description = "Redirects to a signed inline link to a photo of that "
-            + "sighting. Sighting photos are private and never served on the public photo path. The redirect is not "
-            + "cacheable.")
+    @GetMapping("/api/user/cases/{caseId}/sightings/{sightingId}/photos/{fileId}/url")
+    @Operation(summary = "Get a link to a sighting photo", description = "Returns a signed inline link to a photo of "
+            + "that sighting, valid for one minute. Sighting photos are private and never served on the public photo "
+            + "path. Responses are not cacheable.")
     @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "302", description = "Redirect to a "
-                    + "signed photo URL", headers = @Header(name = "Location", required = true,
-                    description = "The signed photo URL", schema = @Schema(type = "string", format = "uri"))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "OK",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/SignedFileUrlApiResponse"))),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not signed in",
                     content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = NOT_THE_FAMILY,
@@ -211,11 +209,11 @@ public class SightingController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "503", description = "File storage "
                     + "cannot issue download links", content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(ref = PROBLEM)))})
-    public ResponseEntity<Void> photo(Authentication authentication, @PathVariable Long caseId,
-                                      @PathVariable Long sightingId, @PathVariable Long fileId) {
+    public ResponseEntity<ApiResponse<SignedFileUrl>> photoUrl(Authentication authentication,
+            @PathVariable Long caseId, @PathVariable Long sightingId, @PathVariable Long fileId) {
         SignedFileUrl url = reviewService.photoUrl(authentication.getName(), caseId, sightingId, fileId,
                 Reviewer.FAMILY);
-        return ResponseEntity.status(HttpStatus.FOUND).location(url.url()).cacheControl(CacheControl.noStore())
-                .build();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.success(url, "Photo link issued"));
     }
 }

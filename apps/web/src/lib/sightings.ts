@@ -1,7 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
-import { api, API_URL, ApiError, errorMessage, unwrap, uploadCaseFile, type Schemas } from '@/lib/api/client';
-import { getToken, useSession } from '@/lib/auth';
+import { api, ApiError, errorMessage, unwrap, uploadCaseFile, type Schemas } from '@/lib/api/client';
+import { useSession } from '@/lib/auth';
 
 export type Reviewer = 'family' | 'admin';
 export type Sighting = Schemas['SightingDetailResponse'];
@@ -194,37 +193,23 @@ export function useSightingQueue(size = 20) {
   });
 }
 
-export function sightingPhotoPath(caseId: number, sightingId: number, fileId: number, as: Reviewer): string {
-  const prefix = as === 'family' ? '/api/user/cases' : '/api/v1/admin/cases';
-  return `${prefix}/${caseId}/sightings/${sightingId}/photos/${fileId}`;
-}
-
 /**
- * A private sighting photo as an object URL. The photo route needs the bearer token, which an img cannot send, so the
- * redirect to the signed link is followed by fetch and the image is shown from memory. Freed when the viewer leaves.
+ * A short-lived signed link to a private sighting photo, fetched when the photo is shown, like case evidence. Links
+ * live a minute, so they are never cached or refetched in the background.
  */
 export function useSightingPhoto(caseId: number, sightingId: number, fileId: number, as: Reviewer) {
-  const [state, setState] = useState<{ url?: string; failed?: boolean }>({});
-  useEffect(() => {
-    const abort = new AbortController();
-    let url: string | undefined;
-    const token = getToken();
-    fetch(`${API_URL}${sightingPhotoPath(caseId, sightingId, fileId, as)}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      signal: abort.signal,
-    })
-      .then(async (res) => {
-        if (!res.ok) throw new Error(String(res.status));
-        url = URL.createObjectURL(await res.blob());
-        setState({ url });
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) setState({ failed: true });
-      });
-    return () => {
-      abort.abort();
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [caseId, sightingId, fileId, as]);
-  return state;
+  return useQuery({
+    queryKey: [...KEY, caseId, as, 'photo', sightingId, fileId],
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const options = { params: { path: { caseId, sightingId, fileId } } };
+      return unwrap<Schemas['SignedFileUrl']>(
+        as === 'family'
+          ? await api.GET('/api/user/cases/{caseId}/sightings/{sightingId}/photos/{fileId}/url', options)
+          : await api.GET('/api/v1/admin/cases/{caseId}/sightings/{sightingId}/photos/{fileId}/url', options),
+      ).url;
+    },
+  });
 }

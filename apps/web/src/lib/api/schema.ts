@@ -135,7 +135,7 @@ export interface paths {
      * Get a public case photo
      * @description Redirects to the photo. Only photos of approved cases are served; location, time and device metadata were removed at upload. Use this path as the image source; the redirect itself is not cacheable.
      */
-    get: operations['photo_2'];
+    get: operations['photo'];
     put?: never;
     post?: never;
     delete?: never;
@@ -364,7 +364,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/user/cases/{caseId}/sightings/{sightingId}/photos/{fileId}': {
+  '/api/user/cases/{caseId}/sightings/{sightingId}/photos/{fileId}/url': {
     parameters: {
       query?: never;
       header?: never;
@@ -372,10 +372,10 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Get a sighting photo
-     * @description Redirects to a signed inline link to a photo of that sighting. Sighting photos are private and never served on the public photo path. The redirect is not cacheable.
+     * Get a link to a sighting photo
+     * @description Returns a signed inline link to a photo of that sighting, valid for one minute. Sighting photos are private and never served on the public photo path. Responses are not cacheable.
      */
-    get: operations['photo_1'];
+    get: operations['photoUrl_1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -708,7 +708,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/admin/cases/{caseId}/sightings/{sightingId}/photos/{fileId}': {
+  '/api/v1/admin/cases/{caseId}/sightings/{sightingId}/photos/{fileId}/url': {
     parameters: {
       query?: never;
       header?: never;
@@ -716,10 +716,10 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Get a sighting photo
-     * @description Redirects to a signed inline link to a photo of that sighting. Each grant is audited. The redirect is not cacheable.
+     * Get a link to a sighting photo
+     * @description Returns a signed inline link to a photo of that sighting, valid for one minute. Each link issued is audited. Responses are not cacheable.
      */
-    get: operations['photo'];
+    get: operations['photoUrl'];
     put?: never;
     post?: never;
     delete?: never;
@@ -3362,7 +3362,7 @@ export interface operations {
       };
     };
   };
-  photo_2: {
+  photo: {
     parameters: {
       query?: never;
       header?: never;
@@ -4451,7 +4451,7 @@ export interface operations {
       };
     };
   };
-  photo_1: {
+  photoUrl_1: {
     parameters: {
       query?: never;
       header?: never;
@@ -4464,14 +4464,14 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Redirect to a signed photo URL */
-      302: {
+      /** @description OK */
+      200: {
         headers: {
-          /** @description The signed photo URL */
-          Location: string;
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': components['schemas']['SignedFileUrlApiResponse'];
+        };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
       400: {
@@ -5769,7 +5769,7 @@ export interface operations {
       };
     };
   };
-  photo: {
+  photoUrl: {
     parameters: {
       query?: never;
       header?: never;
@@ -5782,14 +5782,14 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Redirect to a signed photo URL */
-      302: {
+      /** @description OK */
+      200: {
         headers: {
-          /** @description The signed photo URL */
-          Location: string;
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': components['schemas']['SignedFileUrlApiResponse'];
+        };
       };
       /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
       400: {

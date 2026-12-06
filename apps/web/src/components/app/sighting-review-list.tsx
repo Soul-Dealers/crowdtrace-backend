@@ -34,19 +34,22 @@ export function verdictLabel(s: Pick<Sighting, 'verdict' | 'publicArea'>): { tex
 }
 
 function Photo({ caseId, sightingId, fileId, as }: { caseId: number; sightingId: number; fileId: number; as: Reviewer }) {
-  const { url, failed } = useSightingPhoto(caseId, sightingId, fileId, as);
+  const link = useSightingPhoto(caseId, sightingId, fileId, as);
+  const [broken, setBroken] = useState(false);
   const box = 'size-24 overflow-hidden rounded-xl border border-border bg-muted';
-  if (failed) {
+  if (link.isError || broken) {
     return (
       <div className={cn(box, 'grid place-items-center p-2 text-center text-xs text-text-subtle')}>
         <span><ImageOff className="mx-auto mb-1 size-4" aria-hidden />Photo unavailable</span>
       </div>
     );
   }
-  if (!url) return <div className={cn(box, 'animate-pulse')} aria-busy />;
+  if (!link.data) return <div className={cn(box, 'animate-pulse')} aria-busy />;
+  // A plain img with no referrer: the signed link is short-lived and must not leak or be cached by next/image.
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className={box}>
-      <img src={url} alt="Sighting photo" className="size-full object-cover" />
+    <a href={link.data} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={box}>
+      <img src={link.data} alt="Sighting photo" referrerPolicy="no-referrer" className="size-full object-cover"
+        onError={() => setBroken(true)} />
     </a>
   );
 }

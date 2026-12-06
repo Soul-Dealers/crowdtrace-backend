@@ -202,7 +202,7 @@ class AdminSightingEndpointTest extends CasePostgresTestSupport {
                     .andExpect(status().isForbidden());
             mvc.perform(as(put(base + "/sightings/" + sighting + "/verdict"), email)
                     .content("{\"verdict\":\"NOT_CREDIBLE\"}")).andExpect(status().isForbidden());
-            mvc.perform(as(get(base + "/sightings/" + sighting + "/photos/" + photo), email))
+            mvc.perform(as(get(base + "/sightings/" + sighting + "/photos/" + photo + "/url"), email))
                     .andExpect(status().isForbidden());
         }
         assertThat(verdictOf(sighting)).isEqualTo("UNCHECKED");
@@ -265,9 +265,9 @@ class AdminSightingEndpointTest extends CasePostgresTestSupport {
         long sighting = sighting(liveCase, "Madina", "UNCHECKED", "2026-10-01 10:00:00");
         long photo = photo(sighting);
 
-        mvc.perform(as(get("/api/v1/admin/cases/" + liveCase + "/sightings/" + sighting + "/photos/" + photo),
-                moderatorEmail)).andExpect(status().isFound())
-                .andExpect(header().string("Location", "https://signed.test/sighting"))
+        mvc.perform(as(get("/api/v1/admin/cases/" + liveCase + "/sightings/" + sighting + "/photos/" + photo + "/url"),
+                moderatorEmail)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.url").value("https://signed.test/sighting"))
                 .andExpect(header().string("Cache-Control", "no-store"));
 
         assertThat(audits("CASE_FILE.PRIVATE_ACCESS_GRANTED", photo)).isOne();
@@ -281,9 +281,9 @@ class AdminSightingEndpointTest extends CasePostgresTestSupport {
         long publicPhoto = file(CaseFilePurpose.PHOTO);
         String base = "/api/v1/admin/cases/" + liveCase + "/sightings/";
 
-        mvc.perform(as(get(base + sighting + "/photos/" + othersPhoto), moderatorEmail))
+        mvc.perform(as(get(base + sighting + "/photos/" + othersPhoto + "/url"), moderatorEmail))
                 .andExpect(status().isNotFound());
-        mvc.perform(as(get(base + sighting + "/photos/" + publicPhoto), moderatorEmail))
+        mvc.perform(as(get(base + sighting + "/photos/" + publicPhoto + "/url"), moderatorEmail))
                 .andExpect(status().isNotFound());
         assertThat(audits("CASE_FILE.PRIVATE_ACCESS_GRANTED", othersPhoto)).isZero();
         assertThat(audits("CASE_FILE.PRIVATE_ACCESS_GRANTED", publicPhoto)).isZero();

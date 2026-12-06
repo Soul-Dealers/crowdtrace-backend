@@ -3991,7 +3991,7 @@
     "/api/public/cases/{caseId}/photos/{fileId}" : {
       "get" : {
         "description" : "Redirects to the photo. Only photos of approved cases are served; location, time and device metadata were removed at upload. Use this path as the image source; the redirect itself is not cacheable.",
-        "operationId" : "photo_2",
+        "operationId" : "photo",
         "parameters" : [ {
           "in" : "path",
           "name" : "caseId",
@@ -5315,10 +5315,10 @@
         "tags" : [ "Sightings" ]
       }
     },
-    "/api/user/cases/{caseId}/sightings/{sightingId}/photos/{fileId}" : {
+    "/api/user/cases/{caseId}/sightings/{sightingId}/photos/{fileId}/url" : {
       "get" : {
-        "description" : "Redirects to a signed inline link to a photo of that sighting. Sighting photos are private and never served on the public photo path. The redirect is not cacheable.",
-        "operationId" : "photo_1",
+        "description" : "Returns a signed inline link to a photo of that sighting, valid for one minute. Sighting photos are private and never served on the public photo path. Responses are not cacheable.",
+        "operationId" : "photoUrl_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "caseId",
@@ -5345,19 +5345,15 @@
           }
         } ],
         "responses" : {
-          "302" : {
-            "description" : "Redirect to a signed photo URL",
-            "headers" : {
-              "Location" : {
-                "description" : "The signed photo URL",
-                "required" : true,
+          "200" : {
+            "content" : {
+              "application/json" : {
                 "schema" : {
-                  "format" : "uri",
-                  "type" : "string"
-                },
-                "style" : "simple"
+                  "$ref" : "#/components/schemas/SignedFileUrlApiResponse"
+                }
               }
-            }
+            },
+            "description" : "OK"
           },
           "400" : {
             "content" : {
@@ -5420,7 +5416,7 @@
             "description" : "File storage cannot issue download links"
           }
         },
-        "summary" : "Get a sighting photo",
+        "summary" : "Get a link to a sighting photo",
         "tags" : [ "Sightings" ]
       }
     },
@@ -7180,10 +7176,10 @@
         "tags" : [ "Sightings" ]
       }
     },
-    "/api/v1/admin/cases/{caseId}/sightings/{sightingId}/photos/{fileId}" : {
+    "/api/v1/admin/cases/{caseId}/sightings/{sightingId}/photos/{fileId}/url" : {
       "get" : {
-        "description" : "Redirects to a signed inline link to a photo of that sighting. Each grant is audited. The redirect is not cacheable.",
-        "operationId" : "photo",
+        "description" : "Returns a signed inline link to a photo of that sighting, valid for one minute. Each link issued is audited. Responses are not cacheable.",
+        "operationId" : "photoUrl",
         "parameters" : [ {
           "in" : "path",
           "name" : "caseId",
@@ -7210,19 +7206,15 @@
           }
         } ],
         "responses" : {
-          "302" : {
-            "description" : "Redirect to a signed photo URL",
-            "headers" : {
-              "Location" : {
-                "description" : "The signed photo URL",
-                "required" : true,
+          "200" : {
+            "content" : {
+              "application/json" : {
                 "schema" : {
-                  "format" : "uri",
-                  "type" : "string"
-                },
-                "style" : "simple"
+                  "$ref" : "#/components/schemas/SignedFileUrlApiResponse"
+                }
               }
-            }
+            },
+            "description" : "OK"
           },
           "400" : {
             "content" : {
@@ -7285,7 +7277,7 @@
             "description" : "File storage cannot issue download links"
           }
         },
-        "summary" : "Get a sighting photo",
+        "summary" : "Get a link to a sighting photo",
         "tags" : [ "Sightings" ]
       }
     },

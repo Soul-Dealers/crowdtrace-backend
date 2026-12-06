@@ -107,7 +107,7 @@ class SightingFamilyReviewEndpointTest extends CasePostgresTestSupport {
                     .andExpect(status().isNotFound());
             mvc.perform(as(get("/api/user/cases/" + liveCase + "/sighting-settings"), email))
                     .andExpect(status().isNotFound());
-            mvc.perform(as(get(path(liveCase) + "/" + sighting + "/photos/" + photo), email))
+            mvc.perform(as(get(path(liveCase) + "/" + sighting + "/photos/" + photo + "/url"), email))
                     .andExpect(status().isNotFound());
         }
         assertThat(verdictOf(sighting)).isEqualTo("UNCHECKED");
@@ -228,15 +228,15 @@ class SightingFamilyReviewEndpointTest extends CasePostgresTestSupport {
         link(sighting, photo, 0);
         link(other, othersPhoto, 0);
 
-        mvc.perform(as(get(path(liveCase) + "/" + sighting + "/photos/" + photo), familyEmail))
-                .andExpect(status().isFound())
-                .andExpect(header().string("Location", "https://signed.test/sighting"))
+        mvc.perform(as(get(path(liveCase) + "/" + sighting + "/photos/" + photo + "/url"), familyEmail))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.url").value("https://signed.test/sighting"))
                 .andExpect(header().string("Cache-Control", "no-store"));
-        mvc.perform(as(get(path(liveCase) + "/" + sighting + "/photos/" + othersPhoto), familyEmail))
+        mvc.perform(as(get(path(liveCase) + "/" + sighting + "/photos/" + othersPhoto + "/url"), familyEmail))
                 .andExpect(status().isNotFound());
-        mvc.perform(as(get(path(liveCase) + "/" + sighting + "/photos/" + publicPhoto), familyEmail))
+        mvc.perform(as(get(path(liveCase) + "/" + sighting + "/photos/" + publicPhoto + "/url"), familyEmail))
                 .andExpect(status().isNotFound());
-        mvc.perform(as(get(path(liveCase) + "/" + other + "/photos/" + photo), familyEmail))
+        mvc.perform(as(get(path(liveCase) + "/" + other + "/photos/" + photo + "/url"), familyEmail))
                 .andExpect(status().isNotFound());
     }
 
@@ -295,7 +295,7 @@ class SightingFamilyReviewEndpointTest extends CasePostgresTestSupport {
                 new SecurityUser(users.findByEmail(email).orElseThrow()))).contentType(MediaType.APPLICATION_JSON);
     }
 
-    /** The test context has no real storage signer; this one stands in so the redirect path is covered. */
+    /** The test context has no real storage signer; this one stands in so the signed-link path is covered. */
     static class Fixtures {
         @Bean SignedFileAccess sightingTestSigner() {
             return (StoredObject object, Duration ttl, boolean inline) -> URI.create(

@@ -17,6 +17,9 @@ const PNG = Buffer.from(
   'base64',
 );
 
+/** A stand-in signed storage link for the family's photo preview. */
+const SIGNED = 'https://photos.test/sighting.png';
+
 /** Today's "d MMM" as the public list shows it; Accra is on UTC. */
 const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
@@ -81,8 +84,18 @@ test('a sighting stays private until the family marks it credible', async ({ bro
   await expect(visitor.getByText(area)).toHaveCount(0);
 
   const family = await signedIn(browser, reporter);
+  // The E2E backend keeps files in memory and cannot sign links, so only storage is stood in for.
+  const linkRequests: string[] = [];
+  await family.route(`**/api/user/cases/${id}/sightings/*/photos/*/url`, (route) => {
+    linkRequests.push(new URL(route.request().url()).pathname);
+    return route.fulfill({ json: { success: true, data: { url: SIGNED, expiresAt: '2099-01-01T00:00:00Z' } } });
+  });
+  await family.route(`${SIGNED}*`, (route) => route.fulfill({ contentType: 'image/png', body: PNG }));
   await family.goto(`/my/cases/${id}`);
   await expect(family.getByRole('heading', { name: 'Sightings' })).toBeVisible();
+  await expect(sightingItem(family, area).locator(`img[src="${SIGNED}"]`)).toBeVisible();
+  expect(linkRequests.length).toBeGreaterThan(0);
+  expect(linkRequests.every((path) => path.endsWith(`/photos/${fileId}/url`))).toBe(true);
   await markCredible(family, area, 'Adum, Kumasi');
 
   await visitor.reload();
