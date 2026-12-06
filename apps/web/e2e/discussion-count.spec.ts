@@ -7,7 +7,7 @@ const CASE = '/cases/1000005';
 test('the discussion heading shows how many top-level comments the case has', async ({ page }) => {
   await logIn(page, users.user);
   await page.goto(CASE);
-  const badge = page.getByRole('heading', { name: /^Tips and updates/ }).getByTestId('comment-count');
+  const badge = page.getByRole('heading', { name: /^Discussions and updates/ }).getByTestId('comment-count');
   await expect(badge).toHaveText(/^\d+$/);
   const before = Number(await badge.innerText());
 
@@ -18,16 +18,21 @@ test('the discussion heading shows how many top-level comments the case has', as
   await expect(badge).toHaveAccessibleName(`${before + 1} comments`);
 });
 
-test('the comment box is a one-line pill that grows as you type', async ({ page }) => {
+test('the comment box starts one line, grows as you type, and keeps Post below it', async ({ page }) => {
   await logIn(page, users.user);
   await page.goto(CASE);
   const box = page.getByLabel('Share what you saw');
+  const post = page.getByRole('button', { name: 'Post', exact: true });
   const height = async () => (await box.boundingBox())!.height;
   const oneLine = await height();
   expect(oneLine).toBeLessThan(48);
+  const x = (await post.boundingBox())!.x;
 
   await box.fill('First line\nSecond line\nThird line');
   expect(await height()).toBeGreaterThan(oneLine * 2);
+  const [field, button] = [(await box.boundingBox())!, (await post.boundingBox())!];
+  expect(button.y).toBeGreaterThanOrEqual(field.y + field.height);
+  expect(button.x).toBe(x);
 
   await box.fill('');
   expect(await height()).toBe(oneLine);

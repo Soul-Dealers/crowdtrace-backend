@@ -35,6 +35,8 @@ export function CommentComposer({
   label,
   placeholder,
   autoFocus,
+  avatarSeed,
+  hint,
   onPosted,
   onCancel,
 }: {
@@ -43,6 +45,10 @@ export function CommentComposer({
   label: string;
   placeholder: string;
   autoFocus?: boolean;
+  /** The writer's avatar, shown beside the field. */
+  avatarSeed?: string;
+  /** A short rule shown left of the buttons. */
+  hint?: string;
   onPosted?: () => void;
   onCancel?: () => void;
 }) {
@@ -75,12 +81,14 @@ export function CommentComposer({
     );
   }
 
+  // Field on top, buttons on their own row below, so typing never shifts them sideways.
   return (
-    <form onSubmit={submit} className="space-y-2">
-      <label htmlFor={id} className="sr-only">
-        {label}
-      </label>
-      <div className="flex items-end gap-2 rounded-3xl border border-border bg-black py-1 pl-4 pr-1 focus-within:ring-2 focus-within:ring-ring/25">
+    <form onSubmit={submit} className="flex gap-3">
+      {avatarSeed && <UserAvatar seed={avatarSeed} size={parentCommentId ? 'sm' : 'md'} />}
+      <div className="min-w-0 flex-1 space-y-2">
+        <label htmlFor={id} className="sr-only">
+          {label}
+        </label>
         <textarea
           ref={field}
           id={id}
@@ -91,28 +99,31 @@ export function CommentComposer({
           readOnly={post.isPending}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={placeholder}
-          className="max-h-40 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-1.5 text-sm leading-5 placeholder:truncate placeholder:text-text-subtle read-only:opacity-60 focus-visible:outline-none"
+          className="block max-h-40 w-full resize-none overflow-y-auto border-b border-border bg-transparent py-1.5 text-sm leading-5 placeholder:truncate placeholder:text-text-subtle read-only:opacity-60 focus-visible:border-foreground focus-visible:outline-none"
         />
-        <button
-          type="submit"
-          disabled={!body || post.isPending}
-          className="shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-black disabled:opacity-50"
-        >
-          {post.isPending ? 'Posting…' : parentCommentId ? 'Reply' : 'Post'}
-        </button>
-      </div>
-      {post.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {errorMessage(post.error)}
-        </p>
-      )}
-      {onCancel && (
-        <div className="flex justify-end">
-          <button type="button" onClick={onCancel} className={action}>
-            Cancel
-          </button>
+        {post.isError && (
+          <p role="alert" className="text-sm text-destructive">
+            {errorMessage(post.error)}
+          </p>
+        )}
+        <div className="flex items-center gap-3">
+          {hint && <p className="min-w-0 flex-1 text-xs text-muted-foreground">{hint}</p>}
+          <div className="ml-auto flex shrink-0 items-center gap-3">
+            {onCancel && (
+              <button type="button" onClick={onCancel} className={action}>
+                Cancel
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={!body || post.isPending}
+              className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-black disabled:opacity-50"
+            >
+              {post.isPending ? 'Posting…' : parentCommentId ? 'Reply' : 'Post'}
+            </button>
+          </div>
         </div>
-      )}
+      </div>
     </form>
   );
 }
@@ -313,6 +324,7 @@ function LiveComment({
                 caseId={caseId}
                 parentCommentId={c.id}
                 autoFocus
+                avatarSeed={mySeed}
                 label={`Reply to ${c.author?.displayName}`}
                 placeholder="Add what you know"
                 onPosted={() => {

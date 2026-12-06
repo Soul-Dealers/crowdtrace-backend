@@ -72,9 +72,9 @@ function Discussion({ caseId, name }: { caseId: number; name: string }) {
     <div>
       {session ? (
         <div className="border-b border-border bg-panel p-4">
-          <CommentComposer caseId={caseId} label="Share what you saw"
-            placeholder={`Where and when did you see ${name.split(' ')[0]}?`} />
-          <p className="mt-2 text-xs text-muted-foreground">Say what you saw yourself. Don’t name suspects or post anyone’s address.</p>
+          <CommentComposer caseId={caseId} label="Share what you saw" avatarSeed={mySeed}
+            placeholder={`Where and when did you see ${name.split(' ')[0]}?`}
+            hint="Say what you saw yourself. Don’t name suspects or post anyone’s address." />
         </div>
       ) : (
         <p className="border-b border-border bg-panel p-4 text-sm text-muted-foreground">
@@ -168,7 +168,7 @@ export default function PublicCasePage() {
       <div ref={discussionRef} id="discussion" className="scroll-mt-4">
         <Panel className="mt-8 bg-panel" title={
           <span className="flex items-center">
-            Tips and updates
+            Discussions and updates
             {commentCount !== undefined && (
               <span data-testid="comment-count" aria-label={`${commentCount} comments`}
                 className="ml-2 inline-grid h-5 min-w-5 place-items-center rounded-full bg-secondary px-1.5 text-xs font-normal leading-none text-text-secondary">

@@ -6,7 +6,7 @@ const CASE = '/cases/1000004';
 
 async function openDiscussion(page: Page) {
   await page.goto(CASE);
-  await page.getByRole('heading', { name: /^Tips and updates/ }).waitFor();
+  await page.getByRole('heading', { name: /^Discussions and updates/ }).waitFor();
 }
 
 async function signedIn(browser: Browser, email: string) {
