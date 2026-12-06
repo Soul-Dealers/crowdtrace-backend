@@ -89,7 +89,7 @@ class CaseProjectionContractTest {
     @Test
     void adminJsonHasEverythingExceptStorageKeys() {
         String raw = mapper.writeValueAsString(CaseMapper.toAdmin(
-                fullCase(), fullDetails(), EMAIL, List.of(reportFile()), List.of(consent())));
+                fullCase(), fullDetails(), EMAIL, List.of(reportFile()), List.of(consent()), null));
         assertThat(raw).contains(MEDICAL, ASSOCIATES, VEHICLE, SOCIALS, RELATION, EMAIL,
                 "\"priorityMinor\":true", "\"duplicateFlag\":true")
                 .doesNotContain(STORAGE_KEY, "storageKey", "checksum", "uploadedBy");
@@ -128,7 +128,7 @@ class CaseProjectionContractTest {
     @Test
     void mapsACaseWhoseSensitiveDetailsWerePurged() {
         assertThat(CaseMapper.toReporter(fullCase(), null).sensitiveDetails()).isNull();
-        var admin = CaseMapper.toAdmin(fullCase(), null, null, List.of(), List.of());
+        var admin = CaseMapper.toAdmin(fullCase(), null, null, List.of(), List.of(), null);
         assertThat(admin.sensitiveDetails()).isNull();
         assertThat(admin.reporterAccountEmail()).isNull();
         assertThat(admin.files()).isEmpty();

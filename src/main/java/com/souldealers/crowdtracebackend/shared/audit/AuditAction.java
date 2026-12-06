@@ -29,6 +29,13 @@ public enum AuditAction {
     CASE_RESTORED("CASE.RESTORED", AuditTargetType.CASE, empty()),
     CASE_PHOTO_ADDED("CASE.PHOTO_ADDED", AuditTargetType.CASE,
             required("fileId", AuditValueType.ID)),
+    // The reason and expiry are free text and a timestamp, so they stay on the case_features row (CT-040).
+    CASE_FEATURED("CASE.FEATURED", AuditTargetType.CASE,
+            required("featureId", AuditValueType.ID)),
+    CASE_FEATURE_RENEWED("CASE.FEATURE_RENEWED", AuditTargetType.CASE,
+            required("featureId", AuditValueType.ID)),
+    CASE_UNFEATURED("CASE.UNFEATURED", AuditTargetType.CASE,
+            required("featureId", AuditValueType.ID)),
     CASE_SENSITIVE_DETAILS_VIEWED("CASE.SENSITIVE_DETAILS_VIEWED", AuditTargetType.CASE, empty()),
     CASE_FILE_PRIVATE_ACCESS_GRANTED("CASE_FILE.PRIVATE_ACCESS_GRANTED", AuditTargetType.CASE_FILE,
             required("caseId", AuditValueType.ID)),

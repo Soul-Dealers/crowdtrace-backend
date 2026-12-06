@@ -144,6 +144,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/public/home': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the home page cases
+     * @description Approved cases for the home page, in four sections with no case in more than one. featured: up to 4 cases a Super Admin featured, newest first. recentlyMissing: 6 open cases by last-seen date descending, then approval time, then id. stillMissing: up to 6 open cases from today's rotation (UTC), picked once a day by longest time since their last rotation, never-rotated first; cases that stop being open drop out until the next day. recentlyFoundSafe: 4 found-safe cases, most recently resolved first. openCount and foundSafeCount are exact counts of approved missing and found-safe cases.
+     */
+    get: operations['home'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/user/case-files': {
     parameters: {
       query?: never;
@@ -511,6 +531,30 @@ export interface paths {
     put: operations['setClosingStatement_1'];
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{id}/feature': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Feature a case on the home page
+     * @description Features an approved missing case for 7 days, or renews its feature for 7 days from now. At most 4 cases are featured at once; renewing is allowed when all slots are full and keeps the case's place. The reason (1–200 characters) is internal and never shown publicly. A feature ends early when the case is unfeatured, resolved or taken down; reopening or restoring the case does not bring it back.
+     */
+    put: operations['feature'];
+    post?: never;
+    /**
+     * Unfeature a case
+     * @description Ends the case's home page feature now.
+     */
+    delete: operations['unfeature'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1409,6 +1453,31 @@ export interface components {
       message: string;
       success: boolean;
     };
+    /** @description The case's current feature */
+    CaseFeatureApiResponse: {
+      data: components['schemas']['CaseFeatureResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    /** @description A case's current home page feature; the reason is internal */
+    CaseFeatureResponse: {
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      expiresAt: string;
+      /**
+       * Format: local-date-time
+       * @description When the case was first featured; renewals keep it. UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      featuredAt: string;
+      /** Format: int64 */
+      featuredBy: number;
+      /** Format: int64 */
+      id: number;
+      reason: string;
+    };
     /** @description Safe file metadata; storage keys and checksums are never returned. */
     CaseFileMetadataResponse: {
       contentType: string;
@@ -1804,6 +1873,10 @@ export interface components {
       nameSimilarity: number;
       reasons: string[];
     };
+    FeatureCaseRequest: {
+      /** @description Internal; never shown publicly. Trimmed before the length check. */
+      reason: string;
+    };
     /** @description Follow state */
     FollowStateApiResponse: {
       data: components['schemas']['FollowStateResponse'];
@@ -2081,6 +2154,23 @@ export interface components {
       /** Format: int64 */
       thumbnailPhotoId: null | number;
     };
+    /** @description Home page cases */
+    PublicHomeApiResponse: {
+      data: components['schemas']['PublicHomeResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    PublicHomeResponse: {
+      featured: components['schemas']['PublicCaseSummaryResponse'][];
+      /** Format: int64 */
+      foundSafeCount: number;
+      /** Format: int64 */
+      openCount: number;
+      recentlyFoundSafe: components['schemas']['PublicCaseSummaryResponse'][];
+      recentlyMissing: components['schemas']['PublicCaseSummaryResponse'][];
+      stillMissing: components['schemas']['PublicCaseSummaryResponse'][];
+    };
     /** @description Pseudonymous author: display name, avatar seed and verification badge only. */
     PublicUserResponse: {
       /** Format: uuid */
@@ -2279,6 +2369,8 @@ export interface components {
         clothing: string;
         consents: Record<string, never>[];
         duplicateFlag: boolean;
+        /** @description The current home page feature, or null */
+        feature: components['schemas']['CaseFeatureResponse'] | null;
         fullName: string;
         gender: string;
         /** Format: int64 */
@@ -2851,6 +2943,35 @@ export interface operations {
       };
       /** @description File storage cannot issue download links */
       503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  home: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicHomeApiResponse'];
+        };
+      };
+      /** @description Unexpected failure */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -4399,6 +4520,171 @@ export interface operations {
         };
       };
       /** @description Audit failure */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  feature: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeatureCaseRequest'];
+      };
+    };
+    responses: {
+      /** @description Case featured or renewed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseFeatureApiResponse'];
+        };
+      };
+      /** @description Missing, blank or over-long reason */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Super Admin role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Case is not approved and missing, or all four slots are taken (the detail names the cases holding them) */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  unfeature: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Case unfeatured */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GenericMessageApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Super Admin role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Case is not featured */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
       500: {
         headers: {
           [name: string]: unknown;

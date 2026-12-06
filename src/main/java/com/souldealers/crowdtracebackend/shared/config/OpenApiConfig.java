@@ -156,6 +156,24 @@ public class OpenApiConfig {
         schemas.put("PublicCaseCursorResponse", publicCaseCursorSchema());
         schemas.put("PublicCaseListResponse", caseResponseEnvelope("Public case cursor page",
                 "#/components/schemas/PublicCaseCursorResponse"));
+        schemas.put("PublicHomeResponse", new ObjectSchema()
+                .addProperties("featured", publicCaseSummaryList())
+                .addProperties("recentlyMissing", publicCaseSummaryList())
+                .addProperties("stillMissing", publicCaseSummaryList())
+                .addProperties("recentlyFoundSafe", publicCaseSummaryList())
+                .addProperties("openCount", new IntegerSchema().format("int64"))
+                .addProperties("foundSafeCount", new IntegerSchema().format("int64"))
+                .required(List.of("featured", "recentlyMissing", "stillMissing", "recentlyFoundSafe", "openCount",
+                        "foundSafeCount")));
+        schemas.put("PublicHomeApiResponse", caseResponseEnvelope("Home page cases",
+                "#/components/schemas/PublicHomeResponse"));
+        schemas.put("FeatureCaseRequest", new ObjectSchema()
+                .addProperties("reason", new StringSchema().minLength(1).maxLength(200)
+                        .description("Internal; never shown publicly. Trimmed before the length check."))
+                .required(List.of("reason")));
+        schemas.put("CaseFeatureResponse", caseFeatureSchema());
+        schemas.put("CaseFeatureApiResponse", caseResponseEnvelope("The case's current feature",
+                "#/components/schemas/CaseFeatureResponse"));
         schemas.put("PublicUserResponse", publicUserSchema());
         schemas.put("CommentResponse", commentSchema());
         schemas.put("CommentCursorResponse", cursorSchema("#/components/schemas/CommentResponse"));
@@ -467,6 +485,22 @@ public class OpenApiConfig {
                 .addProperties("nextCursor", nullableString());
     }
 
+    private Schema publicCaseSummaryList() {
+        return new ArraySchema().items(new Schema<>().$ref("#/components/schemas/PublicCaseSummaryResponse"));
+    }
+
+    private Schema caseFeatureSchema() {
+        return new ObjectSchema()
+                .description("A case's current home page feature; the reason is internal")
+                .addProperties("id", new IntegerSchema().format("int64"))
+                .addProperties("reason", new StringSchema())
+                .addProperties("featuredBy", new IntegerSchema().format("int64"))
+                .addProperties("featuredAt", new StringSchema().format("date-time")
+                        .description("When the case was first featured; renewals keep it"))
+                .addProperties("expiresAt", new StringSchema().format("date-time"))
+                .required(List.of("id", "reason", "featuredBy", "featuredAt", "expiresAt"));
+    }
+
     private Schema publicCaseSummarySchema() {
         return new ObjectSchema()
                 .addProperties("id", new IntegerSchema().format("int64"))
@@ -593,6 +627,8 @@ public class OpenApiConfig {
                 .addProperties("takenDownBy", new JsonSchema().types(new LinkedHashSet<>(List.of("integer", "null")))
                         .format("int64"))
                 .addProperties("takenDownAt", nullableString().format("date-time"))
+                .addProperties("feature", nullableRef("#/components/schemas/CaseFeatureResponse")
+                        .description("The current home page feature, or null"))
                 .addProperties("sensitiveDetails", new ObjectSchema().nullable(true))
                 .addProperties("consents", new ArraySchema().items(new ObjectSchema()));
         return new ObjectSchema()

@@ -105,7 +105,9 @@ Fairness rule: the cases that have waited longest since their last rotation slot
 - **Storage:** a `case_features` table holding the current feature for each case: case, featured by, reason, featured
   at and expires at. This is working state, not the audit record.
 - **Audit:** featuring, renewing and unfeaturing each append an event through the existing `AuditRecorder`, with the
-  actor, case, reason and expiry. Audit rows stay append-only, per the global rule. An expiry or a status change needs
+  actor and case. *As built:* CT-020 D6 allows no free text or timestamps in audit metadata, so each event carries
+  `featureId`, and the reason and expiry stay on that `case_features` row. To keep them, rows are never deleted: one
+  row per grant, ended by `ended_at`, and a renewal adds a new row that keeps the original `featured_at`. Audit rows stay append-only, per the global rule. An expiry or a status change needs
   no audit event of its own, because the status change is already audited.
 - **Where admins do it:** the admin case page (`/admin/cases/[id]`) gets these controls:
   - A "Feature on home page" action that asks for a reason.

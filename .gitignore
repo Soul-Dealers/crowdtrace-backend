@@ -57,3 +57,6 @@ next-env.d.ts
 
 ### jqwik example database ###
 .jqwik-database
+
+### Superpowers brainstorm and run scratch ###
+.superpowers/
