@@ -82,7 +82,7 @@ Reuse the case file pipeline: upload, then attach.
   `POST /api/user/case-files` (same size, type checks, metadata stripping and upload rate limit as case photos).
 - Sending the sighting names up to 3 uploaded file ids. community asks casefile, through a new public method, to
   attach them to the case. Only the uploader's own unattached `SIGHTING_PHOTO` files are accepted.
-- Because the files are attached to the case, retention deletes them with the case like any case file.
+- Because the files are attached to the case and private, retention purges them like REPORT files.
 - Viewing: community checks the caller may read the case's sightings, then asks casefile for a short-lived signed URL.
   The public photo endpoint never serves `SIGHTING_PHOTO` files.
 - Photos stay viewable to the family and moderators after the case freezes, like the sighting text.
@@ -106,7 +106,8 @@ Reuse the case file pipeline: upload, then attach.
 - When a moderator changes a verdict the family set, the family is told in the app.
 - Hiding or showing a case's areas is audited too (case id, the FLAG), since it is a privacy decision a moderator can
   make for the family. *(Builder's call.)*
-- When a case is deleted under retention (CT-032), its sightings and settings go with it.
+- Retention (CT-032) does not delete cases; it purges a case's sensitive data and private files. When it purges a case,
+  its sightings, their photos and its sighting settings are purged too.
 
 ### API (sketch; names are the builder's call)
 
