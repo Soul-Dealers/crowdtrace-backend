@@ -1504,7 +1504,7 @@ export interface components {
       /** Format: int64 */
       id: number;
       /** @enum {string} */
-      purpose: 'REPORT' | 'PHOTO';
+      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO';
       /** Format: int64 */
       sizeBytes: number;
       /**
@@ -1515,12 +1515,12 @@ export interface components {
       /** @enum {string} */
       visibility: 'PRIVATE' | 'PUBLIC';
     };
-    /** @description Upload one file before submission. Reports accept PDF, JPEG or PNG; photos accept JPEG or PNG. The maximum file size is 10 MB. */
+    /** @description Upload one file before submission. Reports accept PDF, JPEG or PNG; photos and sighting photos accept JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB. */
     CaseFileUploadRequest: {
       /** Format: binary */
       file: string;
       /** @enum {string} */
-      purpose: 'REPORT' | 'PHOTO';
+      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO';
       /** @description Optional SHA-256 checksum checked against the uploaded content. */
       sha256?: string;
     };

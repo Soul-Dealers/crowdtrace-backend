@@ -591,7 +591,7 @@
             "type" : "integer"
           },
           "purpose" : {
-            "enum" : [ "REPORT", "PHOTO" ],
+            "enum" : [ "REPORT", "PHOTO", "SIGHTING_PHOTO" ],
             "type" : "string"
           },
           "sizeBytes" : {
@@ -613,14 +613,14 @@
         "type" : "object"
       },
       "CaseFileUploadRequest" : {
-        "description" : "Upload one file before submission. Reports accept PDF, JPEG or PNG; photos accept JPEG or PNG. The maximum file size is 10 MB.",
+        "description" : "Upload one file before submission. Reports accept PDF, JPEG or PNG; photos and sighting photos accept JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB.",
         "properties" : {
           "file" : {
             "format" : "binary",
             "type" : "string"
           },
           "purpose" : {
-            "enum" : [ "REPORT", "PHOTO" ],
+            "enum" : [ "REPORT", "PHOTO", "SIGHTING_PHOTO" ],
             "type" : "string"
           },
           "sha256" : {

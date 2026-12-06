@@ -442,7 +442,7 @@ class OpenApiContractTest {
                         containsInAnyOrder("file", "purpose")))
                 .andExpect(jsonPath("$.components.schemas.CaseFileUploadRequest.properties.file.format").value("binary"))
                 .andExpect(jsonPath("$.components.schemas.CaseFileUploadRequest.properties.purpose.enum",
-                        containsInAnyOrder("REPORT", "PHOTO")))
+                        containsInAnyOrder("REPORT", "PHOTO", "SIGHTING_PHOTO")))
                 .andExpect(jsonPath("$.components.schemas.CaseFileUploadRequest.properties.sha256.type").value("string"))
                 .andExpect(jsonPath("$.paths['/api/user/case-files'].post.parameters").doesNotExist())
                 .andExpect(jsonPath("$.paths['/api/user/case-files'].post.responses.201.content['application/json'].schema.$ref")
@@ -537,7 +537,7 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties", aMapWithSize(6)))
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties.id").exists())
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties.purpose.enum",
-                        containsInAnyOrder("REPORT", "PHOTO")))
+                        containsInAnyOrder("REPORT", "PHOTO", "SIGHTING_PHOTO")))
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties.visibility.enum",
                         containsInAnyOrder("PRIVATE", "PUBLIC")))
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties.contentType").exists())

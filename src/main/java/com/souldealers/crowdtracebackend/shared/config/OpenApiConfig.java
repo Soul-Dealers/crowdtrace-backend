@@ -654,11 +654,11 @@ public class OpenApiConfig {
 
     private Schema caseFileUploadRequestSchema() {
         return new ObjectSchema()
-                .description("Upload one file before submission. Reports accept PDF, JPEG or PNG; photos accept JPEG "
-                        + "or PNG. The maximum file size is 10 MB.")
+                .description("Upload one file before submission. Reports accept PDF, JPEG or PNG; photos and sighting photos accept "
+                        + "JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB.")
                 .required(List.of("file", "purpose"))
                 .addProperties("file", new StringSchema().format("binary"))
-                .addProperties("purpose", new StringSchema()._enum(List.of("REPORT", "PHOTO")))
+                .addProperties("purpose", new StringSchema()._enum(List.of("REPORT", "PHOTO", "SIGHTING_PHOTO")))
                 .addProperties("sha256", new StringSchema()
                         .description("Optional SHA-256 checksum checked against the uploaded content."));
     }
@@ -668,7 +668,7 @@ public class OpenApiConfig {
                 .description("Safe file metadata; storage keys and checksums are never returned.")
                 .required(List.of("id", "purpose", "visibility", "contentType", "sizeBytes", "uploadedAt"))
                 .addProperties("id", new IntegerSchema().format("int64"))
-                .addProperties("purpose", new StringSchema()._enum(List.of("REPORT", "PHOTO")))
+                .addProperties("purpose", new StringSchema()._enum(List.of("REPORT", "PHOTO", "SIGHTING_PHOTO")))
                 .addProperties("visibility", new StringSchema()._enum(List.of("PRIVATE", "PUBLIC")))
                 .addProperties("contentType", new StringSchema())
                 .addProperties("sizeBytes", new IntegerSchema().format("int64"))

@@ -19,7 +19,7 @@ class CaseFileRepositoryTest extends CasePostgresTestSupport {
     private CaseFile upload(long uploader, Long caseId, String key, LocalDateTime uploadedAt, LocalDateTime deletedAt,
             CaseFilePurpose purpose) {
         return files.saveAndFlush(CaseFile.builder().caseId(caseId).uploadedBy(uploader).purpose(purpose)
-                .visibility(purpose == CaseFilePurpose.REPORT ? FileVisibility.PRIVATE : FileVisibility.PUBLIC)
+                .visibility(purpose.visibility())
                 .storageKey(key).contentType("application/pdf").sizeBytes(123).checksumSha256("a".repeat(64))
                 .uploadedAt(uploadedAt).attachedAt(caseId == null ? null : uploadedAt).deletedAt(deletedAt).build());
     }

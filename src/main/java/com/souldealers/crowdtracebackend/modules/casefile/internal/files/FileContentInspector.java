@@ -36,7 +36,7 @@ public class FileContentInspector {
 
             boolean allowed = switch (purpose) {
                 case REPORT -> true;
-                case PHOTO -> type != DetectedType.PDF;
+                case PHOTO, SIGHTING_PHOTO -> type != DetectedType.PDF;
             };
             if (!allowed) {
                 throw new ValidationException("File type is not allowed for this purpose");
