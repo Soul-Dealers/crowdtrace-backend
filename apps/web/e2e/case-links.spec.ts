@@ -11,7 +11,7 @@ test('a reporter goes from their approved case to its public discussion', async 
   await page.getByRole('link', { name: 'Go to case page' }).click();
 
   await expect(page).toHaveURL(`/cases/${APPROVED}?tab=discussion`);
-  await expect(page.getByRole('tab', { name: /Discussion/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#discussion')).toBeInViewport();
   await expect(page.getByLabel('Share what you saw')).toBeVisible();
 });
 

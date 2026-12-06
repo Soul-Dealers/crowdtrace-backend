@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { DetailList } from '@/components/app/detail-list';
+import { FeatureControls } from '@/components/app/feature-controls';
 import { EvidencePreview } from '@/components/app/evidence-preview';
 import { FormMessage } from '@/components/app/form';
 import { LifecycleActions } from '@/components/app/lifecycle-actions';
@@ -47,6 +48,7 @@ interface AdminCase {
   sensitiveDetails?: Record<string, string | null>;
   takedownReason?: string;
   takenDownAt?: string;
+  feature?: Schemas['CaseFeatureResponse'] | null;
 }
 
 function AdminCaseView({ id }: { id: number }) {
@@ -171,6 +173,9 @@ function AdminCaseView({ id }: { id: number }) {
                 queryKey={queryKey}
                 takenDown={c.reviewStatus === 'TAKEN_DOWN'}
               />
+            )}
+            {superAdmin && c.reviewStatus === 'APPROVED' && c.caseStatus === 'MISSING' && (
+              <FeatureControls caseId={c.id} feature={c.feature} queryKey={queryKey} />
             )}
             {!!d.reviewHistory?.length && (
               <Panel title="Review history" mono bodyClassName="divide-y divide-border">

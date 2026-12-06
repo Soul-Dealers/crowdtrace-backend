@@ -40,4 +40,8 @@ public interface InAppNotificationRepository extends Repository<InAppNotificatio
     @Query("UPDATE InAppNotification n SET n.readAt = :now"
             + " WHERE n.id = :id AND n.recipientId = :recipientId AND n.readAt IS NULL")
     int markRead(@Param("id") long id, @Param("recipientId") long recipientId, @Param("now") LocalDateTime now);
+
+    @Modifying
+    @Query("UPDATE InAppNotification n SET n.readAt = :now WHERE n.recipientId = :recipientId AND n.readAt IS NULL")
+    int markAllRead(@Param("recipientId") long recipientId, @Param("now") LocalDateTime now);
 }

@@ -32,6 +32,17 @@ export function useNotifications(size = 20) {
   });
 }
 
+export function useMarkAllRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await api.POST('/api/user/notifications/read-all');
+      if (res.error !== undefined || !res.response.ok) throw new ApiError(errorMessage(res.error));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
 export function useMarkRead() {
   const qc = useQueryClient();
   return useMutation({

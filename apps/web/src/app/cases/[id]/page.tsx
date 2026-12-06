@@ -3,12 +3,11 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { WithRail } from '@/components/ct/app-shell';
 import { CaseContactCard } from '@/components/ct/case-contact-card';
 import { CaseGallery } from '@/components/ct/case-gallery';
 import { CommentComposer, CommentList } from '@/components/ct/case-discussion-thread';
-import { CommunityRules } from '@/components/ct/community-rules';
 import { Panel } from '@/components/ct/panel';
 import { Pill, type PillTone } from '@/components/ct/pill';
 import { SightingsBars } from '@/components/ct/sightings-bars';
@@ -17,7 +16,6 @@ import { useSession } from '@/lib/auth';
 import { useMyAvatarSeed, useTopLevelCommentCount } from '@/lib/case-comments';
 import { useFollowState, useToggleFollow } from '@/lib/case-follow';
 import { caseKindLabel, daysSince, formatShortDate, humanRegion } from '@/lib/case-display';
-import { cn } from '@/lib/utils';
 
 type PublicCase = Schemas['PublicCaseResponse'];
 
@@ -41,9 +39,9 @@ function Profile({ c }: { c: PublicCase }) {
   return (
     <dl className="divide-y divide-border">
       {rows.filter(([, value]) => value).map(([label, value]) => (
-        <div key={label} className="grid gap-1 px-4 py-3 sm:grid-cols-[200px_1fr]">
+        <div key={label} className="grid gap-1 px-4 py-3">
           <dt className="text-sm text-muted-foreground">{label}</dt>
-          <dd className="whitespace-pre-line text-[15px]">{value}</dd>
+          <dd className="whitespace-pre-line text-sm">{value}</dd>
         </div>
       ))}
     </dl>
@@ -72,17 +70,11 @@ function Discussion({ caseId, name }: { caseId: number; name: string }) {
   const mySeed = useMyAvatarSeed();
   return (
     <div>
-      <div className="border-b border-border p-4">
-        <p role="note" className="flex gap-2 rounded-lg bg-chip px-3 py-2 text-sm text-foreground/90">
-          <span aria-hidden>💛</span>
-          <span><b className="font-medium">Be kind.</b> Families read these threads. Share what you saw, not rumors or blame.</span>
-        </p>
-      </div>
       {session ? (
         <div className="border-b border-border bg-panel p-4">
-          <CommentComposer caseId={caseId} label="Share what you saw"
-            placeholder={`Where and when did you see ${name.split(' ')[0]}? What were they doing, and who were they with?`} />
-          <p className="mt-2 text-xs text-muted-foreground">Say what you saw yourself. Don’t name suspects or post anyone’s address.</p>
+          <CommentComposer caseId={caseId} label="Share what you saw" avatarSeed={mySeed}
+            placeholder={`Where and when did you see ${name.split(' ')[0]}?`}
+            hint="Say what you saw yourself. Don’t name suspects or post anyone’s address." />
         </div>
       ) : (
         <p className="border-b border-border bg-panel p-4 text-sm text-muted-foreground">
@@ -101,15 +93,19 @@ function Discussion({ caseId, name }: { caseId: number; name: string }) {
 
 export default function PublicCasePage() {
   const { id } = useParams<{ id: string }>();
-  // ?tab=discussion opens the thread, for links from a reporter's case or the comment moderation queue.
+  // ?tab=discussion comes from a reporter's case and the comment moderation queue; scroll the thread into view.
   const linked = useSearchParams().get('tab') === 'discussion';
-  const [tab, setTab] = useState<'profile' | 'discussion'>(linked ? 'discussion' : 'profile');
+  const discussionRef = useRef<HTMLDivElement>(null);
   const commentCount = useTopLevelCommentCount(Number(id)).data;
   const query = useQuery({
     queryKey: ['public-case', id],
     queryFn: async () =>
       unwrap<PublicCase>(await api.GET('/api/public/cases/{caseId}', { params: { path: { caseId: id } } })),
   });
+  const loaded = query.isSuccess;
+  useEffect(() => {
+    if (linked && loaded) discussionRef.current?.scrollIntoView({ block: 'start' });
+  }, [linked, loaded]);
 
   if (query.isPending) return <div className="h-80 animate-pulse rounded-2xl bg-muted" aria-busy />;
   if (query.isError) {
@@ -132,13 +128,16 @@ export default function PublicCasePage() {
       <Panel title="Sightings, last 14 days" meta={<span className="text-xs">Not tracked yet</span>} bodyClassName="p-4">
         <SightingsBars counts={null} />
       </Panel>
-      <CommunityRules />
+      <Panel title="Profile" className="bg-panel">
+        <Profile c={c} />
+      </Panel>
+      <Link href="/guide" className="block px-1 text-sm text-info hover:underline">Community rules →</Link>
     </>}>
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
         <Link href="/cases" className="hover:text-foreground">Browse Cases</Link> / <span className="text-foreground">{c.fullName}</span>
       </nav>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,264px)_1fr]">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,340px)_1fr] md:gap-8">
         <CaseGallery caseId={c.id!} photoIds={c.photoIds ?? []} alt={c.fullName!} />
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">{caseKindLabel(c.age!)} · Case {c.id}</p>
@@ -166,25 +165,21 @@ export default function PublicCasePage() {
         </div>
       </div>
 
-      <div role="tablist" aria-label="Case sections" className="mt-8 flex gap-6 border-b border-border">
-        {([['discussion', 'Discussion'], ['profile', 'Profile']] as const).map(([key, label]) => (
-          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
-            className={cn('-mb-px border-b-2 px-1 pb-2 text-[15px]',
-              tab === key ? 'border-foreground font-medium' : 'border-transparent text-muted-foreground hover:text-foreground')}>
-            {label}
-            {key === 'discussion' && commentCount !== undefined && (
+      <div ref={discussionRef} id="discussion" className="scroll-mt-4">
+        <Panel className="mt-8 bg-panel" title={
+          <span className="flex items-center">
+            Discussions and updates
+            {commentCount !== undefined && (
               <span data-testid="comment-count" aria-label={`${commentCount} comments`}
-                className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-secondary px-1.5 text-xs leading-none text-text-secondary">
+                className="ml-2 inline-grid h-5 min-w-5 place-items-center rounded-full bg-secondary px-1.5 text-xs font-normal leading-none text-text-secondary">
                 {commentCount}
               </span>
             )}
-          </button>
-        ))}
+          </span>
+        }>
+          <Discussion caseId={c.id!} name={c.fullName!} />
+        </Panel>
       </div>
-      <Panel className="mt-4 bg-panel" title={tab === 'discussion' ? 'Tips and updates' : undefined}
-        meta={tab === 'discussion' ? 'names are pseudonyms' : undefined}>
-        {tab === 'profile' ? <Profile c={c} /> : <Discussion caseId={c.id!} name={c.fullName!} />}
-      </Panel>
     </WithRail>
   );
 }

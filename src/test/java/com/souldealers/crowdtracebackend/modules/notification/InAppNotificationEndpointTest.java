@@ -71,6 +71,7 @@ class InAppNotificationEndpointTest extends CasePostgresTestSupport {
         mvc.perform(get(LIST)).andExpect(status().isUnauthorized());
         mvc.perform(get(UNREAD)).andExpect(status().isUnauthorized());
         mvc.perform(post(LIST + "/1/read")).andExpect(status().isUnauthorized());
+        mvc.perform(post(LIST + "/read-all")).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -181,6 +182,23 @@ class InAppNotificationEndpointTest extends CasePostgresTestSupport {
         mvc.perform(as(get(LIST), followerEmail))
                 .andExpect(jsonPath("$.data.content[2].id").value(first))
                 .andExpect(jsonPath("$.data.content[2].read").value(true));
+    }
+
+    @Test
+    void markingAllReadClearsOnlyTheCallersUnread() throws Exception {
+        notification(followerId, "e1", 1);
+        notification(followerId, "e2", 2);
+        String otherEmail = email("other");
+        long otherId = user(otherEmail);
+        notification(otherId, "e3", 3);
+
+        mvc.perform(as(post(LIST + "/read-all"), followerEmail)).andExpect(status().isNoContent());
+        mvc.perform(as(post(LIST + "/read-all"), followerEmail)).andExpect(status().isNoContent());
+
+        mvc.perform(as(get(UNREAD), followerEmail)).andExpect(jsonPath("$.data.unreadCount").value(0));
+        mvc.perform(as(get(LIST), followerEmail)).andExpect(jsonPath("$.data.content[*].read").value(
+                org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(true))));
+        mvc.perform(as(get(UNREAD), otherEmail)).andExpect(jsonPath("$.data.unreadCount").value(1));
     }
 
     @Test

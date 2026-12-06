@@ -28,4 +28,7 @@ public interface InAppNotifications {
 
     /** Marks the user's own notification read; repeat calls are harmless. Throws NotFoundException otherwise. */
     void markRead(Long notificationId, Long userId);
+
+    /** Marks every unread notification of the user's read; repeat calls are harmless. */
+    void markAllRead(Long userId);
 }
