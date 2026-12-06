@@ -105,6 +105,8 @@ class SightingFamilyReviewEndpointTest extends CasePostgresTestSupport {
                     .andExpect(status().isNotFound());
             mvc.perform(as(put("/api/user/cases/" + liveCase + "/sighting-settings"), email).content(settings))
                     .andExpect(status().isNotFound());
+            mvc.perform(as(get("/api/user/cases/" + liveCase + "/sighting-settings"), email))
+                    .andExpect(status().isNotFound());
             mvc.perform(as(get(path(liveCase) + "/" + sighting + "/photos/" + photo), email))
                     .andExpect(status().isNotFound());
         }
@@ -201,10 +203,14 @@ class SightingFamilyReviewEndpointTest extends CasePostgresTestSupport {
     @Test
     void hidingAreasIsAuditedAndReadBack() throws Exception {
         assertThat(reviewService.areasHidden(liveCase)).isFalse();
+        mvc.perform(as(get("/api/user/cases/" + liveCase + "/sighting-settings"), familyEmail))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.areasHidden").value(false));
 
         mvc.perform(as(put("/api/user/cases/" + liveCase + "/sighting-settings"), familyEmail)
                 .content(JSON.writeValueAsString(Map.of("areasHidden", true)))).andExpect(status().isNoContent());
         assertThat(reviewService.areasHidden(liveCase)).isTrue();
+        mvc.perform(as(get("/api/user/cases/" + liveCase + "/sighting-settings"), familyEmail))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.areasHidden").value(true));
         mvc.perform(as(put("/api/user/cases/" + liveCase + "/sighting-settings"), familyEmail)
                 .content(JSON.writeValueAsString(Map.of("areasHidden", false)))).andExpect(status().isNoContent());
         assertThat(reviewService.areasHidden(liveCase)).isFalse();

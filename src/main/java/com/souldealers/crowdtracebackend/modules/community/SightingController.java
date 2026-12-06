@@ -143,6 +143,24 @@ public class SightingController {
     }
 
     @RequiresRegisteredUser
+    @GetMapping("/api/user/cases/{caseId}/sighting-settings")
+    @Operation(summary = "Read the sighting settings", description = "Whether the public case hides where credible "
+            + "sightings were. Readable after the case is resolved.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "OK",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/SightingSettingsApiResponse"))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not signed in",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = NOT_THE_FAMILY,
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))})
+    public ApiResponse<SightingSettingsResponse> readSettings(Authentication authentication,
+                                                              @PathVariable Long caseId) {
+        return ApiResponse.success(new SightingSettingsResponse(
+                reviewService.areasHidden(authentication.getName(), caseId, Reviewer.FAMILY)),
+                "Sighting settings retrieved successfully");
+    }
+
+    @RequiresRegisteredUser
     @PutMapping(path = "/api/user/cases/{caseId}/sighting-settings", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Hide or show sighting areas publicly", description = "With areasHidden true the public case "

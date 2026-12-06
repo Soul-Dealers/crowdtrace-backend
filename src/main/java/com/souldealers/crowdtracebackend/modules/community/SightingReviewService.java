@@ -26,6 +26,9 @@ public interface SightingReviewService {
 
     boolean areasHidden(long caseId);
 
+    /** The setting for the actor to read; frozen cases stay readable. */
+    boolean areasHidden(String actorEmail, long caseId, Reviewer as);
+
     /** A signed inline link to a photo of that sighting, else NotFoundException. */
     SignedFileUrl photoUrl(String actorEmail, long caseId, long sightingId, long fileId, Reviewer as);
 }

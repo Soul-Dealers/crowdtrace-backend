@@ -2984,7 +2984,35 @@
         "required" : [ "area", "checkedAt", "createdAt", "details", "id", "photoFileIds", "publicArea", "region", "seenOn", "verdict" ],
         "type" : "object"
       },
+      "SightingSettingsApiResponse" : {
+        "description" : "The sighting settings",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SightingSettingsResponse"
+          },
+          "errors" : {
+            "type" : [ "object", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "errors", "message", "success" ],
+        "type" : "object"
+      },
       "SightingSettingsRequest" : {
+        "properties" : {
+          "areasHidden" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "areasHidden" ],
+        "type" : "object"
+      },
+      "SightingSettingsResponse" : {
         "properties" : {
           "areasHidden" : {
             "type" : "boolean"
@@ -4642,6 +4670,83 @@
       }
     },
     "/api/user/cases/{caseId}/sighting-settings" : {
+      "get" : {
+        "description" : "Whether the public case hides where credible sightings were. Readable after the case is resolved.",
+        "operationId" : "readSettings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "caseId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SightingSettingsApiResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "No such approved case, sighting or photo, or the caller is not the case's reporter"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "summary" : "Read the sighting settings",
+        "tags" : [ "Sightings" ]
+      },
       "put" : {
         "description" : "With areasHidden true the public case shows that credible sightings exist but not where. Audited.",
         "operationId" : "settings",

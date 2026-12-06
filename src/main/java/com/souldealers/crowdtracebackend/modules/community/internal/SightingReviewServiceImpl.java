@@ -112,6 +112,13 @@ class SightingReviewServiceImpl implements SightingReviewService {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean areasHidden(String actorEmail, long caseId, Reviewer as) {
+        requireAccess(actorEmail, caseId, as, false);
+        return areasHidden(caseId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public SignedFileUrl photoUrl(String actorEmail, long caseId, long sightingId, long fileId, Reviewer as) {
         requireAccess(actorEmail, caseId, as, false);
         if (!sightings.existsByIdAndCaseId(sightingId, caseId) || !sightings.hasPhoto(sightingId, fileId)) {

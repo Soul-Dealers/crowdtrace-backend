@@ -283,7 +283,11 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Read the sighting settings
+     * @description Whether the public case hides where credible sightings were. Readable after the case is resolved.
+     */
+    get: operations['readSettings'];
     /**
      * Hide or show sighting areas publicly
      * @description With areasHidden true the public case shows that credible sightings exist but not where. Audited.
@@ -2679,7 +2683,17 @@ export interface components {
       /** @enum {string} */
       verdict: 'UNCHECKED' | 'CREDIBLE' | 'NOT_CREDIBLE';
     };
+    /** @description The sighting settings */
+    SightingSettingsApiResponse: {
+      data: components['schemas']['SightingSettingsResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
     SightingSettingsRequest: {
+      areasHidden: boolean;
+    };
+    SightingSettingsResponse: {
       areasHidden: boolean;
     };
     SignUpRequest: {
@@ -3791,6 +3805,73 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  readSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingSettingsApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, sighting or photo, or the caller is not the case's reporter */
+      404: {
         headers: {
           [name: string]: unknown;
         };

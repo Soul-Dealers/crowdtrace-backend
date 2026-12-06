@@ -245,6 +245,10 @@ public class OpenApiConfig {
                 .required(List.of("verdict")));
         schemas.put("SightingSettingsRequest", new ObjectSchema()
                 .addProperties("areasHidden", new BooleanSchema()).required(List.of("areasHidden")));
+        schemas.put("SightingSettingsResponse", new ObjectSchema()
+                .addProperties("areasHidden", new BooleanSchema()).required(List.of("areasHidden")));
+        schemas.put("SightingSettingsApiResponse", caseResponseEnvelope("The sighting settings",
+                "#/components/schemas/SightingSettingsResponse"));
         schemas.put("FollowedCaseResponse", new ObjectSchema()
                 .addProperties("followedCase", new Schema<>().$ref("#/components/schemas/PublicCaseSummaryResponse"))
                 .addProperties("followedAt", new StringSchema().format("date-time"))
