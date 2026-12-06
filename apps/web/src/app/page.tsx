@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { WithRail } from '@/components/ct/app-shell';
 import { CommunityRules } from '@/components/ct/community-rules';
 import { FoundSafeCard, HomeCaseCard, type HomeCase } from '@/components/ct/home-case-card';
@@ -21,12 +22,22 @@ function SectionHeader({ id, title, note, more }: { id: string; title: string; n
   );
 }
 
-/** Snap-scrolls sideways on phones, a grid from md up. */
-function CardRow({ items, columns, compact }: { items: HomeCase[]; columns: string; compact?: boolean }) {
+/**
+ * Snap-scrolls sideways on phones, a grid from md up. On md+ only the first row shows until expanded, so every
+ * section stays within reach without scrolling past long lists.
+ */
+function CardRow({ items, columns, compact, row, expanded }: {
+  items: HomeCase[];
+  columns: string;
+  compact?: boolean;
+  row: number;
+  expanded: boolean;
+}) {
   return (
     <ul className={cn('flex snap-x snap-mandatory overflow-x-auto md:grid md:overflow-visible', columns)}>
-      {items.map((item) => (
-        <li key={item.id} className={cn('shrink-0 snap-start md:w-auto', compact ? 'w-[60%]' : 'w-[70%]')}>
+      {items.map((item, i) => (
+        <li key={item.id} className={cn('shrink-0 snap-start md:w-auto', compact ? 'w-[60%]' : 'w-[70%]',
+          !expanded && i >= row && 'md:hidden')}>
           {compact ? <FoundSafeCard item={item} /> : <HomeCaseCard item={item} />}
         </li>
       ))}
@@ -42,10 +53,20 @@ function Section({ id, title, note, more, items, compact }: {
   items: HomeCase[];
   compact?: boolean;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const row = compact ? 4 : 3;
+  const hidden = items.length - row;
   return (
     <section aria-labelledby={`${id}-title`} data-testid={id}>
       <SectionHeader id={`${id}-title`} title={title} note={note} more={more} />
-      <CardRow items={items} compact={compact} columns={compact ? 'md:grid-cols-4' : 'md:grid-cols-3'} />
+      <CardRow items={items} compact={compact} row={row} expanded={expanded}
+        columns={compact ? 'md:grid-cols-4' : 'md:grid-cols-3'} />
+      {hidden > 0 && (
+        <button type="button" onClick={() => setExpanded((e) => !e)} aria-expanded={expanded}
+          className="hidden w-full border-t border-border px-5 py-2 text-sm text-info hover:bg-band md:block">
+          {expanded ? 'Show less' : `Show ${hidden} more`}
+        </button>
+      )}
     </section>
   );
 }
