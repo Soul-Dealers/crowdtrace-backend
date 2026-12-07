@@ -13,6 +13,7 @@ import com.souldealers.crowdtracebackend.modules.casefile.SetClosingStatementReq
 import com.souldealers.crowdtracebackend.modules.casefile.TakeDownCaseRequest;
 import com.souldealers.crowdtracebackend.modules.casefile.UpdateCaseStatusRequest;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.model.CaseRecord;
+import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseFeatureRepository;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseRecordRepository;
 import com.souldealers.crowdtracebackend.modules.identity.ActorLookup;
 import com.souldealers.crowdtracebackend.modules.identity.ActorView;
@@ -55,6 +56,7 @@ public class CaseLifecycleServiceImpl implements CaseLifecycleService {
     private final Clock clock;
     private final CaseFileAttachmentService attachmentService;
     private final LivePhotoAuditor livePhotoAuditor;
+    private final CaseFeatureRepository features;
 
     @Override
     @Transactional
@@ -92,6 +94,8 @@ public class CaseLifecycleServiceImpl implements CaseLifecycleService {
         CaseStatus from = record.getCaseStatus();
         if (from == CaseStatus.MISSING && target != CaseStatus.MISSING) {
             record.setResolvedAt(occurredAt);
+            // A home page feature ends with the missing status; reopening does not bring it back.
+            features.endOpen(record.getId(), occurredAt);
         }
         if (target == CaseStatus.CLOSED) {
             record.setClosedAt(occurredAt);
@@ -164,6 +168,7 @@ public class CaseLifecycleServiceImpl implements CaseLifecycleService {
         record.setTakenDownBy(actor.userId());
         record.setTakenDownAt(occurredAt);
         cases.flush();
+        features.endOpen(record.getId(), occurredAt);
 
         long auditId = auditRecorder.record(auditActor(actor), AuditAction.CASE_TAKEN_DOWN, record.getId(),
                 AuditMetadata.none(AuditAction.CASE_TAKEN_DOWN));

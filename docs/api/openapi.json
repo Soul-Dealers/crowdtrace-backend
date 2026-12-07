@@ -531,6 +531,55 @@
         "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
+      "CaseFeatureApiResponse" : {
+        "description" : "The case's current feature",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/CaseFeatureResponse"
+          },
+          "errors" : {
+            "type" : [ "object", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "errors", "message", "success" ],
+        "type" : "object"
+      },
+      "CaseFeatureResponse" : {
+        "description" : "A case's current home page feature; the reason is internal",
+        "properties" : {
+          "expiresAt" : {
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : "string"
+          },
+          "featuredAt" : {
+            "description" : "When the case was first featured; renewals keep it. UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : "string"
+          },
+          "featuredBy" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresAt", "featuredAt", "featuredBy", "id", "reason" ],
+        "type" : "object"
+      },
       "CaseFileMetadataResponse" : {
         "description" : "Safe file metadata; storage keys and checksums are never returned.",
         "properties" : {
@@ -1389,6 +1438,18 @@
         "required" : [ "algorithmVersion", "confidence", "dayDifference", "detectedAt", "matchedCaseId", "nameSimilarity", "reasons" ],
         "type" : "object"
       },
+      "FeatureCaseRequest" : {
+        "properties" : {
+          "reason" : {
+            "description" : "Internal; never shown publicly. Trimmed before the length check.",
+            "maxLength" : 200,
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
       "FollowStateApiResponse" : {
         "description" : "Follow state",
         "properties" : {
@@ -2013,6 +2074,63 @@
         "required" : [ "age", "approvedAt", "caseStatus", "fullName", "gender", "id", "lastSeenDate", "presentation", "region", "resolvedAt", "thumbnailPhotoId" ],
         "type" : "object"
       },
+      "PublicHomeApiResponse" : {
+        "description" : "Home page cases",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PublicHomeResponse"
+          },
+          "errors" : {
+            "type" : [ "object", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "errors", "message", "success" ],
+        "type" : "object"
+      },
+      "PublicHomeResponse" : {
+        "properties" : {
+          "featured" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicCaseSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "foundSafeCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "openCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "recentlyFoundSafe" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicCaseSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "recentlyMissing" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicCaseSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "stillMissing" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PublicCaseSummaryResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "featured", "foundSafeCount", "openCount", "recentlyFoundSafe", "recentlyMissing", "stillMissing" ],
+        "type" : "object"
+      },
       "PublicUserResponse" : {
         "description" : "Pseudonymous author: display name, avatar seed and verification badge only.",
         "properties" : {
@@ -2452,6 +2570,14 @@
               "duplicateFlag" : {
                 "type" : "boolean"
               },
+              "feature" : {
+                "anyOf" : [ {
+                  "$ref" : "#/components/schemas/CaseFeatureResponse"
+                }, {
+                  "type" : "null"
+                } ],
+                "description" : "The current home page feature, or null"
+              },
               "fullName" : {
                 "type" : "string"
               },
@@ -2525,7 +2651,7 @@
                 "type" : "integer"
               }
             },
-            "required" : [ "age", "approvedAt", "caseStatus", "circumstances", "closedAt", "closingStatement", "clothing", "consents", "duplicateFlag", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "physicalDescription", "priorityMinor", "publicContactNumber", "region", "reporterAccountEmail", "reporterId", "resolvedAt", "reviewStatus", "sensitiveDetails", "submittedAt", "takedownReason", "takenDownAt", "takenDownBy", "version" ],
+            "required" : [ "age", "approvedAt", "caseStatus", "circumstances", "closedAt", "closingStatement", "clothing", "consents", "duplicateFlag", "feature", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "physicalDescription", "priorityMinor", "publicContactNumber", "region", "reporterAccountEmail", "reporterId", "resolvedAt", "reviewStatus", "sensitiveDetails", "submittedAt", "takedownReason", "takenDownAt", "takenDownBy", "version" ],
             "type" : "object"
           },
           "duplicateMatches" : {
@@ -3542,6 +3668,37 @@
         },
         "security" : [ ],
         "summary" : "Get a public case photo",
+        "tags" : [ "Public Cases" ]
+      }
+    },
+    "/api/public/home" : {
+      "get" : {
+        "description" : "Approved cases for the home page, in four sections with no case in more than one. featured: up to 4 cases a Super Admin featured, newest first. recentlyMissing: 6 open cases by last-seen date descending, then approval time, then id. stillMissing: up to 6 open cases from today's rotation (UTC), picked once a day by longest time since their last rotation, never-rotated first; cases that stop being open drop out until the next day. recentlyFoundSafe: 4 found-safe cases, most recently resolved first. openCount and foundSafeCount are exact counts of approved missing and found-safe cases.",
+        "operationId" : "home",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublicHomeApiResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected failure"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Get the home page cases",
         "tags" : [ "Public Cases" ]
       }
     },
@@ -4953,6 +5110,49 @@
         "tags" : [ "Notifications" ]
       }
     },
+    "/api/user/notifications/read-all" : {
+      "post" : {
+        "description" : "Marks every unread notification of the caller's read. Marking them again is harmless.",
+        "operationId" : "markAllRead",
+        "responses" : {
+          "204" : {
+            "description" : "All read"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "summary" : "Mark all notifications read",
+        "tags" : [ "Notifications" ]
+      }
+    },
     "/api/user/notifications/unread-count" : {
       "get" : {
         "description" : "The caller's unread in-app notifications, for the bell badge. Cheap enough to poll.",
@@ -5703,6 +5903,208 @@
           "bearerAuth" : [ ]
         } ],
         "summary" : "Set a closing statement",
+        "tags" : [ "Administration" ]
+      }
+    },
+    "/api/v1/admin/cases/{id}/feature" : {
+      "delete" : {
+        "description" : "Ends the case's home page feature now.",
+        "operationId" : "unfeature",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GenericMessageApiResponse"
+                }
+              }
+            },
+            "description" : "Case unfeatured"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Super Admin role required"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown case"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Case is not featured"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Unfeature a case",
+        "tags" : [ "Administration" ]
+      },
+      "put" : {
+        "description" : "Features an approved missing case for 7 days, or renews its feature for 7 days from now. At most 4 cases are featured at once; renewing is allowed when all slots are full and keeps the case's place. The reason (1–200 characters) is internal and never shown publicly. A feature ends early when the case is unfeatured, resolved or taken down; reopening or restoring the case does not bring it back.",
+        "operationId" : "feature",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FeatureCaseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CaseFeatureApiResponse"
+                }
+              }
+            },
+            "description" : "Case featured or renewed"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Missing, blank or over-long reason"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Super Admin role required"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown case"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Case is not approved and missing, or all four slots are taken (the detail names the cases holding them)"
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Feature a case on the home page",
         "tags" : [ "Administration" ]
       }
     },

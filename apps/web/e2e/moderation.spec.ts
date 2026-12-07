@@ -6,7 +6,7 @@ const CASE = '/cases/1000004';
 
 async function openDiscussion(page: Page) {
   await page.goto(CASE);
-  await page.getByRole('tab', { name: 'Discussion' }).click();
+  await page.getByRole('heading', { name: /^Discussions and updates/ }).waitFor();
 }
 
 async function signedIn(browser: Browser, email: string) {
@@ -53,6 +53,14 @@ test('a reported comment removed by a moderator shows as a placeholder and tells
 
   await reporter.goto('/notifications');
   await expect(reporter.getByText('A comment you reported was removed').first()).toBeVisible();
+  // The list is a readable column centred in the page, not stretched across it.
+  const list = (await reporter.locator('main ul').first().boundingBox())!;
+  const main = (await reporter.locator('main').boundingBox())!;
+  expect(list.width).toBeLessThanOrEqual(672);
+  expect(Math.abs(list.x + list.width / 2 - (main.x + main.width / 2))).toBeLessThanOrEqual(2);
+  await reporter.getByRole('button', { name: 'Mark all as read' }).click();
+  await expect(reporter.getByRole('button', { name: 'Mark all as read' })).toBeHidden();
+  await expect(reporter.getByText('Unread', { exact: true })).toHaveCount(0);
 });
 
 test('a moderator whose comment was already handled sees why it vanished', async ({ browser }) => {

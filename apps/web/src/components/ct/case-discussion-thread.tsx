@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { errorMessage } from '@/lib/api/client';
 import { useSession } from '@/lib/auth';
 import {
@@ -35,6 +35,8 @@ export function CommentComposer({
   label,
   placeholder,
   autoFocus,
+  avatarSeed,
+  hint,
   onPosted,
   onCancel,
 }: {
@@ -43,6 +45,10 @@ export function CommentComposer({
   label: string;
   placeholder: string;
   autoFocus?: boolean;
+  /** The writer's avatar, shown beside the field. */
+  avatarSeed?: string;
+  /** A short rule shown left of the buttons. */
+  hint?: string;
   onPosted?: () => void;
   onCancel?: () => void;
 }) {
@@ -50,6 +56,16 @@ export function CommentComposer({
   const [draft, setDraft] = useState('');
   const body = draft.trim();
   const id = `composer-${parentCommentId ?? 'root'}`;
+  const field = useRef<HTMLTextAreaElement>(null);
+
+  // A one-line pill that grows with what is typed, up to max-h, then scrolls.
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    // scrollHeight leaves out the border, which border-box height includes.
+    if (draft) el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [draft]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -66,40 +82,48 @@ export function CommentComposer({
     );
   }
 
+  // Field on top, buttons on their own row below, so typing never shifts them sideways.
   return (
-    <form onSubmit={submit} className="space-y-2">
-      <label htmlFor={id} className="text-sm text-muted-foreground">
-        {label}
-      </label>
-      <textarea
-        id={id}
-        rows={parentCommentId ? 2 : 3}
-        maxLength={2000}
-        value={draft}
-        autoFocus={autoFocus}
-        readOnly={post.isPending}
-        onChange={(e) => setDraft(e.target.value)}
-        placeholder={placeholder}
-        className="w-full resize-none rounded-xl border border-border bg-black p-3 text-sm placeholder:text-text-subtle read-only:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
-      />
-      {post.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {errorMessage(post.error)}
-        </p>
-      )}
-      <div className="flex items-center justify-end gap-3">
-        {onCancel && (
-          <button type="button" onClick={onCancel} className={action}>
-            Cancel
-          </button>
+    <form onSubmit={submit} className="flex gap-3">
+      {avatarSeed && <UserAvatar seed={avatarSeed} size={parentCommentId ? 'sm' : 'md'} />}
+      <div className="min-w-0 flex-1 space-y-2">
+        <label htmlFor={id} className="sr-only">
+          {label}
+        </label>
+        <textarea
+          ref={field}
+          id={id}
+          rows={1}
+          maxLength={2000}
+          value={draft}
+          autoFocus={autoFocus}
+          readOnly={post.isPending}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={placeholder}
+          className="block max-h-40 w-full resize-none overflow-y-auto rounded-3xl border border-border bg-black px-4 py-2 text-sm leading-5 placeholder:truncate placeholder:text-text-subtle read-only:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
+        />
+        {post.isError && (
+          <p role="alert" className="text-sm text-destructive">
+            {errorMessage(post.error)}
+          </p>
         )}
-        <button
-          type="submit"
-          disabled={!body || post.isPending}
-          className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-black disabled:opacity-50"
-        >
-          {post.isPending ? 'Posting…' : parentCommentId ? 'Reply' : 'Post'}
-        </button>
+        <div className="flex items-center gap-3">
+          {hint && <p className="min-w-0 flex-1 text-xs text-muted-foreground">{hint}</p>}
+          <div className="ml-auto flex shrink-0 items-center gap-3">
+            {onCancel && (
+              <button type="button" onClick={onCancel} className={action}>
+                Cancel
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={!body || post.isPending}
+              className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-black disabled:opacity-50"
+            >
+              {post.isPending ? 'Posting…' : parentCommentId ? 'Reply' : 'Post'}
+            </button>
+          </div>
+        </div>
       </div>
     </form>
   );
@@ -301,8 +325,9 @@ function LiveComment({
                 caseId={caseId}
                 parentCommentId={c.id}
                 autoFocus
+                avatarSeed={mySeed}
                 label={`Reply to ${c.author?.displayName}`}
-                placeholder="Add what you know. Say what you saw yourself."
+                placeholder="Add what you know"
                 onPosted={() => {
                   setReplying(false);
                   setExpanded(true);

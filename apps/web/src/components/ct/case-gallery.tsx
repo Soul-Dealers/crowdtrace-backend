@@ -15,9 +15,13 @@ export function CaseGallery({ caseId, photoIds, alt, className }: {
   // Derived so a refetch that adds or removes photos never leaves a stale or empty selection.
   const selected = picked !== undefined && photoIds.includes(picked) ? picked : photoIds[0];
   return (
-    <div className={cn('space-y-2', className)}>
-      {/* keyed so a failed image doesn't hide the next one the user picks */}
-      <CasePhoto key={selected} caseId={caseId} photoId={selected} alt={alt} className="aspect-[4/3]" />
+    <div className={cn('flex flex-col gap-2', className)}>
+      {/* From md up the photo fills the grid row, so its bottom lines up with the details beside it. */}
+      <div className="relative md:min-h-64 md:flex-1">
+        {/* keyed so a failed image doesn't hide the next one the user picks */}
+        <CasePhoto key={selected} caseId={caseId} photoId={selected} alt={alt}
+          className="aspect-[4/3] md:absolute md:inset-0 md:aspect-auto" />
+      </div>
       {photoIds.length > 1 && (
         <ul className="flex gap-2 overflow-x-auto">
           {photoIds.map((id, i) => (

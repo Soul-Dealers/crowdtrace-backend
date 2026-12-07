@@ -2,6 +2,7 @@ package com.souldealers.crowdtracebackend.modules.casefile.internal;
 
 import com.souldealers.crowdtracebackend.modules.casefile.AdminCaseResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.AdminCaseSummaryResponse;
+import com.souldealers.crowdtracebackend.modules.casefile.CaseFeatureResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseQueryService;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseReviewQueueQuery;
 import com.souldealers.crowdtracebackend.modules.casefile.DuplicateMatchResponse;
@@ -16,6 +17,7 @@ import com.souldealers.crowdtracebackend.modules.casefile.ReviewStatus;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.model.CaseRecord;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseConsentRepository;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseDuplicateMatchRepository;
+import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseFeatureRepository;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseFileRepository;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseRecordRepository;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseReviewQueueSpecification;
@@ -34,6 +36,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +56,8 @@ public class CaseQueryServiceImpl implements CaseQueryService {
     private final CaseConsentRepository consentRepository;
     private final CaseDuplicateMatchRepository matchRepository;
     private final UserService userService;
+    private final CaseFeatureRepository featureRepository;
+    private final Clock clock;
 
     @Override
     public PublicCaseResponse getPublicCase(Long caseId) {
@@ -138,7 +144,11 @@ public class CaseQueryServiceImpl implements CaseQueryService {
         return CaseMapper.toAdmin(c, sensitiveRepository.findById(caseId).orElse(null),
                 userService.getAccountEmail(c.getReporterId()).orElse(null),
                 fileRepository.findByCaseIdAndDeletedAtIsNullOrderByUploadedAtAscIdAsc(caseId),
-                consentRepository.findByCaseIdOrderByAcceptedAtAscIdAsc(caseId));
+                consentRepository.findByCaseIdOrderByAcceptedAtAscIdAsc(caseId),
+                featureRepository.findByCaseIdAndEndedAtIsNull(caseId)
+                        .filter(f -> f.isActive(LocalDateTime.now(clock)))
+                        .map(f -> new CaseFeatureResponse(f.getId(), f.getReason(), f.getFeaturedBy(),
+                                f.getFeaturedAt(), f.getExpiresAt())).orElse(null));
     }
 
     @Override

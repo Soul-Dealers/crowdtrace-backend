@@ -62,6 +62,18 @@ public class InAppNotificationController {
                 "Unread count retrieved successfully");
     }
 
+    @PostMapping("/api/user/notifications/read-all")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Mark all notifications read", description = "Marks every unread notification of the "
+            + "caller's read. Marking them again is harmless.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204", description = "All read"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not signed in",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))})
+    public void markAllRead(@AuthenticationPrincipal SecurityUser principal) {
+        notifications.markAllRead(principal.userId());
+    }
+
     @PostMapping("/api/user/notifications/{notificationId}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Mark a notification read", description = "Marks one of the caller's notifications read. "

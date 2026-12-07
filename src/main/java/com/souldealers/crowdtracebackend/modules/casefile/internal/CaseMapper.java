@@ -3,6 +3,7 @@ package com.souldealers.crowdtracebackend.modules.casefile.internal;
 import com.souldealers.crowdtracebackend.modules.casefile.AdminCaseResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.AdminCaseSummaryResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseConsentResponse;
+import com.souldealers.crowdtracebackend.modules.casefile.CaseFeatureResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseFileMetadataResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.CasePresentation;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseStatus;
@@ -60,7 +61,7 @@ final class CaseMapper {
     }
 
     static AdminCaseResponse toAdmin(CaseRecord c, @Nullable CaseSensitiveDetails d, @Nullable String reporterEmail,
-            List<CaseFile> liveFiles, List<CaseConsent> consents) {
+            List<CaseFile> liveFiles, List<CaseConsent> consents, @Nullable CaseFeatureResponse feature) {
         return new AdminCaseResponse(c.getId(), c.getReporterId(), reporterEmail, c.getFullName(), c.getAge(),
                 c.getGender(), c.getLastSeenDate(), c.getRegion(), c.getLastSeenLocation(), c.getPhysicalDescription(),
                 c.getClothing(), c.getCircumstances(), c.getPublicContactNumber(), c.getReviewStatus(), c.getCaseStatus(),
@@ -69,7 +70,7 @@ final class CaseMapper {
                 liveFiles.stream().map(CaseMapper::toFileMetadata).toList(),
                 consents.stream().map(consent -> new CaseConsentResponse(consent.getConsentType(), consent.getConsentVersion(),
                         consent.getSource(), consent.getAcceptedAt())).toList(), c.getTakedownReason(), c.getTakenDownBy(),
-                c.getTakenDownAt());
+                c.getTakenDownAt(), feature);
     }
 
     static AdminCaseSummaryResponse toAdminSummary(CaseRecord c) {

@@ -7,7 +7,7 @@ import { Panel } from '@/components/ct/panel';
 import { api, errorMessage, unwrap, type Schemas } from '@/lib/api/client';
 import { timeAgo } from '@/lib/case-display';
 import { notificationHref, notificationText } from '@/lib/comment-reports';
-import { type Notification, useMarkRead, useNotifications } from '@/lib/notifications';
+import { type Notification, useMarkAllRead, useMarkRead, useNotifications, useUnreadCount } from '@/lib/notifications';
 import { cn } from '@/lib/utils';
 
 /** Notifications hold ids only; the name comes from the public case, shared with the case page's cache. */
@@ -48,12 +48,23 @@ function Row({ n }: { n: Notification }) {
 function Notifications() {
   const query = useNotifications();
   const items = query.data?.pages.flatMap((page) => page.content ?? []) ?? [];
+  const unread = useUnreadCount();
+  const markAll = useMarkAllRead();
   return (
-    <div className="space-y-5">
-      <header>
-        <h1 className="text-2xl font-semibold sm:text-3xl">Notifications</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Comments on your cases, replies to your conversations, and status changes on cases you follow.</p>
+    <div className="mx-auto w-full max-w-2xl space-y-5">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold sm:text-3xl">Notifications</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Comments on your cases, replies to your conversations, and status changes on cases you follow.</p>
+        </div>
+        {unread > 0 && (
+          <button type="button" onClick={() => markAll.mutate()} disabled={markAll.isPending}
+            className="shrink-0 rounded-lg border border-border px-3 py-1.5 text-sm text-text-secondary hover:text-foreground disabled:opacity-60">
+            Mark all as read
+          </button>
+        )}
       </header>
+      {markAll.isError && <p className="text-sm text-destructive">{errorMessage(markAll.error)}</p>}
       {query.isError && <p className="text-sm text-destructive">{errorMessage(query.error)}</p>}
       {query.isPending ? (
         <div className="h-40 animate-pulse rounded-2xl bg-muted" aria-busy />

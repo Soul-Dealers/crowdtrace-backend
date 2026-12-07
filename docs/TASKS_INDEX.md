@@ -170,6 +170,10 @@ when its acceptance criteria and the relevant tests are verified.
 - [x] CT-038 — Add production observability, dependency health, and operational runbooks
 - [ ] CT-039 — Execute security, privacy, performance, failure-path, and release verification
 
+### Phase 8 — Product follow-ups
+
+- [x] CT-040 — Home page sections (featured, recently missing, daily rotation, found safe) and case page layout
+
 ## Open decisions that affect issues
 
 - Authentication token model: server session or JWT/refresh-token flow.

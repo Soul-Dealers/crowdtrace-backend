@@ -1,5 +1,21 @@
 ## Unreleased
 
+- CT-040 (home page and case page): `GET /api/public/home` returns four sections with no case in two of them:
+  up to 4 cases featured by a Super Admin, the 6 most recently missing, 6 "still missing" cases from a daily (UTC)
+  rotation that puts the longest-waiting cases first (never-rotated, then oldest last turn, then oldest approval),
+  and the 4 most recently found safe, plus exact open and found-safe counts. The rotation is picked by the day's
+  first request and stored (`home_rotation_days` claims the day, so simultaneous first requests store one set);
+  members that stop being open drop out until the next day. `PUT`/`DELETE /api/v1/admin/cases/{id}/feature`
+  (Super Admin) feature a case for 7 days or renew it (keeps its place, allowed when all 4 slots are full) and
+  unfeature it; a fifth feature is refused naming the holders. Each grant is a `case_features` row; resolving,
+  closing or taking down a case ends its feature in the same transaction, so reopening or restoring never brings it
+  back. Audit events `CASE.FEATURED`, `CASE.FEATURE_RENEWED` and `CASE.UNFEATURED` reference the grant by
+  `featureId`, which holds the reason and expiry (CT-020 D6 keeps free text out of audit). The admin case detail
+  carries `feature`. V35 adds the tables and partial indexes; query-plan tests pin that no home query reads a whole
+  table. Web: the home page shows the sections with photo-led cards ("Missing N days", no ticking clock) and exact
+  counts; the case page has a wider photo, the discussion straight under the header (`?tab=discussion` scrolls to
+  it), and Profile in the side panel with a link to the community rules; the admin case page has feature controls.
+
 - CT-037 (API contract): every response the test suite sees is now validated against the published OpenAPI 3.1
   document, which was corrected to match: nullable fields list `null`, timestamps are documented as UTC without an
   offset (`local-date-time`), every success-body property is required (Jackson always writes it), and missing
