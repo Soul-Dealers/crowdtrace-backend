@@ -144,6 +144,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/public/cases/{caseId}/sightings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Credible sightings of a case
+     * @description Counts of credible sightings for each of the last 14 days ending today (Africa/Accra), zeros included, and up to 10 recent credible sightings from the same 14 days, newest seen date first. publicArea is null when the family hides areas. A case that is no longer missing shows zeros and no list. Never includes who sent a sighting or what they wrote.
+     */
+    get: operations['publicSightings'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/public/home': {
     parameters: {
       query?: never;
@@ -271,6 +291,114 @@ export interface paths {
      * @description Stops following a case, even one no longer public. Unfollowing a case the caller does not follow is harmless.
      */
     delete: operations['unfollow'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{caseId}/sighting-settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read the sighting settings
+     * @description Whether the public case hides where credible sightings were. Readable after the case is resolved.
+     */
+    get: operations['readSettings_1'];
+    /**
+     * Hide or show sighting areas publicly
+     * @description With areasHidden true the public case shows that credible sightings exist but not where. Audited.
+     */
+    put: operations['settings_1'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{caseId}/sightings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the sightings of the caller's case
+     * @description Every sighting sent to the case with its details, photo ids and verdict, unchecked first and then newest. Readable after the case is resolved. Never includes who sent it.
+     */
+    get: operations['forFamily'];
+    put?: never;
+    /**
+     * Send a private sighting
+     * @description Sends the family of an approved, still-missing case a private sighting: when and where the caller saw the person, what they saw, and up to 3 photos uploaded beforehand with purpose SIGHTING_PHOTO. Area and details are trimmed and must be 1-80 and 1-1000 characters. seenOn must fall between the date last seen and today (Africa/Accra). Limited to 10 per hour; a rejected request does not count.
+     */
+    post: operations['submit_2'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{caseId}/sightings/mine': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List own sightings of a case
+     * @description The caller's own sightings of the case, newest first. The state is RECEIVED until the family or a moderator has checked it, then CHECKED; the verdict itself is never shown to the sender.
+     */
+    get: operations['mine'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{caseId}/sightings/{sightingId}/photos/{fileId}/url': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a link to a sighting photo
+     * @description Returns a signed inline link to a photo of that sighting, valid for one minute. Sighting photos are private and never served on the public photo path. Responses are not cacheable.
+     */
+    get: operations['photoUrl_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{caseId}/sightings/{sightingId}/verdict': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Mark a sighting
+     * @description Marks a sighting CREDIBLE or NOT_CREDIBLE. CREDIBLE needs a publicArea of 1-60 characters, the only place shown publicly; NOT_CREDIBLE drops it. The latest mark wins and every mark is audited. A sighting never goes back to UNCHECKED.
+     */
+    put: operations['mark_1'];
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -536,6 +664,90 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/cases/{caseId}/sighting-settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read the sighting settings
+     * @description Whether the public case hides where credible sightings were. Readable after the case is resolved.
+     */
+    get: operations['readSettings'];
+    /**
+     * Hide or show sighting areas publicly
+     * @description With areasHidden true the public case shows that credible sightings exist but not where. Audited.
+     */
+    put: operations['settings'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{caseId}/sightings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the sightings of a case
+     * @description Every sighting of the case, unchecked first and then newest. Readable after the case is resolved.
+     */
+    get: operations['forCase'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{caseId}/sightings/{sightingId}/photos/{fileId}/url': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a link to a sighting photo
+     * @description Returns a signed inline link to a photo of that sighting, valid for one minute. Each link issued is audited. Responses are not cacheable.
+     */
+    get: operations['photoUrl'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{caseId}/sightings/{sightingId}/verdict': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Mark a sighting as a moderator
+     * @description Same rules as the family's mark. The latest mark wins and is audited; changing a verdict the family set tells them.
+     */
+    put: operations['mark'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/cases/{id}/closing-statement': {
     parameters: {
       query?: never;
@@ -651,7 +863,7 @@ export interface paths {
      * List reported comments
      * @description One row per comment with open reports, oldest open report first. Includes comments on cases that are no longer public.
      */
-    get: operations['queue_1'];
+    get: operations['queue_2'];
     put?: never;
     post?: never;
     delete?: never;
@@ -751,7 +963,7 @@ export interface paths {
      * List the review queue
      * @description Pending cases, minors first, then oldest submission. Offset pages can shift when cases are decided between requests. Dates are ISO date-times in UTC, window [submittedFrom, submittedTo). Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
      */
-    get: operations['queue'];
+    get: operations['queue_1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -834,6 +1046,26 @@ export interface paths {
      * @description Keeps the case private; notes are required and admin-only. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
      */
     post: operations['reject_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/sightings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List unchecked sightings
+     * @description Unchecked sightings of cases that are still missing, oldest first. Pass nextCursor back as cursor; size is 1 to 50. Never names who sent it.
+     */
+    get: operations['queue'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1504,7 +1736,7 @@ export interface components {
       /** Format: int64 */
       id: number;
       /** @enum {string} */
-      purpose: 'REPORT' | 'PHOTO';
+      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO';
       /** Format: int64 */
       sizeBytes: number;
       /**
@@ -1515,12 +1747,12 @@ export interface components {
       /** @enum {string} */
       visibility: 'PRIVATE' | 'PUBLIC';
     };
-    /** @description Upload one file before submission. Reports accept PDF, JPEG or PNG; photos accept JPEG or PNG. The maximum file size is 10 MB. */
+    /** @description Upload one file before submission. Reports accept PDF, JPEG or PNG; photos and sighting photos accept JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB. */
     CaseFileUploadRequest: {
       /** Format: binary */
       file: string;
       /** @enum {string} */
-      purpose: 'REPORT' | 'PHOTO';
+      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO';
       /** @description Optional SHA-256 checksum checked against the uploaded content. */
       sha256?: string;
     };
@@ -1873,6 +2105,12 @@ export interface components {
       /** Format: int64 */
       parentCommentId?: number;
     };
+    DayCount: {
+      /** Format: int32 */
+      count: number;
+      /** Format: date */
+      date: string;
+    };
     DuplicateMatchResponse: {
       algorithmVersion: string;
       /** Format: int32 */
@@ -1986,7 +2224,13 @@ export interface components {
       id: number;
       read: boolean;
       /** @enum {string} */
-      type: 'NEW_COMMENT' | 'COMMENT_REPLY' | 'CASE_STATUS_CHANGED' | 'COMMENT_REMOVED';
+      type:
+        | 'NEW_COMMENT'
+        | 'COMMENT_REPLY'
+        | 'CASE_STATUS_CHANGED'
+        | 'COMMENT_REMOVED'
+        | 'NEW_SIGHTING'
+        | 'SIGHTING_VERDICT_CHANGED';
     };
     KeepCommentRequest: {
       notes?: string;
@@ -2012,6 +2256,15 @@ export interface components {
       /** @description JWT access token for the bearerAuth scheme. */
       token: string;
     };
+    MarkSightingRequest: {
+      /** @description Required for CREDIBLE, trimmed first; ignored for NOT_CREDIBLE */
+      publicArea?: string | null;
+      /**
+       * @description UNCHECKED is refused
+       * @enum {string}
+       */
+      verdict: 'CREDIBLE' | 'NOT_CREDIBLE';
+    };
     /** @description Moderation decision */
     ModerationDecisionApiResponse: {
       data: components['schemas']['ModerationDecisionResponse'];
@@ -2025,6 +2278,35 @@ export interface components {
       resolution: string;
       /** Format: int32 */
       resolvedReports: number;
+    };
+    /** @description The sent sighting */
+    OwnSightingApiResponse: {
+      data: components['schemas']['OwnSightingResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    OwnSightingList: components['schemas']['OwnSightingResponse'][];
+    /** @description The caller's sightings of the case */
+    OwnSightingListApiResponse: {
+      data: components['schemas']['OwnSightingList'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    OwnSightingResponse: {
+      area: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      /** Format: int64 */
+      id: number;
+      /** Format: date */
+      seenOn: string;
+      /** @enum {string} */
+      state: 'RECEIVED' | 'CHECKED';
     };
     /** @description Page metadata and content returned by list endpoints. */
     PagedResponse: {
@@ -2190,6 +2472,25 @@ export interface components {
       recentlyFoundSafe: components['schemas']['PublicCaseSummaryResponse'][];
       recentlyMissing: components['schemas']['PublicCaseSummaryResponse'][];
       stillMissing: components['schemas']['PublicCaseSummaryResponse'][];
+    };
+    PublicSighting: {
+      /** @description The family's public place; null when areas are hidden */
+      publicArea: string | null;
+      /** Format: date */
+      seenOn: string;
+    };
+    /** @description Credible sightings for the case page */
+    PublicSightingsApiResponse: {
+      data: components['schemas']['PublicSightingsResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    PublicSightingsResponse: {
+      /** @description Exactly 14 days ending today, zeros included */
+      last14Days: components['schemas']['DayCount'][];
+      /** @description Credible sightings, newest seen date first, at most 10 */
+      recent: components['schemas']['PublicSighting'][];
     };
     /** @description Pseudonymous author: display name, avatar seed and verification badge only. */
     PublicUserResponse: {
@@ -2480,6 +2781,123 @@ export interface components {
       /** Format: int64 */
       expectedCaseVersion: number;
     };
+    /** @description The sighting */
+    SightingDetailApiResponse: {
+      data: components['schemas']['SightingDetailResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    SightingDetailList: components['schemas']['SightingDetailResponse'][];
+    /** @description Sightings of the case */
+    SightingDetailListApiResponse: {
+      data: components['schemas']['SightingDetailList'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    SightingDetailResponse: {
+      area: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      checkedAt: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      details: string;
+      /** Format: int64 */
+      id: number;
+      /** @description In the order sent; fetch each from the sighting photo path */
+      photoFileIds: number[];
+      /** @description Set exactly when the verdict is CREDIBLE */
+      publicArea: string | null;
+      /** @enum {string} */
+      region:
+        | 'AHAFO'
+        | 'ASHANTI'
+        | 'BONO'
+        | 'BONO_EAST'
+        | 'CENTRAL'
+        | 'EASTERN'
+        | 'GREATER_ACCRA'
+        | 'NORTH_EAST'
+        | 'NORTHERN'
+        | 'OTI'
+        | 'SAVANNAH'
+        | 'UPPER_EAST'
+        | 'UPPER_WEST'
+        | 'VOLTA'
+        | 'WESTERN'
+        | 'WESTERN_NORTH';
+      /** Format: date */
+      seenOn: string;
+      /** @enum {string} */
+      verdict: 'UNCHECKED' | 'CREDIBLE' | 'NOT_CREDIBLE';
+    };
+    SightingQueueCursorResponse: {
+      content: components['schemas']['SightingQueueItem'][];
+      hasNext: boolean;
+      nextCursor: string | null;
+      /** Format: int32 */
+      size: number;
+    };
+    SightingQueueItem: {
+      area: string;
+      caseFullName: string;
+      /** Format: int64 */
+      caseId: number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      /** Format: int64 */
+      id: number;
+      /** @enum {string} */
+      region:
+        | 'AHAFO'
+        | 'ASHANTI'
+        | 'BONO'
+        | 'BONO_EAST'
+        | 'CENTRAL'
+        | 'EASTERN'
+        | 'GREATER_ACCRA'
+        | 'NORTH_EAST'
+        | 'NORTHERN'
+        | 'OTI'
+        | 'SAVANNAH'
+        | 'UPPER_EAST'
+        | 'UPPER_WEST'
+        | 'VOLTA'
+        | 'WESTERN'
+        | 'WESTERN_NORTH';
+      /** Format: date */
+      seenOn: string;
+    };
+    /** @description Unchecked sightings cursor page */
+    SightingQueueListApiResponse: {
+      data: components['schemas']['SightingQueueCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    /** @description The sighting settings */
+    SightingSettingsApiResponse: {
+      data: components['schemas']['SightingSettingsResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    SightingSettingsRequest: {
+      areasHidden: boolean;
+    };
+    SightingSettingsResponse: {
+      areasHidden: boolean;
+    };
     SignUpRequest: {
       displayName: string;
       /** Format: email */
@@ -2499,6 +2917,37 @@ export interface components {
       errors: Record<string, never> | null;
       message: string;
       success: boolean;
+    };
+    SubmitSightingRequest: {
+      /** @description Trimmed first */
+      area: string;
+      /** @description Trimmed first */
+      details: string;
+      /** @description The caller's own SIGHTING_PHOTO uploads; may be omitted */
+      photoFileIds?: number[];
+      /** @enum {string} */
+      region:
+        | 'AHAFO'
+        | 'ASHANTI'
+        | 'BONO'
+        | 'BONO_EAST'
+        | 'CENTRAL'
+        | 'EASTERN'
+        | 'GREATER_ACCRA'
+        | 'NORTH_EAST'
+        | 'NORTHERN'
+        | 'OTI'
+        | 'SAVANNAH'
+        | 'UPPER_EAST'
+        | 'UPPER_WEST'
+        | 'VOLTA'
+        | 'WESTERN'
+        | 'WESTERN_NORTH';
+      /**
+       * Format: date
+       * @description Between the case's last seen date and today (Africa/Accra)
+       */
+      seenOn: string;
     };
     SubmitVerificationRequest: {
       evidenceReference: string;
@@ -2963,6 +3412,55 @@ export interface operations {
       };
       /** @description File storage cannot issue download links */
       503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  publicSightings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicSightingsApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No approved case with this id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -3558,6 +4056,551 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  readSettings_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingSettingsApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, sighting or photo, or the caller is not the case's reporter */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  settings_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SightingSettingsRequest'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, sighting or photo, or the caller is not the case's reporter */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The case is no longer missing */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  forFamily: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingDetailListApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, sighting or photo, or the caller is not the case's reporter */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  submit_2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubmitSightingRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OwnSightingApiResponse'];
+        };
+      };
+      /** @description Invalid body, dates or photos */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, it was taken down, or a photo is not the caller's */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The case is no longer missing */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many sightings sent */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  mine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OwnSightingListApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  photoUrl_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+        sightingId: number;
+        fileId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignedFileUrlApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, sighting or photo, or the caller is not the case's reporter */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description File storage cannot issue download links */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  mark_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+        sightingId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MarkSightingRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingDetailApiResponse'];
+        };
+      };
+      /** @description UNCHECKED, or CREDIBLE without a valid publicArea */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, sighting or photo, or the caller is not the case's reporter */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The case is no longer missing */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
         headers: {
           [name: string]: unknown;
         };
@@ -4505,6 +5548,395 @@ export interface operations {
       };
     };
   };
+  readSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingSettingsApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  settings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SightingSettingsRequest'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The case is no longer missing */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  forCase: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingDetailListApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  photoUrl: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+        sightingId: number;
+        fileId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignedFileUrlApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such case, sighting, or photo of that sighting */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description File storage cannot issue download links */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  mark: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+        sightingId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MarkSightingRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingDetailApiResponse'];
+        };
+      };
+      /** @description UNCHECKED, or CREDIBLE without a valid publicArea */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such case or sighting */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The case is no longer missing */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
   setClosingStatement_1: {
     parameters: {
       query?: never;
@@ -5030,7 +6462,7 @@ export interface operations {
       };
     };
   };
-  queue_1: {
+  queue_2: {
     parameters: {
       query?: {
         /** @description Zero-based page */
@@ -5383,7 +6815,7 @@ export interface operations {
       };
     };
   };
-  queue: {
+  queue_1: {
     parameters: {
       query?: {
         /** @description SUBMITTED or UNDER_REVIEW; both by default */
@@ -5766,6 +7198,66 @@ export interface operations {
         };
       };
       /** @description Audit failure */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  queue: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        /** @description Page size (1-50) */
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingQueueListApiResponse'];
+        };
+      };
+      /** @description Invalid size or cursor */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
       500: {
         headers: {
           [name: string]: unknown;

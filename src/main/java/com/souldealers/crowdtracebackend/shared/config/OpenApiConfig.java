@@ -69,6 +69,9 @@ public class OpenApiConfig {
                                 .name("Case Discussion")
                                 .description("Public comments on approved cases, and reports of abusive comments."),
                         new io.swagger.v3.oas.models.tags.Tag()
+                                .name("Sightings")
+                                .description("Private sightings sent to a missing person's family, with photos."),
+                        new io.swagger.v3.oas.models.tags.Tag()
                                 .name("Case Follows")
                                 .description("Following cases to get notified about their updates."),
                         new io.swagger.v3.oas.models.tags.Tag()
@@ -191,6 +194,92 @@ public class OpenApiConfig {
                 .addProperties("topLevel", new IntegerSchema().format("int64")).required(List.of("topLevel")));
         schemas.put("CommentCountApiResponse", caseResponseEnvelope("Case comment count",
                 "#/components/schemas/CommentCountResponse"));
+        schemas.put("SubmitSightingRequest", new ObjectSchema()
+                .addProperties("seenOn", new StringSchema().format("date")
+                        .description("Between the case's last seen date and today (Africa/Accra)"))
+                .addProperties("region", regionSchema())
+                .addProperties("area", new StringSchema().minLength(1).maxLength(80).description("Trimmed first"))
+                .addProperties("details", new StringSchema().minLength(1).maxLength(1000).description("Trimmed first"))
+                .addProperties("photoFileIds", new ArraySchema().items(new IntegerSchema().format("int64"))
+                        .maxItems(3).description("The caller's own SIGHTING_PHOTO uploads; may be omitted"))
+                .required(List.of("seenOn", "region", "area", "details")));
+        schemas.put("OwnSightingResponse", new ObjectSchema()
+                .addProperties("id", new IntegerSchema().format("int64"))
+                .addProperties("seenOn", new StringSchema().format("date"))
+                .addProperties("area", new StringSchema())
+                .addProperties("state", new StringSchema()._enum(List.of("RECEIVED", "CHECKED")))
+                .addProperties("createdAt", new StringSchema().format("date-time"))
+                .required(List.of("id", "seenOn", "area", "state", "createdAt")));
+        schemas.put("OwnSightingApiResponse", caseResponseEnvelope("The sent sighting",
+                "#/components/schemas/OwnSightingResponse"));
+        schemas.put("OwnSightingList", new ArraySchema()
+                .items(new Schema<>().$ref("#/components/schemas/OwnSightingResponse")));
+        schemas.put("OwnSightingListApiResponse", caseResponseEnvelope("The caller's sightings of the case",
+                "#/components/schemas/OwnSightingList"));
+        schemas.put("SightingDetailResponse", new ObjectSchema()
+                .addProperties("id", new IntegerSchema().format("int64"))
+                .addProperties("seenOn", new StringSchema().format("date"))
+                .addProperties("region", regionSchema())
+                .addProperties("area", new StringSchema())
+                .addProperties("details", new StringSchema())
+                .addProperties("verdict", new StringSchema()._enum(List.of("UNCHECKED", "CREDIBLE", "NOT_CREDIBLE")))
+                .addProperties("publicArea", new StringSchema().nullable(true)
+                        .description("Set exactly when the verdict is CREDIBLE"))
+                .addProperties("photoFileIds", new ArraySchema().items(new IntegerSchema().format("int64"))
+                        .description("In the order sent; fetch each from the sighting photo path"))
+                .addProperties("createdAt", new StringSchema().format("date-time"))
+                .addProperties("checkedAt", new StringSchema().format("date-time").nullable(true))
+                .required(List.of("id", "seenOn", "region", "area", "details", "verdict", "photoFileIds",
+                        "createdAt")));
+        schemas.put("SightingDetailApiResponse", caseResponseEnvelope("The sighting",
+                "#/components/schemas/SightingDetailResponse"));
+        schemas.put("SightingDetailList", new ArraySchema()
+                .items(new Schema<>().$ref("#/components/schemas/SightingDetailResponse")));
+        schemas.put("SightingDetailListApiResponse", caseResponseEnvelope("Sightings of the case",
+                "#/components/schemas/SightingDetailList"));
+        schemas.put("MarkSightingRequest", new ObjectSchema()
+                .addProperties("verdict", new StringSchema()._enum(List.of("CREDIBLE", "NOT_CREDIBLE"))
+                        .description("UNCHECKED is refused"))
+                .addProperties("publicArea", new StringSchema().minLength(1).maxLength(60).nullable(true)
+                        .description("Required for CREDIBLE, trimmed first; ignored for NOT_CREDIBLE"))
+                .required(List.of("verdict")));
+        schemas.put("DayCount", new ObjectSchema()
+                .addProperties("date", new StringSchema().format("date"))
+                .addProperties("count", new IntegerSchema().format("int32"))
+                .required(List.of("date", "count")));
+        schemas.put("PublicSighting", new ObjectSchema()
+                .addProperties("seenOn", new StringSchema().format("date"))
+                .addProperties("publicArea", new StringSchema().nullable(true)
+                        .description("The family's public place; null when areas are hidden"))
+                .required(List.of("seenOn")));
+        schemas.put("PublicSightingsResponse", new ObjectSchema()
+                .addProperties("last14Days", new ArraySchema()
+                        .items(new Schema<>().$ref("#/components/schemas/DayCount"))
+                        .description("Exactly 14 days ending today, zeros included"))
+                .addProperties("recent", new ArraySchema()
+                        .items(new Schema<>().$ref("#/components/schemas/PublicSighting"))
+                        .description("Credible sightings, newest seen date first, at most 10"))
+                .required(List.of("last14Days", "recent")));
+        schemas.put("PublicSightingsApiResponse", caseResponseEnvelope("Credible sightings for the case page",
+                "#/components/schemas/PublicSightingsResponse"));
+        schemas.put("SightingSettingsRequest", new ObjectSchema()
+                .addProperties("areasHidden", new BooleanSchema()).required(List.of("areasHidden")));
+        schemas.put("SightingSettingsResponse", new ObjectSchema()
+                .addProperties("areasHidden", new BooleanSchema()).required(List.of("areasHidden")));
+        schemas.put("SightingSettingsApiResponse", caseResponseEnvelope("The sighting settings",
+                "#/components/schemas/SightingSettingsResponse"));
+        schemas.put("SightingQueueItem", new ObjectSchema()
+                .addProperties("id", new IntegerSchema().format("int64"))
+                .addProperties("caseId", new IntegerSchema().format("int64"))
+                .addProperties("caseFullName", new StringSchema())
+                .addProperties("seenOn", new StringSchema().format("date"))
+                .addProperties("region", regionSchema())
+                .addProperties("area", new StringSchema())
+                .addProperties("createdAt", new StringSchema().format("date-time"))
+                .required(List.of("id", "caseId", "caseFullName", "seenOn", "region", "area", "createdAt")));
+        schemas.put("SightingQueueCursorResponse", cursorSchema("#/components/schemas/SightingQueueItem"));
+        schemas.put("SightingQueueListApiResponse", caseResponseEnvelope("Unchecked sightings cursor page",
+                "#/components/schemas/SightingQueueCursorResponse"));
         schemas.put("FollowedCaseResponse", new ObjectSchema()
                 .addProperties("followedCase", new Schema<>().$ref("#/components/schemas/PublicCaseSummaryResponse"))
                 .addProperties("followedAt", new StringSchema().format("date-time"))
@@ -457,7 +546,7 @@ public class OpenApiConfig {
                 .description("Ids only; load the case or comment for details.")
                 .addProperties("id", new IntegerSchema().format("int64"))
                 .addProperties("type", new StringSchema()._enum(List.of("NEW_COMMENT", "COMMENT_REPLY", "CASE_STATUS_CHANGED",
-                        "COMMENT_REMOVED")))
+                        "COMMENT_REMOVED", "NEW_SIGHTING", "SIGHTING_VERDICT_CHANGED")))
                 .addProperties("caseId", new IntegerSchema().format("int64"))
                 .addProperties("commentId", new JsonSchema().types(new LinkedHashSet<>(List.of("integer", "null")))
                         .format("int64").description("Set for NEW_COMMENT and COMMENT_REPLY only"))
@@ -499,6 +588,13 @@ public class OpenApiConfig {
                         .description("When the case was first featured; renewals keep it"))
                 .addProperties("expiresAt", new StringSchema().format("date-time"))
                 .required(List.of("id", "reason", "featuredBy", "featuredAt", "expiresAt"));
+    }
+
+    private static Schema<?> regionSchema() {
+        // Literal on purpose: shared must not depend on a feature module.
+        return new StringSchema()._enum(List.of("AHAFO", "ASHANTI", "BONO", "BONO_EAST", "CENTRAL", "EASTERN",
+                "GREATER_ACCRA", "NORTH_EAST", "NORTHERN", "OTI", "SAVANNAH", "UPPER_EAST", "UPPER_WEST", "VOLTA",
+                "WESTERN", "WESTERN_NORTH"));
     }
 
     private Schema publicCaseSummarySchema() {
@@ -654,11 +750,11 @@ public class OpenApiConfig {
 
     private Schema caseFileUploadRequestSchema() {
         return new ObjectSchema()
-                .description("Upload one file before submission. Reports accept PDF, JPEG or PNG; photos accept JPEG "
-                        + "or PNG. The maximum file size is 10 MB.")
+                .description("Upload one file before submission. Reports accept PDF, JPEG or PNG; photos and sighting photos accept "
+                        + "JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB.")
                 .required(List.of("file", "purpose"))
                 .addProperties("file", new StringSchema().format("binary"))
-                .addProperties("purpose", new StringSchema()._enum(List.of("REPORT", "PHOTO")))
+                .addProperties("purpose", new StringSchema()._enum(List.of("REPORT", "PHOTO", "SIGHTING_PHOTO")))
                 .addProperties("sha256", new StringSchema()
                         .description("Optional SHA-256 checksum checked against the uploaded content."));
     }
@@ -668,7 +764,7 @@ public class OpenApiConfig {
                 .description("Safe file metadata; storage keys and checksums are never returned.")
                 .required(List.of("id", "purpose", "visibility", "contentType", "sizeBytes", "uploadedAt"))
                 .addProperties("id", new IntegerSchema().format("int64"))
-                .addProperties("purpose", new StringSchema()._enum(List.of("REPORT", "PHOTO")))
+                .addProperties("purpose", new StringSchema()._enum(List.of("REPORT", "PHOTO", "SIGHTING_PHOTO")))
                 .addProperties("visibility", new StringSchema()._enum(List.of("PRIVATE", "PUBLIC")))
                 .addProperties("contentType", new StringSchema())
                 .addProperties("sizeBytes", new IntegerSchema().format("int64"))

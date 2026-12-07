@@ -21,6 +21,12 @@ public interface InAppNotifications {
     /** Tells each recipient that a comment they reported on the case was removed. */
     void notifyCommentRemoved(String eventId, Collection<Long> recipientIds, long caseId);
 
+    /** Tells the case's reporter that a sighting was sent to their case. */
+    void notifyNewSighting(String eventId, long recipientId, long caseId);
+
+    /** Tells the case's reporter that a moderator changed the verdict they set on a sighting. */
+    void notifySightingVerdictChanged(String eventId, long recipientId, long caseId);
+
     /** The user's notifications, newest first. */
     CursorResponse<InAppNotificationResponse> listOwn(Long userId, String cursor, int size);
 

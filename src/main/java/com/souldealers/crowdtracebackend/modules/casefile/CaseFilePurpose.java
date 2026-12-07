@@ -2,7 +2,8 @@ package com.souldealers.crowdtracebackend.modules.casefile;
 
 public enum CaseFilePurpose {
     REPORT(FileVisibility.PRIVATE, "reports"),
-    PHOTO(FileVisibility.PUBLIC, "photos");
+    PHOTO(FileVisibility.PUBLIC, "photos"),
+    SIGHTING_PHOTO(FileVisibility.PRIVATE, "sightings");
 
     private final FileVisibility visibility;
     private final String storagePrefix;

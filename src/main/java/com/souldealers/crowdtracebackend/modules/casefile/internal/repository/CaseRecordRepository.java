@@ -25,6 +25,9 @@ public interface CaseRecordRepository extends JpaRepository<CaseRecord, Long>, J
     boolean existsByIdAndReviewStatus(Long id, ReviewStatus reviewStatus);
 
     @Lock(LockModeType.PESSIMISTIC_READ)
+    Optional<CaseRecord> findSharedById(Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_READ)
     Optional<CaseRecord> findSharedByIdAndReviewStatus(Long id, ReviewStatus reviewStatus);
 
     Optional<CaseRecord> findByIdAndReporterId(Long id, Long reporterId);
@@ -82,7 +85,7 @@ public interface CaseRecordRepository extends JpaRepository<CaseRecord, Long>, J
                              WHERE r.case_id = c.id AND r.decision = 'REJECTED') END AS dueSince,
                    EXISTS (SELECT 1 FROM case_sensitive_details d WHERE d.case_id = c.id) AS hasDetails,
                    (SELECT CAST(count(*) AS INTEGER) FROM case_files f
-                    WHERE f.case_id = c.id AND f.purpose = 'REPORT' AND f.deleted_at IS NULL) AS reportFiles
+                    WHERE f.case_id = c.id AND f.purpose IN ('REPORT', 'SIGHTING_PHOTO') AND f.deleted_at IS NULL) AS reportFiles
             FROM cases c WHERE\s""" + RETENTION_ELIGIBLE + " ORDER BY c.id", nativeQuery = true)
     List<RetentionDueRow> findRetentionDue(@Param("resolvedBefore") LocalDateTime resolvedBefore,
                                            @Param("takenDownBefore") LocalDateTime takenDownBefore,

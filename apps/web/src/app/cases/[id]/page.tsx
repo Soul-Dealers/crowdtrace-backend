@@ -3,7 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { SightingSender } from '@/components/app/sighting-form';
 import { WithRail } from '@/components/ct/app-shell';
 import { CaseContactCard } from '@/components/ct/case-contact-card';
 import { CaseGallery } from '@/components/ct/case-gallery';
@@ -16,6 +17,7 @@ import { useSession } from '@/lib/auth';
 import { useMyAvatarSeed, useTopLevelCommentCount } from '@/lib/case-comments';
 import { useFollowState, useToggleFollow } from '@/lib/case-follow';
 import { caseKindLabel, daysSince, formatShortDate, humanRegion } from '@/lib/case-display';
+import { publicSightingLabel, usePublicSightings } from '@/lib/sightings';
 
 type PublicCase = Schemas['PublicCaseResponse'];
 
@@ -48,11 +50,12 @@ function Profile({ c }: { c: PublicCase }) {
   );
 }
 
-/** Guests are sent to log in; members toggle their follow. */
-function FollowableContactCard({ caseId, phone, gender }: {
+/** Guests are sent to log in; members toggle their follow or open the sighting form. */
+function FollowableContactCard({ caseId, phone, gender, onSaw }: {
   caseId: number;
   phone: string;
   gender: 'FEMALE' | 'MALE' | 'UNKNOWN';
+  onSaw: () => void;
 }) {
   const session = useSession();
   const router = useRouter();
@@ -61,7 +64,26 @@ function FollowableContactCard({ caseId, phone, gender }: {
   return (
     <CaseContactCard phone={phone} gender={gender} sharePath={`/cases/${caseId}`} className="max-w-md"
       following={following} followBusy={toggle.isPending || (!!session && following === undefined)}
-      onFollow={() => (session ? toggle.mutate(!following) : router.push('/login'))} />
+      onFollow={() => (session ? toggle.mutate(!following) : router.push('/login'))}
+      onSaw={() => (session ? onSaw() : router.push('/login'))} />
+  );
+}
+
+/** Credible sightings only: bars by the date seen and the latest few, dates only when the family hides areas. */
+function SightingsPanel({ caseId }: { caseId: number }) {
+  const query = usePublicSightings(caseId);
+  const data = query.data;
+  return (
+    <Panel title="Sightings, last 14 days" meta={<span className="text-xs">Checked sightings</span>} bodyClassName="p-4">
+      <SightingsBars counts={data ? data.last14Days.map((d) => d.count) : null} />
+      {data && (data.recent.length === 0 ? (
+        <p className="mt-3 text-xs text-text-subtle">No checked sightings yet.</p>
+      ) : (
+        <ul className="mt-3 space-y-1.5 text-sm text-text-secondary">
+          {data.recent.map((s, i) => <li key={`${s.seenOn}-${i}`}>{publicSightingLabel(s)}</li>)}
+        </ul>
+      ))}
+    </Panel>
   );
 }
 
@@ -96,6 +118,7 @@ export default function PublicCasePage() {
   // ?tab=discussion comes from a reporter's case and the comment moderation queue; scroll the thread into view.
   const linked = useSearchParams().get('tab') === 'discussion';
   const discussionRef = useRef<HTMLDivElement>(null);
+  const [reporting, setReporting] = useState(false);
   const commentCount = useTopLevelCommentCount(Number(id)).data;
   const query = useQuery({
     queryKey: ['public-case', id],
@@ -125,9 +148,7 @@ export default function PublicCasePage() {
 
   return (
     <WithRail rail={<>
-      <Panel title="Sightings, last 14 days" meta={<span className="text-xs">Not tracked yet</span>} bodyClassName="p-4">
-        <SightingsBars counts={null} />
-      </Panel>
+      {missing && <SightingsPanel caseId={c.id!} />}
       <Panel title="Profile" className="bg-panel">
         <Profile c={c} />
       </Panel>
@@ -160,10 +181,16 @@ export default function PublicCasePage() {
           )}
           {missing && c.publicContactNumber && (
             <FollowableContactCard caseId={c.id!} phone={c.publicContactNumber}
-              gender={c.gender === 'FEMALE' || c.gender === 'MALE' ? c.gender : 'UNKNOWN'} />
+              gender={c.gender === 'FEMALE' || c.gender === 'MALE' ? c.gender : 'UNKNOWN'}
+              onSaw={() => setReporting(true)} />
           )}
         </div>
       </div>
+
+      {missing && (
+        <SightingSender caseId={c.id!} lastSeenDate={c.lastSeenDate!} open={reporting} onOpenChange={setReporting}
+          className="mt-6 max-w-2xl" />
+      )}
 
       <div ref={discussionRef} id="discussion" className="scroll-mt-4">
         <Panel className="mt-8 bg-panel" title={

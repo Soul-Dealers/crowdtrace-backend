@@ -7,5 +7,9 @@ public enum NotificationType {
     COMMENT_REPLY,
     CASE_STATUS_CHANGED,
     /** A moderator removed a comment the recipient reported. Names the case only. */
-    COMMENT_REMOVED
+    COMMENT_REMOVED,
+    /** A new private sighting was sent to the recipient's case. Names the case only. */
+    NEW_SIGHTING,
+    /** A moderator changed the verdict the recipient set on a sighting. Names the case only. */
+    SIGHTING_VERDICT_CHANGED
 }

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
-  BadgeCheck, CheckCheck, ClipboardList, Files, FileText, FolderOpen, House, Megaphone, MessageCircle, SearchCheck,
+  BadgeCheck, CheckCheck, ClipboardList, Eye, Files, FileText, FolderOpen, House, Megaphone, MessageCircle, SearchCheck,
   ScrollText, ShieldCheck, UsersRound, Flag, UserCog,
 } from 'lucide-react';
 import { isAdmin, isSuperAdmin, useSession } from '@/lib/auth';
@@ -79,6 +79,7 @@ export function SideNav({ browseCount, onNavigate }: { browseCount?: number; onN
         { label: 'All Cases', icon: Files, href: '/admin/cases', active: pathname.startsWith('/admin/cases') },
         { label: 'Verifications', icon: ShieldCheck, href: '/admin/verifications',
           active: pathname.startsWith('/admin/verifications') },
+        { label: 'Sightings', icon: Eye, href: '/admin/sightings', active: pathname.startsWith('/admin/sightings') },
         { label: 'Reported Comments', icon: Flag, href: '/admin/moderation/comments',
           active: pathname.startsWith('/admin/moderation') },
         ...(isSuperAdmin(session)

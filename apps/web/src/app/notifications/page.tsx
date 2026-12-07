@@ -55,7 +55,7 @@ function Notifications() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold sm:text-3xl">Notifications</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Comments on your cases, replies to your conversations, and status changes on cases you follow.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Comments and sightings on your cases, replies to your conversations, and status changes on cases you follow.</p>
         </div>
         {unread > 0 && (
           <button type="button" onClick={() => markAll.mutate()} disabled={markAll.isPending}

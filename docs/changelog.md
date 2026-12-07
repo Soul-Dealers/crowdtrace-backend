@@ -1,5 +1,19 @@
 ## Unreleased
 
+- CT-041 (sightings): anyone signed in can report a sighting on a missing case (`POST /api/user/cases/{caseId}/sightings`:
+  date from the case's last-seen date to today in Accra, area, details, up to 3 private photos, 10 an hour). The
+  sender sees only "Received" or "Checked" (`GET /api/user/cases/{caseId}/sightings/mine`). The family and moderators read every
+  sighting of the case, mark each `CREDIBLE` (with a public area of up to 60 characters) or `NOT_CREDIBLE`, and can
+  hide areas on the public page (`sighting-settings`); the latest mark wins and each is audited. A moderator who
+  changes the family's verdict notifies the family. `GET /api/v1/admin/sightings` is the moderator queue of unchecked
+  sightings. `GET /api/public/cases/{caseId}/sightings` returns 14 daily counts of credible sightings and up to 10 of
+  them from the same 14 days, newest first, never the sender or their text. Sightings freeze when the case is not
+  public or not missing: no sending, marking or public display, still readable by the family and moderators. Sighting
+  photos (`SIGHTING_PHOTO`, private) are served only as short-lived signed links to the family and moderators, never
+  by the public photo endpoint, and are purged with the case's sensitive data. V36 adds the tables. Web: a
+  Sightings panel and send form on the case page, a Sightings section on the family's case page, and an admin
+  Sightings page. The API change widens the file-purpose and notification-type response enums.
+
 - CT-040 (home page and case page): `GET /api/public/home` returns four sections with no case in two of them:
   up to 4 cases featured by a Super Admin, the 6 most recently missing, 6 "still missing" cases from a daily (UTC)
   rotation that puts the longest-waiting cases first (never-rotated, then oldest last turn, then oldest approval),

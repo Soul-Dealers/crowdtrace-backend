@@ -1,6 +1,7 @@
 package com.souldealers.crowdtracebackend.modules.casefile.internal.retention;
 
 import com.souldealers.crowdtracebackend.modules.casefile.CaseFilePurpose;
+import com.souldealers.crowdtracebackend.modules.casefile.CaseSensitiveDataPurgedEvent;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseStatus;
 import com.souldealers.crowdtracebackend.modules.casefile.ReviewStatus;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CasePostgresTestSupport;
@@ -17,6 +18,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.util.AopTestUtils;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +38,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
+@RecordApplicationEvents
 @Import(CaseSensitiveDataCleanerTest.Fixtures.class)
 class CaseSensitiveDataCleanerTest extends CasePostgresTestSupport {
     static final LocalDateTime NOW = LocalDateTime.of(2030, 2, 1, 12, 30);
@@ -42,6 +46,7 @@ class CaseSensitiveDataCleanerTest extends CasePostgresTestSupport {
 
     @Autowired private CaseSensitiveDataCleaner cleaner;
     @Autowired private CaseRecordRepository cases;
+    @Autowired private ApplicationEvents applicationEvents;
     @MockitoSpyBean private AuditRecorder auditRecorder;
     private RetentionFixtures seed;
 
@@ -126,6 +131,31 @@ class CaseSensitiveDataCleanerTest extends CasePostgresTestSupport {
             caseAfter.remove(column);
         }
         assertThat(caseAfter).isEqualTo(caseBefore);
+    }
+
+    @Test
+    void purgingACaseSoftDeletesSightingPhotosAndPublishesThePurgeEvent() {
+        long id = seed.resolved(CaseStatus.FOUND_SAFE, NOW.minusYears(2));
+        long report = seed.file(id, CaseFilePurpose.REPORT);
+        long sighting = seed.file(id, CaseFilePurpose.SIGHTING_PHOTO);
+        long photo = seed.file(id, CaseFilePurpose.PHOTO);
+
+        assertThat(cleaner.clean(id, CUTOFFS)).isTrue();
+
+        for (long deleted : List.of(report, sighting)) {
+            assertThat(seed.fileRow(deleted)).containsEntry("deleted_at", java.sql.Timestamp.valueOf(NOW));
+        }
+        assertThat(seed.fileRow(photo)).containsEntry("deleted_at", null);
+        assertThat(jdbc.queryForObject("""
+                SELECT metadata->>'filesDeleted' FROM audit_events
+                WHERE action = 'RETENTION.CASE_SENSITIVE_DATA_PURGED' AND target_id = ?""", String.class, id))
+                .isEqualTo("2");
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM audit_events
+                WHERE action = 'RETENTION.CASE_FILE_DELETED' AND target_id IN (?, ?)""", Integer.class, report,
+                sighting)).isEqualTo(2);
+        assertThat(applicationEvents.stream(CaseSensitiveDataPurgedEvent.class))
+                .containsExactly(new CaseSensitiveDataPurgedEvent(id));
     }
 
     @Test

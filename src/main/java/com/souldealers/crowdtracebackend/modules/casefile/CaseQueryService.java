@@ -26,6 +26,16 @@ public interface CaseQueryService {
      */
     boolean lockPublicCase(Long caseId);
 
+    /** The case as the sighting feature sees it; empty when it does not exist or was never approved. */
+    Optional<SightingCaseView> findSightingCase(Long caseId);
+
+    /** As {@link #findSightingCase}, under the shared lock {@link #lockPublicCase} takes. Needs a read-write transaction. */
+    Optional<SightingCaseView> lockSightingCase(Long caseId);
+
+    /** Full name of each case among caseIds that is open to sightings (approved and still missing); others are left out. */
+    @RequiresModerator
+    Map<Long, String> getOpenSightingCaseNames(Collection<Long> caseIds);
+
     /** Summaries of the approved cases among caseIds, keyed by id; any other id is left out. */
     Map<Long, PublicCaseSummaryResponse> getPublicCaseSummaries(Collection<Long> caseIds);
 
