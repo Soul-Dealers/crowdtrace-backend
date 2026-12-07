@@ -173,6 +173,7 @@ when its acceptance criteria and the relevant tests are verified.
 ### Phase 8 — Product follow-ups
 
 - [x] CT-040 — Home page sections (featured, recently missing, daily rotation, found safe) and case page layout
+- [x] CT-041 — Sightings: public sighting reports with private photos, family and moderator review, public credible counts and list
 
 ## Open decisions that affect issues
 

@@ -152,3 +152,21 @@ In-app types to the case's reporter, ids only, like `NEW_COMMENT`:
 
 Endpoint names and response shapes, the admin page layout, the exact form copy, and how a sender's account deletion
 treats their sightings (follow what comments do).
+
+## As built
+
+Where the build differs from the design above:
+
+- Routes: the sender's own sightings are `GET /api/user/cases/{caseId}/sightings/mine`. The family and admin routes each have a
+  `GET .../sighting-settings` beside the `PUT`. Sighting photos are `.../photos/{fileId}/url` routes that return
+  signed-link JSON, not redirects, like case evidence.
+- The moderator queue scan is bounded at 5 batches per request, because sightings on frozen cases stay unchecked. A
+  page can be short, or empty, with `hasNext` true; the client follows `nextCursor`.
+- The public `recent` list is limited to the same 14 days as the bars (`seen_on` from today minus 13 to today in
+  Accra), at most 10, newest first. A credible sighting older than that is counted and listed nowhere.
+- A send with a duplicate or null photo id returns 400.
+- `SIGHTING_PHOTO` was added to the public upload purpose enum, which widens the API (the file-purpose and
+  notification-type response enums), so the `API contract` check may need the `api-breaking-approved` label.
+- The family's case page shows the Sightings section for any case that was ever approved, taken-down ones included.
+  When the case is not open it is read-only: no mark buttons and no hide-areas switch.
+
