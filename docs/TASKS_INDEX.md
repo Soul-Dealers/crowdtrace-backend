@@ -93,13 +93,15 @@ in parallel when their acceptance criteria do not depend on unfinished applicati
 
 ## Release gates
 
+Status and evidence: [release/readiness.md](release/readiness.md) (CT-039).
+
 - [ ] All P0 issues are closed or explicitly waived by the product owner.
-- [ ] Public, authenticated-user, reporter, moderator, and Super Admin response boundaries are tested.
-- [ ] No case can become public without human approval and an audit event.
-- [ ] Sensitive files use private storage and time-limited authorized access.
+- [x] Public, authenticated-user, reporter, moderator, and Super Admin response boundaries are tested.
+- [x] No case can become public without human approval and an audit event.
+- [x] Sensitive files use private storage and time-limited authorized access.
 - [ ] Retention cleanup is dry-run capable, retry-safe, observable, and legally reviewed.
-- [ ] Unit, integration, security, and end-to-end scenarios from the blueprint pass.
-- [ ] OpenAPI, environment setup, moderator procedures, privacy policy references, and deployment runbooks exist.
+- [x] Unit, integration, security, and end-to-end scenarios from the blueprint pass.
+- [x] OpenAPI, environment setup, moderator procedures, privacy policy references, and deployment runbooks exist.
 - [ ] Ghana Data Protection Commission registration and legal review are complete before public launch.
 
 ## Task status
@@ -109,27 +111,27 @@ when its acceptance criteria and the relevant tests are verified.
 
 ### Phase 0 — Foundation
 
-- [ ] CT-001 — Establish Spring Boot foundation and dependency baseline
-- [ ] CT-002 — Configure PostgreSQL, Flyway, profiles, and local Compose
-- [ ] CT-003 — Add API error, validation, pagination, CORS, and correlation conventions
-- [ ] CT-004 — Add health/readiness, structured logging, and test infrastructure
-- [ ] CT-005 — Define the initial OpenAPI contract and repository workflow
+- [x] CT-001 — Establish Spring Boot foundation and dependency baseline
+- [x] CT-002 — Configure PostgreSQL, Flyway, profiles, and local Compose
+- [x] CT-003 — Add API error, validation, pagination, CORS, and correlation conventions
+- [x] CT-004 — Add health/readiness, structured logging, and test infrastructure
+- [x] CT-005 — Define the initial OpenAPI contract and repository workflow
 
 ### Phase 1 — Identity
 
 - [x] CT-006 — Create users and verification-request persistence
-- [ ] CT-007 — Implement password authentication and credential lifecycle
-- [ ] CT-008 — Enforce role-based endpoint authorization
-- [ ] CT-009 — Implement authentication and current-user endpoints
-- [ ] CT-010 — Implement verified-badge request and admin decision workflow
+- [x] CT-007 — Implement password authentication and credential lifecycle
+- [x] CT-008 — Enforce role-based endpoint authorization
+- [x] CT-009 — Implement authentication and current-user endpoints
+- [x] CT-010 — Implement verified-badge request and admin decision workflow
 
 ### Phase 2 — Case registry
 
-- [ ] CT-011 — Create case, sensitive-details, file, and consent schema
-- [ ] CT-012 — Implement case entities, repositories, and visibility projections
-- [ ] CT-013 — Implement validated case submission with mandatory report and consent
-- [ ] CT-014 — Implement non-blocking duplicate detection and minor prioritization
-- [ ] CT-015 — Implement file metadata validation and case-file association
+- [x] CT-011 — Create case, sensitive-details, file, and consent schema
+- [x] CT-012 — Implement case entities, repositories, and visibility projections
+- [x] CT-013 — Implement validated case submission with mandatory report and consent
+- [x] CT-014 — Implement non-blocking duplicate detection and minor prioritization
+- [x] CT-015 — Implement file metadata validation and case-file association
 
 ### Phase 3 — Governance
 

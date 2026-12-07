@@ -23,6 +23,7 @@
   --accent-foreground: #ffffff;
   --destructive: #ff383c;
   --destructive-foreground: #ffffff;
+  --destructive-strong: #d92d20; /* solid red buttons: white text reaches 4.8:1 (WCAG AA) */
   --border: #232527;
   --input: #232527;
   --ring: #fb7633;
@@ -30,7 +31,7 @@
   --band: #0d0d0d;
   --chip: #242424;
   --text-secondary: #b6b6b7;
-  --text-subtle: #6d6e6f;
+  --text-subtle: #8a8b8c;
   --brand: #fb7633;
   --brand-strong: #f47332;
   --brand-deep: #683115;
@@ -63,6 +64,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-strong: var(--destructive-strong);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
