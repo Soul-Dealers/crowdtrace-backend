@@ -25,7 +25,7 @@ export function CopyChip({ value, label, className }: { value: string; label?: s
           setTimeout(() => setCopied(false), 1500);
         }
       }}
-      aria-label={`Copy ${label ?? value}`}
+      aria-label={label ? `Copy ${label} number ${value}` : `Copy ${value}`}
       className={cn(
         'inline-flex items-center gap-1.5 rounded-md bg-chip px-1.5 py-0.5 font-mono text-xs text-foreground hover:bg-secondary',
         className,

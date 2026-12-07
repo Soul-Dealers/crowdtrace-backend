@@ -46,7 +46,7 @@ export function CaseContactCard({ phone, gender, sharePath, following, followBus
       <div className="space-y-3 border-t border-white/10 px-4 pb-4 pt-3">
         <div className="flex flex-wrap gap-2 [&_svg]:size-3.5">
           <a href={`tel:${phone.replace(/\s/g, '')}`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#ff7a3d] px-3 py-1.5 text-sm font-semibold text-white sm:hidden">
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#ff7a3d] px-3 py-1.5 text-sm font-semibold text-black sm:hidden">
             <Phone /> Call
           </a>
           <button type="button" onClick={onFollow} disabled={!onFollow || followBusy} aria-pressed={following ?? false}
