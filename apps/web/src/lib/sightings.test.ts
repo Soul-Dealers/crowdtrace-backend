@@ -1,6 +1,8 @@
+import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 import {
   formatDayMonth,
+  invalidateAfterMark,
   initialPublicArea,
   ownStateLabel,
   publicSightingLabel,
@@ -45,5 +47,30 @@ describe('checking', () => {
     expect(initialPublicArea({ area: 'Adum, Kumasi', publicArea: null })).toBe('Adum, Kumasi');
     expect(initialPublicArea({ area: 'x'.repeat(80), publicArea: null })).toHaveLength(60);
     expect(initialPublicArea({ area: 'Exact address 4', publicArea: 'Adum' })).toBe('Adum');
+  });
+});
+
+describe('marking', () => {
+  it('refreshes the list, the public panel and the queue, but never a photo link', async () => {
+    const qc = new QueryClient();
+    const keys = {
+      list: ['sightings', 7, 'admin'],
+      public: ['sightings', 7, 'public'],
+      queue: ['sightings', 'queue', 20],
+      photo: ['sightings', 7, 'admin', 'photo', 3, 9],
+      settings: ['sightings', 7, 'admin', 'settings'],
+      otherCase: ['sightings', 8, 'admin'],
+    };
+    for (const key of Object.values(keys)) qc.setQueryData(key, 'x');
+
+    await invalidateAfterMark(qc, 7, 'admin');
+
+    const stale = (key: unknown[]) => qc.getQueryState(key)?.isInvalidated;
+    expect(stale(keys.list)).toBe(true);
+    expect(stale(keys.public)).toBe(true);
+    expect(stale(keys.queue)).toBe(true);
+    expect(stale(keys.photo)).toBe(false);
+    expect(stale(keys.settings)).toBe(false);
+    expect(stale(keys.otherCase)).toBe(false);
   });
 });

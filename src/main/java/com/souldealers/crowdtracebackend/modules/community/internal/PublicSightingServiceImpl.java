@@ -50,7 +50,7 @@ class PublicSightingServiceImpl implements PublicSightingService {
             sightings.countCredibleByDay(caseId, first, today)
                     .forEach(row -> counts.put(row.getSeenOn(), (int) row.getTotal()));
             boolean hidden = reviewService.areasHidden(caseId);
-            recent = sightings.findRecentCredible(caseId, RECENT).stream()
+            recent = sightings.findRecentCredible(caseId, first, today, RECENT).stream()
                     .map(s -> new PublicSighting(s.getSeenOn(), hidden ? null : s.getPublicArea())).toList();
         }
         List<DayCount> days = IntStream.range(0, DAYS).mapToObj(first::plusDays)

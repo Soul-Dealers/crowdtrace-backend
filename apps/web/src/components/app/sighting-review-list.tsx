@@ -112,7 +112,7 @@ function Item({ caseId, s, as, readOnly }: { caseId: number; s: Sighting; as: Re
   );
 }
 
-function AreasSwitch({ caseId, as, readOnly }: { caseId: number; as: Reviewer; readOnly?: boolean }) {
+function AreasSwitch({ caseId, as }: { caseId: number; as: Reviewer }) {
   const hidden = useSightingSettings(caseId, as);
   const set = useSetAreasHidden(caseId, as);
   const on = hidden.data ?? false;
@@ -124,7 +124,7 @@ function AreasSwitch({ caseId, as, readOnly }: { caseId: number; as: Reviewer; r
           <p className="text-xs text-text-subtle">The bars still count credible sightings; the list shows dates only.</p>
         </div>
         <button type="button" role="switch" aria-checked={on} aria-labelledby={`areas-hidden-${caseId}`}
-          disabled={readOnly || hidden.isPending || set.isPending} onClick={() => set.mutate(!on)}
+          disabled={hidden.isPending || set.isPending} onClick={() => set.mutate(!on)}
           className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50',
             on ? 'bg-brand' : 'bg-chip')}>
           <span className={cn('absolute left-0.5 top-0.5 size-5 rounded-full bg-white transition-transform',
@@ -140,17 +140,17 @@ function AreasSwitch({ caseId, as, readOnly }: { caseId: number; as: Reviewer; r
 export function SightingReviewList({ caseId, as, readOnly }: {
   caseId: number;
   as: Reviewer;
-  /** The case is no longer missing: sightings stay readable but can't be marked. */
+  /** The case is not open (resolved or taken down): sightings stay readable but can't be marked. */
   readOnly?: boolean;
 }) {
   const sightings = useCaseSightings(caseId, as);
   const items = sightings.data ?? [];
   return (
     <div>
-      <AreasSwitch caseId={caseId} as={as} readOnly={readOnly} />
+      {!readOnly && <AreasSwitch caseId={caseId} as={as} />}
       {readOnly && (
         <p className="border-b border-border px-4 py-3 text-sm text-muted-foreground">
-          This case is no longer missing, so its sightings can no longer be checked or shown publicly.
+          This case is closed, so its sightings can no longer be checked or shown publicly.
         </p>
       )}
       {sightings.isError && <div className="p-4"><FormMessage error={errorMessage(sightings.error)} /></div>}

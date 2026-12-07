@@ -1,4 +1,10 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type QueryClient,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { api, ApiError, errorMessage, unwrap, uploadCaseFile, type Schemas } from '@/lib/api/client';
 import { useSession } from '@/lib/auth';
 
@@ -120,6 +126,15 @@ export function useCaseSightings(caseId: number, as: Reviewer) {
   });
 }
 
+/** What a mark changes: the review list, the public panel and the moderator queue, never a photo link. */
+export function invalidateAfterMark(qc: QueryClient, caseId: number, as: Reviewer) {
+  return Promise.all([
+    qc.invalidateQueries({ queryKey: [...KEY, caseId, as], exact: true }),
+    qc.invalidateQueries({ queryKey: [...KEY, caseId, 'public'] }),
+    qc.invalidateQueries({ queryKey: [...KEY, 'queue'] }),
+  ]);
+}
+
 export function useMarkSighting(caseId: number, as: Reviewer) {
   const qc = useQueryClient();
   return useMutation({
@@ -138,8 +153,9 @@ export function useMarkSighting(caseId: number, as: Reviewer) {
           : await api.PUT('/api/v1/admin/cases/{caseId}/sightings/{sightingId}/verdict', options);
       if (res.error !== undefined || !res.response.ok) throw new ApiError(errorMessage(res.error));
     },
-    // A mark changes the review list, the public panel and the moderator queue.
-    onSettled: () => qc.invalidateQueries({ queryKey: KEY }),
+    // A mark changes the review list, the public panel and the moderator queue. Never the photo-link queries: a
+    // moderator's link is audited every time it is issued.
+    onSettled: () => invalidateAfterMark(qc, caseId, as),
   });
 }
 
@@ -195,12 +211,14 @@ export function useSightingQueue(size = 20) {
 
 /**
  * A short-lived signed link to a private sighting photo, fetched when the photo is shown, like case evidence. Links
- * live a minute, so they are never cached or refetched in the background.
+ * live a minute, so they are not refetched in the background.
  */
 export function useSightingPhoto(caseId: number, sightingId: number, fileId: number, as: Reviewer) {
   return useQuery({
     queryKey: [...KEY, caseId, as, 'photo', sightingId, fileId],
     gcTime: 0,
+    // Just under the link's one-minute life: a mounted photo keeps its link without issuing another.
+    staleTime: 50_000,
     retry: false,
     refetchOnWindowFocus: false,
     queryFn: async () => {

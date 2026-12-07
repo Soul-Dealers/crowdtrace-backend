@@ -153,7 +153,7 @@ export interface paths {
     };
     /**
      * Credible sightings of a case
-     * @description Counts of credible sightings for each of the last 14 days ending today (Africa/Accra), zeros included, and up to 10 recent credible sightings, newest seen date first. publicArea is null when the family hides areas. A case that is no longer missing shows zeros and no list. Never includes who sent a sighting or what they wrote.
+     * @description Counts of credible sightings for each of the last 14 days ending today (Africa/Accra), zeros included, and up to 10 recent credible sightings from the same 14 days, newest seen date first. publicArea is null when the family hides areas. A case that is no longer missing shows zeros and no list. Never includes who sent a sighting or what they wrote.
      */
     get: operations['publicSightings'];
     put?: never;

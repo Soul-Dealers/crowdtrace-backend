@@ -201,6 +201,18 @@ class SightingFamilyReviewEndpointTest extends CasePostgresTestSupport {
     }
 
     @Test
+    void aTakenDownCaseStaysReadableButCannotBeMarked() throws Exception {
+        long takenDown = takenDownCase();
+        long sighting = sighting(takenDown, "Madina", "UNCHECKED", "2026-10-01 10:00:00");
+
+        mvc.perform(as(get(path(takenDown)), familyEmail)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].id").value(sighting));
+        mark(takenDown, familyEmail, sighting, "NOT_CREDIBLE", null).andExpect(status().isConflict());
+        assertThat(verdictOf(sighting)).isEqualTo("UNCHECKED");
+    }
+
+    @Test
     void hidingAreasIsAuditedAndReadBack() throws Exception {
         assertThat(reviewService.areasHidden(liveCase)).isFalse();
         mvc.perform(as(get("/api/user/cases/" + liveCase + "/sighting-settings"), familyEmail))
@@ -243,10 +255,15 @@ class SightingFamilyReviewEndpointTest extends CasePostgresTestSupport {
     private static String path(long caseId) { return "/api/user/cases/" + caseId + "/sightings"; }
 
     private ResultActions mark(String email, long sightingId, String verdict, String publicArea) throws Exception {
+        return mark(liveCase, email, sightingId, verdict, publicArea);
+    }
+
+    private ResultActions mark(long caseId, String email, long sightingId, String verdict, String publicArea)
+            throws Exception {
         Map<String, Object> body = new java.util.HashMap<>();
         body.put("verdict", verdict);
         body.put("publicArea", publicArea);
-        return mvc.perform(as(put(path(liveCase) + "/" + sightingId + "/verdict"), email)
+        return mvc.perform(as(put(path(caseId) + "/" + sightingId + "/verdict"), email)
                 .content(JSON.writeValueAsString(body)));
     }
 
@@ -288,6 +305,11 @@ class SightingFamilyReviewEndpointTest extends CasePostgresTestSupport {
     private long approvedCase(CaseStatus status) {
         return cases.saveAndFlush(aCase(familyId).reviewStatus(ReviewStatus.APPROVED).caseStatus(status)
                 .approvedAt(at(9)).build()).getId();
+    }
+
+    private long takenDownCase() {
+        return cases.saveAndFlush(aCase(familyId).reviewStatus(ReviewStatus.TAKEN_DOWN).caseStatus(CaseStatus.MISSING)
+                .approvedAt(at(9)).takedownReason("Test").takenDownBy(familyId).takenDownAt(at(11)).build()).getId();
     }
 
     private MockHttpServletRequestBuilder as(MockHttpServletRequestBuilder request, String email) {

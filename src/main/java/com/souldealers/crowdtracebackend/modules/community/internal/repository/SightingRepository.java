@@ -59,16 +59,18 @@ public interface SightingRepository extends JpaRepository<Sighting, Long> {
     String CREDIBLE_BY_DAY = "SELECT seen_on AS seenOn, count(*) AS total FROM sightings WHERE case_id = :caseId "
             + "AND verdict = 'CREDIBLE' AND seen_on BETWEEN :first AND :last GROUP BY seen_on";
 
-    /** The public list: newest seen day first, in the credible index's own order. */
+    /** The public list: the same window as the counts, newest seen day first, in the credible index's own order. */
     String RECENT_CREDIBLE = "SELECT seen_on AS seenOn, public_area AS publicArea FROM sightings "
-            + "WHERE case_id = :caseId AND verdict = 'CREDIBLE' ORDER BY seen_on DESC, id DESC LIMIT :limit";
+            + "WHERE case_id = :caseId AND verdict = 'CREDIBLE' AND seen_on BETWEEN :first AND :last "
+            + "ORDER BY seen_on DESC, id DESC LIMIT :limit";
 
     @Query(value = CREDIBLE_BY_DAY, nativeQuery = true)
     List<DayTotal> countCredibleByDay(@Param("caseId") long caseId, @Param("first") java.time.LocalDate first,
                                       @Param("last") java.time.LocalDate last);
 
     @Query(value = RECENT_CREDIBLE, nativeQuery = true)
-    List<RecentCredible> findRecentCredible(@Param("caseId") long caseId, @Param("limit") int limit);
+    List<RecentCredible> findRecentCredible(@Param("caseId") long caseId, @Param("first") java.time.LocalDate first,
+                                           @Param("last") java.time.LocalDate last, @Param("limit") int limit);
 
     interface DayTotal {
         java.time.LocalDate getSeenOn();

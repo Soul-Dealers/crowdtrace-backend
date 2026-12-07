@@ -95,6 +95,18 @@ class AdminSightingEndpointTest extends CasePostgresTestSupport {
     }
 
     @Test
+    void aTakenDownCaseIsLeftOutOfTheQueue() throws Exception {
+        long takenDown = takenDownCase();
+        long hidden = sighting(takenDown, "Labone", "UNCHECKED", "2026-10-01 08:00:00");
+        long shown = sighting(liveCase, "Osu", "UNCHECKED", "2026-10-01 09:00:00");
+
+        String body = mvc.perform(as(get("/api/v1/admin/sightings?size=50"), moderatorEmail))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        List<Number> ids = com.jayway.jsonpath.JsonPath.read(body, "$.data.content[*].id");
+        assertThat(ids.stream().map(Number::longValue)).contains(shown).doesNotContain(hidden);
+    }
+
+    @Test
     void queuePagesWithTheCursor() throws Exception {
         jdbc.update("DELETE FROM sightings");
         long a = sighting(liveCase, "A", "UNCHECKED", "2026-10-01 10:00:00");
@@ -339,6 +351,11 @@ class AdminSightingEndpointTest extends CasePostgresTestSupport {
     private long approvedCase(CaseStatus status) {
         return cases.saveAndFlush(aCase(familyId).reviewStatus(ReviewStatus.APPROVED).caseStatus(status)
                 .approvedAt(at(9)).resolvedAt(status == CaseStatus.MISSING ? null : at(10)).build()).getId();
+    }
+
+    private long takenDownCase() {
+        return cases.saveAndFlush(aCase(familyId).reviewStatus(ReviewStatus.TAKEN_DOWN).caseStatus(CaseStatus.MISSING)
+                .approvedAt(at(9)).takedownReason("Test").takenDownBy(familyId).takenDownAt(at(11)).build()).getId();
     }
 
     private MockHttpServletRequestBuilder as(MockHttpServletRequestBuilder request, String email) {

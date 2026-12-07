@@ -87,6 +87,15 @@ class PublicSightingsEndpointTest extends CasePostgresTestSupport {
     }
 
     @Test
+    void aTakenDownCaseIs404() throws Exception {
+        long takenDown = cases.saveAndFlush(aCase(familyId).reviewStatus(ReviewStatus.TAKEN_DOWN)
+                .caseStatus(CaseStatus.MISSING).approvedAt(at(9)).takedownReason("Test").takenDownBy(familyId)
+                .takenDownAt(at(11)).build()).getId();
+        sighting(takenDown, "CREDIBLE", today, "Madina", "Secret");
+        mvc.perform(get(path(takenDown))).andExpect(status().isNotFound());
+    }
+
+    @Test
     void fourteenDaysEndingTodayIncludingZeros() throws Exception {
         sighting(liveCase, "CREDIBLE", today.minusDays(13), "A", "x");
         sighting(liveCase, "CREDIBLE", today.minusDays(3), "B", "x");
@@ -101,9 +110,11 @@ class PublicSightingsEndpointTest extends CasePostgresTestSupport {
                 .andExpect(jsonPath("$.data.last14Days[13].date").value(today.toString()))
                 .andExpect(jsonPath("$.data.last14Days[13].count").value(0))
                 .andExpect(jsonPath("$.data.last14Days[5].count").value(0))
-                // the list is not limited to the window; it holds all four, newest first
-                .andExpect(jsonPath("$.data.recent.length()").value(4))
-                .andExpect(jsonPath("$.data.recent[3].publicArea").value("Too old to count"));
+                // the list uses the same window: the sighting from 14 days ago is counted nowhere and not listed
+                .andExpect(jsonPath("$.data.recent.length()").value(3))
+                .andExpect(jsonPath("$.data.recent[2].publicArea").value("A"))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Too old to count"))));
     }
 
     @Test

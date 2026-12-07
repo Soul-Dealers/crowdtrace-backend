@@ -17,7 +17,7 @@ import { api, unwrap, type Schemas } from '@/lib/api/client';
 import { formatDate, humanize } from '@/lib/enums';
 
 /** Sightings sent to the family's case; a sighting notification links here with #sightings. */
-function Sightings({ caseId, missing }: { caseId: number; missing: boolean }) {
+function Sightings({ caseId, open }: { caseId: number; open: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (window.location.hash === '#sightings') ref.current?.scrollIntoView({ block: 'start' });
@@ -25,7 +25,7 @@ function Sightings({ caseId, missing }: { caseId: number; missing: boolean }) {
   return (
     <div ref={ref} id="sightings" className="scroll-mt-4">
       <Panel title="Sightings" meta="Only you and moderators see these">
-        <SightingReviewList caseId={caseId} as="family" readOnly={!missing} />
+        <SightingReviewList caseId={caseId} as="family" readOnly={!open} />
       </Panel>
     </div>
   );
@@ -80,7 +80,10 @@ function ReporterCase({ id }: { id: number }) {
       {c.reviewStatus === 'APPROVED' && (
         <LifecycleActions caseId={c.id!} version={c.version!} as="reporter" queryKey={queryKey} />
       )}
-      {c.reviewStatus === 'APPROVED' && <Sightings caseId={c.id!} missing={c.caseStatus === 'MISSING'} />}
+      {/* Anything the family's case was approved for keeps its sightings readable, a takedown included. */}
+      {c.approvedAt && (
+        <Sightings caseId={c.id!} open={c.reviewStatus === 'APPROVED' && c.caseStatus === 'MISSING'} />
+      )}
     </div>
   );
 }

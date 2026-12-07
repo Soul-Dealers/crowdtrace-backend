@@ -44,7 +44,7 @@ class PublicSightingQueryPlanTest extends CasePostgresTestSupport {
     @Test
     void theRecentListReadsTheCredibleIndex() {
         assertUsesIndex(SightingRepository.RECENT_CREDIBLE.replace(":caseId", "" + caseId)
-                .replace(":limit", "10"));
+                .replace(":first", "DATE '2026-10-01'").replace(":last", "DATE '2026-10-14'").replace(":limit", "10"));
     }
 
     private void assertUsesIndex(String sql) {
