@@ -14,8 +14,9 @@ permissions:
   issues: read # when the approval label was added
   pull-requests: read
 
-# The gate reads the action and PR number back from earlier runs' titles to find this PR's latest push.
-run-name: API contract (${{ github.event.action }} #${{ github.event.pull_request.number }})
+# The gate reads the action and PR number back from earlier runs' titles to find this PR's latest push. Quoted:
+# unquoted, YAML reads " #" as the start of a comment and drops the PR number.
+run-name: "API contract (${{ github.event.action }} #${{ github.event.pull_request.number }})"
 
 concurrency:
   group: api-contract-${{ github.ref }}
