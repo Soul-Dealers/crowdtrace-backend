@@ -11,6 +11,7 @@ import { Panel } from '@/components/ct/panel';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api, errorMessage, uploadCaseFile, unwrap, type Schemas } from '@/lib/api/client';
+import { phoneDigits } from '@/lib/case-display';
 import { GENDERS, REGIONS, humanize } from '@/lib/enums';
 
 const CONSENT_VERSION = process.env.NEXT_PUBLIC_CONSENT_VERSION ?? 'v1';
@@ -129,7 +130,15 @@ function ReportForm() {
             label="Public contact number"
             name="publicContactNumber"
             type="tel"
-            placeholder="024 000 0000"
+            inputMode="numeric"
+            placeholder="0240000000"
+            pattern="0[0-9]{9}"
+            title="A 10-digit Ghana number starting with 0, e.g. 0240000000"
+            onInput={(e) => {
+              const input = e.currentTarget;
+              const kept = phoneDigits(input.value);
+              if (kept !== input.value) input.value = kept;
+            }}
             hint="People with information will call this number."
             required
           />

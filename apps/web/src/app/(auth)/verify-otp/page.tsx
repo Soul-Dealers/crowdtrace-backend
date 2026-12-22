@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { AuthCard } from '@/components/app/auth-card';
+import { CodeField } from '@/components/app/code-field';
 import { Field, FormMessage, formValues } from '@/components/app/form';
 import { Button } from '@/components/ui/button';
 import { api, errorMessage } from '@/lib/api/client';
@@ -33,7 +34,7 @@ function VerifyForm() {
     <form onSubmit={onSubmit} className="grid gap-4">
       <FormMessage error={error} success={notice} />
       <Field label="Email" name="email" type="email" required defaultValue={initialEmail} />
-      <Field label="Code" name="code" required inputMode="numeric" autoComplete="one-time-code" />
+      <CodeField label="Code" name="code" />
       <Button>Verify</Button>
       <Button
         type="button"

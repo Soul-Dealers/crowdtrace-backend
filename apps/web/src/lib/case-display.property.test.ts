@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { daysSince, formatPhone, humanRegion, timeAgo } from './case-display';
+import { daysSince, formatPhone, humanRegion, phoneDigits, timeAgo } from './case-display';
 
 const digits = (n: number) => fc.array(fc.integer({ min: 0, max: 9 }), { minLength: n, maxLength: n }).map((d) => d.join(''));
 
@@ -16,6 +16,12 @@ describe('case display helpers', () => {
       const once = formatPhone(phone);
       expect(formatPhone(once)).toBe(once);
       if (once !== phone) expect(once.replace(/\D/g, '').slice(1)).toBe(phone.replace(/\D/g, '').replace(/^(233|0)/, ''));
+    }));
+  });
+
+  it('phoneDigits keeps a Ghana number, local or +233 with any spacing, and drops extra digits', () => {
+    fc.assert(fc.property(digits(9), digits(3), fc.constantFrom('0', '+233', '233', '+233 '), (rest, extra, prefix) => {
+      expect(phoneDigits(`${prefix}${rest.slice(0, 2)} ${rest.slice(2)}${extra}`)).toBe(`0${rest}`);
     }));
   });
 

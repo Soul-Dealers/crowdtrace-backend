@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { AuthCard } from '@/components/app/auth-card';
+import { CodeField } from '@/components/app/code-field';
 import { Field, FormMessage, formValues } from '@/components/app/form';
 import { Button } from '@/components/ui/button';
 import { api, errorMessage } from '@/lib/api/client';
@@ -32,7 +33,7 @@ function ResetForm() {
     <form onSubmit={onSubmit} className="grid gap-4">
       <FormMessage error={error} />
       <Field label="Email" name="email" type="email" required defaultValue={email} />
-      <Field label="Reset code" name="code" required />
+      <CodeField label="Reset code" name="code" />
       <Field
         label="New password"
         name="password"
