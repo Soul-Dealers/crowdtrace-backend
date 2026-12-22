@@ -61,7 +61,7 @@ export interface LoginResponse {
   token: string;
 }
 
-export async function uploadCaseFile(file: File, purpose: 'REPORT' | 'PHOTO') {
+export async function uploadCaseFile(file: File, purpose: Schemas['CaseFileUploadRequest']['purpose']) {
   const body = new FormData();
   body.append('file', file);
   body.append('purpose', purpose);

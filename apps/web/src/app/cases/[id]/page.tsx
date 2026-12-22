@@ -2,21 +2,22 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { SightingSender } from '@/components/app/sighting-form';
 import { WithRail } from '@/components/ct/app-shell';
 import { CaseContactCard } from '@/components/ct/case-contact-card';
 import { CaseGallery } from '@/components/ct/case-gallery';
 import { CommentComposer, CommentList } from '@/components/ct/case-discussion-thread';
-import { CommunityRules } from '@/components/ct/community-rules';
 import { Panel } from '@/components/ct/panel';
 import { Pill, type PillTone } from '@/components/ct/pill';
 import { SightingsBars } from '@/components/ct/sightings-bars';
 import { api, errorMessage, unwrap, type Schemas } from '@/lib/api/client';
 import { useSession } from '@/lib/auth';
-import { useMyAvatarSeed } from '@/lib/case-comments';
+import { useMyAvatarSeed, useTopLevelCommentCount } from '@/lib/case-comments';
+import { useFollowState, useToggleFollow } from '@/lib/case-follow';
 import { caseKindLabel, daysSince, formatShortDate, humanRegion } from '@/lib/case-display';
-import { cn } from '@/lib/utils';
+import { publicSightingLabel, usePublicSightings } from '@/lib/sightings';
 
 type PublicCase = Schemas['PublicCaseResponse'];
 
@@ -40,12 +41,49 @@ function Profile({ c }: { c: PublicCase }) {
   return (
     <dl className="divide-y divide-border">
       {rows.filter(([, value]) => value).map(([label, value]) => (
-        <div key={label} className="grid gap-1 px-4 py-3 sm:grid-cols-[200px_1fr]">
+        <div key={label} className="grid gap-1 px-4 py-3">
           <dt className="text-sm text-muted-foreground">{label}</dt>
-          <dd className="whitespace-pre-line text-[15px]">{value}</dd>
+          <dd className="whitespace-pre-line text-sm">{value}</dd>
         </div>
       ))}
     </dl>
+  );
+}
+
+/** Guests are sent to log in; members toggle their follow or open the sighting form. */
+function FollowableContactCard({ caseId, phone, gender, onSaw }: {
+  caseId: number;
+  phone: string;
+  gender: 'FEMALE' | 'MALE' | 'UNKNOWN';
+  onSaw: () => void;
+}) {
+  const session = useSession();
+  const router = useRouter();
+  const following = useFollowState(caseId);
+  const toggle = useToggleFollow(caseId);
+  return (
+    <CaseContactCard phone={phone} gender={gender} sharePath={`/cases/${caseId}`} className="max-w-md"
+      following={following} followBusy={toggle.isPending || (!!session && following === undefined)}
+      onFollow={() => (session ? toggle.mutate(!following) : router.push('/login'))}
+      onSaw={() => (session ? onSaw() : router.push('/login'))} />
+  );
+}
+
+/** Credible sightings only: bars by the date seen and the latest few, dates only when the family hides areas. */
+function SightingsPanel({ caseId }: { caseId: number }) {
+  const query = usePublicSightings(caseId);
+  const data = query.data;
+  return (
+    <Panel title="Sightings, last 14 days" meta={<span className="text-xs">Checked sightings</span>} bodyClassName="p-4">
+      <SightingsBars counts={data ? data.last14Days.map((d) => d.count) : null} />
+      {data && (data.recent.length === 0 ? (
+        <p className="mt-3 text-xs text-text-subtle">No checked sightings yet.</p>
+      ) : (
+        <ul className="mt-3 space-y-1.5 text-sm text-text-secondary">
+          {data.recent.map((s, i) => <li key={`${s.seenOn}-${i}`}>{publicSightingLabel(s)}</li>)}
+        </ul>
+      ))}
+    </Panel>
   );
 }
 
@@ -56,9 +94,9 @@ function Discussion({ caseId, name }: { caseId: number; name: string }) {
     <div>
       {session ? (
         <div className="border-b border-border bg-panel p-4">
-          <CommentComposer caseId={caseId} label="Share what you saw"
-            placeholder={`Where and when did you see ${name.split(' ')[0]}? What were they doing, and who were they with?`} />
-          <p className="mt-2 text-xs text-muted-foreground">Say what you saw yourself. Don’t name suspects or post anyone’s address.</p>
+          <CommentComposer caseId={caseId} label="Share what you saw" avatarSeed={mySeed}
+            placeholder={`Where and when did you see ${name.split(' ')[0]}?`}
+            hint="Say what you saw yourself. Don’t name suspects or post anyone’s address." />
         </div>
       ) : (
         <p className="border-b border-border bg-panel p-4 text-sm text-muted-foreground">
@@ -77,12 +115,20 @@ function Discussion({ caseId, name }: { caseId: number; name: string }) {
 
 export default function PublicCasePage() {
   const { id } = useParams<{ id: string }>();
-  const [tab, setTab] = useState<'profile' | 'discussion'>('profile');
+  // ?tab=discussion comes from a reporter's case and the comment moderation queue; scroll the thread into view.
+  const linked = useSearchParams().get('tab') === 'discussion';
+  const discussionRef = useRef<HTMLDivElement>(null);
+  const [reporting, setReporting] = useState(false);
+  const commentCount = useTopLevelCommentCount(Number(id)).data;
   const query = useQuery({
     queryKey: ['public-case', id],
     queryFn: async () =>
       unwrap<PublicCase>(await api.GET('/api/public/cases/{caseId}', { params: { path: { caseId: id } } })),
   });
+  const loaded = query.isSuccess;
+  useEffect(() => {
+    if (linked && loaded) discussionRef.current?.scrollIntoView({ block: 'start' });
+  }, [linked, loaded]);
 
   if (query.isPending) return <div className="h-80 animate-pulse rounded-2xl bg-muted" aria-busy />;
   if (query.isError) {
@@ -102,16 +148,17 @@ export default function PublicCasePage() {
 
   return (
     <WithRail rail={<>
-      <Panel title="Sightings, last 14 days" meta={<span className="text-xs">Not tracked yet</span>} bodyClassName="p-4">
-        <SightingsBars counts={null} />
+      {missing && <SightingsPanel caseId={c.id!} />}
+      <Panel title="Profile" className="bg-panel">
+        <Profile c={c} />
       </Panel>
-      <CommunityRules />
+      <Link href="/guide" className="block px-1 text-sm text-info hover:underline">Community rules →</Link>
     </>}>
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
         <Link href="/cases" className="hover:text-foreground">Browse Cases</Link> / <span className="text-foreground">{c.fullName}</span>
       </nav>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,264px)_1fr]">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,340px)_1fr] md:gap-8">
         <CaseGallery caseId={c.id!} photoIds={c.photoIds ?? []} alt={c.fullName!} />
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">{caseKindLabel(c.age!)} · Case {c.id}</p>
@@ -133,24 +180,33 @@ export default function PublicCasePage() {
             </p>
           )}
           {missing && c.publicContactNumber && (
-            <CaseContactCard phone={c.publicContactNumber} gender={c.gender === 'FEMALE' || c.gender === 'MALE' ? c.gender : 'UNKNOWN'} sharePath={`/cases/${c.id}`} className="max-w-md" />
+            <FollowableContactCard caseId={c.id!} phone={c.publicContactNumber}
+              gender={c.gender === 'FEMALE' || c.gender === 'MALE' ? c.gender : 'UNKNOWN'}
+              onSaw={() => setReporting(true)} />
           )}
         </div>
       </div>
 
-      <div role="tablist" aria-label="Case sections" className="mt-8 flex gap-6 border-b border-border">
-        {([['discussion', 'Discussion'], ['profile', 'Profile']] as const).map(([key, label]) => (
-          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
-            className={cn('-mb-px border-b-2 px-1 pb-2 text-[15px]',
-              tab === key ? 'border-foreground font-medium' : 'border-transparent text-muted-foreground hover:text-foreground')}>
-            {label}
-          </button>
-        ))}
+      {missing && (
+        <SightingSender caseId={c.id!} lastSeenDate={c.lastSeenDate!} open={reporting} onOpenChange={setReporting}
+          className="mt-6 max-w-2xl" />
+      )}
+
+      <div ref={discussionRef} id="discussion" className="scroll-mt-4">
+        <Panel className="mt-8 bg-panel" title={
+          <span className="flex items-center">
+            Discussions and updates
+            {commentCount !== undefined && (
+              <span data-testid="comment-count" aria-label={`${commentCount} comments`}
+                className="ml-2 inline-grid h-5 min-w-5 place-items-center rounded-full bg-secondary px-1.5 text-xs font-normal leading-none text-text-secondary">
+                {commentCount}
+              </span>
+            )}
+          </span>
+        }>
+          <Discussion caseId={c.id!} name={c.fullName!} />
+        </Panel>
       </div>
-      <Panel className="mt-4 bg-panel" title={tab === 'discussion' ? 'Tips and updates' : undefined}
-        meta={tab === 'discussion' ? 'names are pseudonyms' : undefined}>
-        {tab === 'profile' ? <Profile c={c} /> : <Discussion caseId={c.id!} name={c.fullName!} />}
-      </Panel>
     </WithRail>
   );
 }

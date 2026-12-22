@@ -13,6 +13,7 @@ import com.souldealers.crowdtracebackend.shared.ValidationException;
 import jakarta.servlet.http.HttpServletRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -99,7 +100,8 @@ public class PublicCaseController {
     @GetMapping("/{caseId}/photos/{fileId}")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "302", description = "Redirect to "
-                    + "a signed photo URL valid for five minutes"),
+                    + "a signed photo URL valid for five minutes", headers = @Header(name = "Location", required = true,
+                    description = "The signed photo URL", schema = @Schema(type = "string", format = "uri"))),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No such public "
                     + "photo on an approved case", content = @Content(mediaType = "application/problem+json",
                     schema = @Schema(ref = PROBLEM))),

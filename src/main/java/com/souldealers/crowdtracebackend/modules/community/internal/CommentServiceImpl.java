@@ -1,7 +1,9 @@
 package com.souldealers.crowdtracebackend.modules.community.internal;
 
 import com.souldealers.crowdtracebackend.modules.casefile.CaseQueryService;
+import com.souldealers.crowdtracebackend.modules.community.CommentCountResponse;
 import com.souldealers.crowdtracebackend.modules.community.CommentResponse;
+import com.souldealers.crowdtracebackend.modules.community.CommentPostedEvent;
 import com.souldealers.crowdtracebackend.modules.community.CommentService;
 import com.souldealers.crowdtracebackend.modules.community.CreateCommentRequest;
 import com.souldealers.crowdtracebackend.modules.community.internal.model.Comment;
@@ -10,9 +12,11 @@ import com.souldealers.crowdtracebackend.modules.community.internal.repository.C
 import com.souldealers.crowdtracebackend.modules.identity.PublicUserResponse;
 import com.souldealers.crowdtracebackend.modules.identity.UserService;
 import com.souldealers.crowdtracebackend.shared.CursorResponse;
+import com.souldealers.crowdtracebackend.shared.SeekCursor;
 import com.souldealers.crowdtracebackend.shared.NotFoundException;
 import com.souldealers.crowdtracebackend.shared.ValidationException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +40,7 @@ class CommentServiceImpl implements CommentService {
     private final CaseQueryService caseQueryService;
     private final UserService userService;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     @Override
     @Transactional
@@ -51,7 +56,15 @@ class CommentServiceImpl implements CommentService {
                     .orElseThrow(() -> new NotFoundException(COMMENT_NOT_FOUND));
         }
         Comment saved = comments.save(Comment.post(caseId, parentId, authorId, request.body().strip(), now()));
+        events.publishEvent(CommentPostedEvent.of(caseId, saved.getId(), parentId, authorId));
         return toResponse(saved, userService.getPublicProfile(authorId), 0);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CommentCountResponse countPublic(Long caseId) {
+        requirePublicCase(caseId);
+        return new CommentCountResponse(comments.countRoots(caseId));
     }
 
     @Override
@@ -63,9 +76,9 @@ class CommentServiceImpl implements CommentService {
         if (parentId != null && parentId <= 0) {
             throw new ValidationException("parentCommentId must be positive");
         }
-        CommentCursor cursor = token == null ? null : CommentCursor.decode(token);
+        SeekCursor cursor = token == null ? null : SeekCursor.decode(token);
         requirePublicCase(caseId);
-        if (parentId != null && comments.findVisible(parentId, caseId).isEmpty()) {
+        if (parentId != null && !comments.existsByIdAndCaseId(parentId, caseId)) {
             throw new NotFoundException(COMMENT_NOT_FOUND);
         }
         Limit limit = Limit.of(size + 1);
@@ -79,15 +92,15 @@ class CommentServiceImpl implements CommentService {
         if (page.isEmpty()) {
             return new CursorResponse<>(List.of(), size, false, null);
         }
-        Map<Long, Long> replyCounts = comments.countVisibleReplies(page.stream().map(Comment::getId).toList())
+        Map<Long, Long> replyCounts = comments.countReplies(page.stream().map(Comment::getId).toList())
                 .stream().collect(Collectors.toMap(ReplyCount::getParentId, ReplyCount::getReplies));
-        // A deleted comment's author is never looked up, let alone returned.
+        // A removed or deleted comment's author is never looked up, let alone returned.
         Map<Long, PublicUserResponse> authors = userService.getPublicProfiles(
-                page.stream().filter(c -> !c.isDeleted()).map(Comment::getAuthorId).distinct().toList());
+                page.stream().filter(c -> !c.isRemoved() && !c.isDeleted()).map(Comment::getAuthorId).distinct().toList());
         List<CommentResponse> content = page.stream()
                 .map(c -> toResponse(c, authors.get(c.getAuthorId()), replyCounts.getOrDefault(c.getId(), 0L)))
                 .toList();
-        String next = hasNext ? new CommentCursor(page.getLast().getCreatedAt(), page.getLast().getId()).encode() : null;
+        String next = hasNext ? new SeekCursor(page.getLast().getCreatedAt(), page.getLast().getId()).encode() : null;
         return new CursorResponse<>(content, size, hasNext, next);
     }
 
@@ -113,11 +126,15 @@ class CommentServiceImpl implements CommentService {
     }
 
     private static CommentResponse toResponse(Comment comment, PublicUserResponse author, long replyCount) {
+        if (comment.isRemoved()) {
+            return new CommentResponse(comment.getId(), comment.getParentCommentId(), null, null,
+                    comment.getCreatedAt(), replyCount, false, true);
+        }
         if (comment.isDeleted()) {
             return new CommentResponse(comment.getId(), comment.getParentCommentId(), null, null,
-                    comment.getCreatedAt(), replyCount, true);
+                    comment.getCreatedAt(), replyCount, true, false);
         }
         return new CommentResponse(comment.getId(), comment.getParentCommentId(), author, comment.getBody(),
-                comment.getCreatedAt(), replyCount, false);
+                comment.getCreatedAt(), replyCount, false, false);
     }
 }

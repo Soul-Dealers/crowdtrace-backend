@@ -21,6 +21,8 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "case_files")
@@ -72,6 +74,11 @@ public class CaseFile {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
+    /** Written only by the retention sweep's update query, after the object is removed from storage. */
+    @Setter(AccessLevel.NONE)
+    @Column(name = "storage_deleted_at")
+    private LocalDateTime storageDeletedAt;
+
     public void attachTo(Long caseId, LocalDateTime at) {
         if (caseId == null || at == null) {
             throw new IllegalArgumentException("Case and attachment time are required");
@@ -86,8 +93,19 @@ public class CaseFile {
         this.attachedAt = at;
     }
 
+    public void markDeleted(LocalDateTime at) {
+        if (at == null) {
+            throw new IllegalArgumentException("Deletion time is required");
+        }
+        if (deletedAt != null) {
+            throw new IllegalStateException("File is already deleted");
+        }
+        this.deletedAt = at;
+    }
+
     @PrePersist
     protected void onCreate() {
-        if (uploadedAt == null) uploadedAt = LocalDateTime.now();
+        // PostgreSQL keeps microseconds; Linux clocks give nanoseconds, so the response would differ from a re-read.
+        if (uploadedAt == null) uploadedAt = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
     }
 }

@@ -29,12 +29,24 @@ public enum AuditAction {
     CASE_RESTORED("CASE.RESTORED", AuditTargetType.CASE, empty()),
     CASE_PHOTO_ADDED("CASE.PHOTO_ADDED", AuditTargetType.CASE,
             required("fileId", AuditValueType.ID)),
+    // The reason and expiry are free text and a timestamp, so they stay on the case_features row (CT-040).
+    CASE_FEATURED("CASE.FEATURED", AuditTargetType.CASE,
+            required("featureId", AuditValueType.ID)),
+    CASE_FEATURE_RENEWED("CASE.FEATURE_RENEWED", AuditTargetType.CASE,
+            required("featureId", AuditValueType.ID)),
+    CASE_UNFEATURED("CASE.UNFEATURED", AuditTargetType.CASE,
+            required("featureId", AuditValueType.ID)),
+    CASE_SENSITIVE_DETAILS_VIEWED("CASE.SENSITIVE_DETAILS_VIEWED", AuditTargetType.CASE, empty()),
     CASE_FILE_PRIVATE_ACCESS_GRANTED("CASE_FILE.PRIVATE_ACCESS_GRANTED", AuditTargetType.CASE_FILE,
             required("caseId", AuditValueType.ID)),
     COMMENT_REMOVED("COMMENT.REMOVED", AuditTargetType.COMMENT,
             required("resolvedReports", AuditValueType.COUNT)),
     CONTENT_REPORT_DISMISSED("CONTENT_REPORT.DISMISSED", AuditTargetType.CONTENT_REPORT,
             required("commentId", AuditValueType.ID)),
+    SIGHTING_MARKED("SIGHTING.MARKED", AuditTargetType.SIGHTING,
+            required("caseId", AuditValueType.ID, "verdict", AuditValueType.code(AuditSightingVerdict.class))),
+    SIGHTING_AREAS_SET("SIGHTING.AREAS_SET", AuditTargetType.CASE,
+            required("areasHidden", AuditValueType.FLAG)),
     USER_ROLE_CHANGED("USER.ROLE_CHANGED", AuditTargetType.USER,
             required("fromRole", AuditValueType.code(AuditActorRole.class),
                     "toRole", AuditValueType.code(AuditActorRole.class))),
@@ -42,8 +54,10 @@ public enum AuditAction {
     AUDIT_EVENT_CORRECTED("AUDIT_EVENT.CORRECTED", AuditTargetType.AUDIT_EVENT,
             schema(Set.of("replacementEventId"), "reason", AuditValueType.code(AuditCorrectionReason.class),
                     "replacementEventId", AuditValueType.ID)),
+    RETENTION_CASE_FILE_DELETED("RETENTION.CASE_FILE_DELETED", AuditTargetType.CASE_FILE,
+            required("caseId", AuditValueType.ID)),
     RETENTION_CASE_SENSITIVE_DATA_PURGED("RETENTION.CASE_SENSITIVE_DATA_PURGED", AuditTargetType.CASE,
-            required("filesDeleted", AuditValueType.COUNT));
+            required("filesDeleted", AuditValueType.COUNT, "detailsDeleted", AuditValueType.FLAG));
 
     private final String code;
     private final AuditTargetType targetType;

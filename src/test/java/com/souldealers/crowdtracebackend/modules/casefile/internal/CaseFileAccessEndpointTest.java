@@ -37,6 +37,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -70,7 +71,8 @@ class CaseFileAccessEndpointTest extends CasePostgresTestSupport {
         mvc.perform(get("/api/public/cases/" + approved.getId() + "/photos/" + photo))
                 .andExpect(status().isFound())
                 .andExpect(header().string("Location", "https://signed.test/photo"))
-                .andExpect(header().string("Cache-Control", "no-store"));
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(content().string(""));
 
         assertThat(signer.lastTtl).isEqualTo(Duration.ofMinutes(5));
         assertThat(signer.last.visibility()).isEqualTo(FileVisibility.PUBLIC);
@@ -130,6 +132,23 @@ class CaseFileAccessEndpointTest extends CasePostgresTestSupport {
                 .containsEntry("actor_id", moderator).containsEntry("actor_role", "MODERATOR")
                 .containsEntry("action", "CASE_FILE.PRIVATE_ACCESS_GRANTED")
                 .containsEntry("case_id", String.valueOf(pending.getId()));
+    }
+
+    @Test
+    void previewLinkIsSignedInlineAndAuditedLikeADownload() throws Exception {
+        CaseRecord pending = caseWith(ReviewStatus.UNDER_REVIEW);
+        long report = file(pending.getId(), CaseFilePurpose.REPORT, null);
+        String path = REVIEW + pending.getId() + "/files/" + report + "/url";
+
+        mvc.perform(get(path).header("Authorization", token(UserRoles.MODERATOR))).andExpect(status().isOk());
+        assertThat(signer.lastInline).isFalse();
+
+        mvc.perform(get(path).param("inline", "true").header("Authorization", token(UserRoles.MODERATOR)))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"));
+        assertThat(signer.lastInline).isTrue();
+        assertThat(signer.lastTtl).isEqualTo(Duration.ofMinutes(1));
+        assertThat(grants(report)).isEqualTo(2);
     }
 
     @Test
@@ -228,11 +247,13 @@ class CaseFileAccessEndpointTest extends CasePostgresTestSupport {
     static class RecordingSigner implements SignedFileAccess {
         volatile StoredObject last;
         volatile Duration lastTtl;
+        volatile boolean lastInline;
 
         @Override
-        public URI signedDownloadUrl(StoredObject object, Duration ttl) {
+        public URI signedDownloadUrl(StoredObject object, Duration ttl, boolean inline) {
             last = object;
             lastTtl = ttl;
+            lastInline = inline;
             return URI.create("https://signed.test/" + (object.visibility() == FileVisibility.PRIVATE ? "report" : "photo"));
         }
     }

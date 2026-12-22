@@ -54,6 +54,15 @@ class SignUpValidationTest {
     }
 
     @Test
+    void rejectsAFormEncodedLoginAsUnsupportedMediaType() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .content("email=someone%40example.com&password=x"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.code").value("UNSUPPORTED_MEDIA_TYPE"));
+    }
+
+    @Test
     void rejectsBlankLoginPassword() throws Exception {
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

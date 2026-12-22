@@ -3,18 +3,22 @@ package com.souldealers.crowdtracebackend.modules.casefile.internal.lifecycle;
 import com.souldealers.crowdtracebackend.shared.ValidationException;
 
 /** Normalizes and bounds required user-provided lifecycle text. */
-final class LifecycleText {
+public final class LifecycleText {
     static final int MAX_LENGTH = 2000;
 
     private LifecycleText() { }
 
-    static String normalize(String value, String label) {
+    public static String normalize(String value, String label) {
+        return normalize(value, label, MAX_LENGTH);
+    }
+
+    public static String normalize(String value, String label, int maxLength) {
         String stripped = value == null ? null : stripUnicodeSpace(value);
         if (stripped == null || stripped.isEmpty()) {
             throw new ValidationException(label + " is required");
         }
-        if (stripped.length() > MAX_LENGTH) {
-            throw new ValidationException(label + " must be at most " + MAX_LENGTH + " characters");
+        if (stripped.length() > maxLength) {
+            throw new ValidationException(label + " must be at most " + maxLength + " characters");
         }
         return stripped;
     }

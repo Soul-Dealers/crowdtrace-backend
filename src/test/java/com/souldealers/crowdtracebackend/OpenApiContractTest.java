@@ -105,9 +105,14 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.paths['/api/v1/admin/verification-requests/{id}/reject'].post").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/admin/verification-requests/{id}/revoke'].post").exists())
                 .andExpect(jsonPath("$.components.schemas.AdminVerificationRequestResponse.properties.revokedAt.format")
-                        .value("date-time"))
+                        .value("local-date-time"))
                 .andExpect(jsonPath("$.components.schemas.AdminVerificationRequestResponse.properties.revocationNotes.type")
-                        .value("string"))
+                        .value(containsInAnyOrder("string", "null")))
+                .andExpect(jsonPath("$.paths['/api/v1/admin/retention/preview'].get.tags", hasItem("Administration")))
+                .andExpect(jsonPath("$.paths['/api/v1/admin/retention/preview'].get.responses.200.content.*.schema.$ref",
+                        hasItem("#/components/schemas/RetentionPreviewApiResponse")))
+                .andExpect(jsonPath("$.components.schemas.RetentionPreviewResponse.properties.cases.items.properties.reason.enum",
+                        containsInAnyOrder("RESOLVED", "TAKEN_DOWN", "REJECTED")))
                 .andExpect(jsonPath("$.paths['/api/v1/admin/verification-grants'].post").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/admin/verification-grants'].post.description",
                         containsString("badge holder can read")))
@@ -208,7 +213,7 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.RestoreCaseRequest.required", contains("expectedCaseVersion")))
                 .andExpect(jsonPath("$.components.schemas.SetClosingStatementRequest.properties.closingStatement.maxLength")
                         .value(2000))
-                .andExpect(jsonPath("$.paths['/api/user/cases/{id}/photos'].post.responses.200.content['*/*'].schema.$ref")
+                .andExpect(jsonPath("$.paths['/api/user/cases/{id}/photos'].post.responses.200.content['application/json'].schema.$ref")
                         .value("#/components/schemas/CasePhotosAddedApiResponse"))
                 .andExpect(jsonPath("$.components.schemas.CasePhotosAddedApiResponse.properties.data.$ref")
                         .value("#/components/schemas/CasePhotosAddedResponse"))
@@ -222,15 +227,15 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.resolvedAt.type",
                         containsInAnyOrder("string", "null")))
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.resolvedAt.format")
-                        .value("date-time"))
+                        .value("local-date-time"))
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.closedAt.type",
                         containsInAnyOrder("string", "null")))
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.closedAt.format")
-                        .value("date-time"))
+                        .value("local-date-time"))
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.closedAt.nullable")
                         .doesNotExist())
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.required", containsInAnyOrder(
-                        "caseId", "caseVersion", "reviewStatus", "caseStatus", "occurredAt")))
+                        "caseId", "caseVersion", "reviewStatus", "caseStatus", "occurredAt", "resolvedAt", "closedAt", "closingStatement")))
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.occurredAt.type")
                         .value("string"))
                 .andExpect(jsonPath("$.components.schemas.PublicCaseResponse.properties.presentation.enum",
@@ -252,7 +257,7 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.ReporterCaseResponse.properties.resolvedAt.type",
                         containsInAnyOrder("string", "null")))
                 .andExpect(jsonPath("$.components.schemas.ReporterCaseResponse.properties.closedAt.format")
-                        .value("date-time"))
+                        .value("local-date-time"))
                 .andExpect(jsonPath("$.components.schemas.ReporterCaseResponse.properties.closedAt.type",
                         containsInAnyOrder("string", "null")))
                 .andExpect(jsonPath("$.components.schemas.ReviewCaseDetailResponse.properties.caseDetails.properties.takedownReason.type",
@@ -284,7 +289,7 @@ class OpenApiContractTest {
 
     @Test
     void typesTheAuthResponseEnvelopes() throws Exception {
-        String ok = ".responses['200'].content['*/*'].schema['$ref']";
+        String ok = ".responses['200'].content['application/json'].schema['$ref']";
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paths['/api/v1/auth/login'].post" + ok)
@@ -320,6 +325,95 @@ class OpenApiContractTest {
     }
 
     @Test
+    void commentSchemaHasExactlyTheCommentResponseFields() throws Exception {
+        String document = mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        var schema = new com.fasterxml.jackson.databind.ObjectMapper().readTree(document)
+                .path("components").path("schemas").path("CommentResponse");
+        java.util.Set<String> names = new java.util.HashSet<>();
+        schema.path("properties").fieldNames().forEachRemaining(names::add);
+        java.util.Set<String> recordFields = java.util.Arrays.stream(
+                com.souldealers.crowdtracebackend.modules.community.CommentResponse.class.getRecordComponents())
+                .map(java.lang.reflect.RecordComponent::getName).collect(java.util.stream.Collectors.toSet());
+        org.assertj.core.api.Assertions.assertThat(names).isEqualTo(recordFields);
+        org.assertj.core.api.Assertions.assertThat(schema.path("required").toString()).contains("\"removed\"");
+    }
+
+    @Test
+    void publicCaseDetailSchemaHasExactlyThePublicCaseResponseFields() throws Exception {
+        org.assertj.core.api.Assertions.assertThat(schemaProperties("PublicCaseResponse")).isEqualTo(
+                recordFields(com.souldealers.crowdtracebackend.modules.casefile.PublicCaseResponse.class));
+    }
+
+    @Test
+    void commentCountSchemaHasExactlyTheCountFields() throws Exception {
+        org.assertj.core.api.Assertions.assertThat(schemaProperties("CommentCountResponse")).isEqualTo(
+                recordFields(com.souldealers.crowdtracebackend.modules.community.CommentCountResponse.class));
+    }
+
+    @Test
+    void commentCountDescriptionMatchesTheCountedRows() throws Exception {
+        String description = new com.fasterxml.jackson.databind.ObjectMapper().readTree(mockMvc.perform(
+                        get("/v3/api-docs")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
+                .path("paths").path("/api/public/cases/{caseId}/comments/count").path("get").path("description")
+                .asText();
+        org.assertj.core.api.Assertions.assertThat(description)
+                .contains("removed comments included as placeholders")
+                .doesNotContain("removed comments excluded");
+    }
+
+    private java.util.Set<String> schemaProperties(String name) throws Exception {
+        var schema = new com.fasterxml.jackson.databind.ObjectMapper().readTree(mockMvc.perform(get("/v3/api-docs"))
+                        .andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
+                .path("components").path("schemas").path(name);
+        java.util.Set<String> names = new java.util.HashSet<>();
+        schema.path("properties").fieldNames().forEachRemaining(names::add);
+        return names;
+    }
+
+    private static java.util.Set<String> recordFields(Class<? extends Record> type) {
+        return java.util.Arrays.stream(type.getRecordComponents())
+                .map(java.lang.reflect.RecordComponent::getName).collect(java.util.stream.Collectors.toSet());
+    }
+
+    @Test
+    void moderationSchemasMatchTheirRecords() throws Exception {
+        var schemas = new com.fasterxml.jackson.databind.ObjectMapper().readTree(mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("components")
+                .path("schemas");
+        for (Class<?> type : new Class<?>[]{
+                com.souldealers.crowdtracebackend.modules.governance.CommentReportResponse.class,
+                com.souldealers.crowdtracebackend.modules.governance.CommentModerationQueueItem.class,
+                com.souldealers.crowdtracebackend.modules.governance.ContentReportView.class,
+                com.souldealers.crowdtracebackend.modules.governance.CommentModerationDetail.class,
+                com.souldealers.crowdtracebackend.modules.community.CommentModerationView.class}) {
+            java.util.Set<String> names = new java.util.HashSet<>();
+            schemas.path(type.getSimpleName()).path("properties").fieldNames().forEachRemaining(names::add);
+            org.assertj.core.api.Assertions.assertThat(names).as(type.getSimpleName()).isEqualTo(
+                    java.util.Arrays.stream(type.getRecordComponents())
+                            .map(java.lang.reflect.RecordComponent::getName)
+                            .collect(java.util.stream.Collectors.toSet()));
+        }
+        for (String envelope : new String[]{"CommentReportApiResponse", "CommentModerationQueueListResponse",
+                "CommentModerationDetailApiResponse"}) {
+            org.assertj.core.api.Assertions.assertThat(schemas.has(envelope)).as(envelope).isTrue();
+        }
+    }
+
+    @Test
+    void notificationTypeSchemaListsEveryNotificationType() throws Exception {
+        var schemas = new com.fasterxml.jackson.databind.ObjectMapper().readTree(mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("components")
+                .path("schemas");
+        java.util.List<String> documented = new java.util.ArrayList<>();
+        schemas.path("InAppNotificationResponse").path("properties").path("type").path("enum")
+                .forEach(node -> documented.add(node.asText()));
+        org.assertj.core.api.Assertions.assertThat(documented).containsExactlyInAnyOrderElementsOf(
+                java.util.Arrays.stream(com.souldealers.crowdtracebackend.modules.notification.NotificationType.values())
+                        .map(Enum::name).toList());
+    }
+
+    @Test
     void publicListingSchemaHasExactlyThePublicSummaryFields() throws Exception {
         String document = mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
@@ -348,7 +442,7 @@ class OpenApiContractTest {
                         containsInAnyOrder("file", "purpose")))
                 .andExpect(jsonPath("$.components.schemas.CaseFileUploadRequest.properties.file.format").value("binary"))
                 .andExpect(jsonPath("$.components.schemas.CaseFileUploadRequest.properties.purpose.enum",
-                        containsInAnyOrder("REPORT", "PHOTO")))
+                        containsInAnyOrder("REPORT", "PHOTO", "SIGHTING_PHOTO")))
                 .andExpect(jsonPath("$.components.schemas.CaseFileUploadRequest.properties.sha256.type").value("string"))
                 .andExpect(jsonPath("$.paths['/api/user/case-files'].post.parameters").doesNotExist())
                 .andExpect(jsonPath("$.paths['/api/user/case-files'].post.responses.201.content['application/json'].schema.$ref")
@@ -443,7 +537,7 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties", aMapWithSize(6)))
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties.id").exists())
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties.purpose.enum",
-                        containsInAnyOrder("REPORT", "PHOTO")))
+                        containsInAnyOrder("REPORT", "PHOTO", "SIGHTING_PHOTO")))
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties.visibility.enum",
                         containsInAnyOrder("PRIVATE", "PUBLIC")))
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties.contentType").exists())
@@ -454,7 +548,7 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.CaseSubmissionResponse.properties", aMapWithSize(3)))
                 .andExpect(jsonPath("$.components.schemas.CaseSubmissionResponse.properties.caseId.format").value("int64"))
                 .andExpect(jsonPath("$.components.schemas.CaseSubmissionResponse.properties.reviewStatus.enum", contains("SUBMITTED")))
-                .andExpect(jsonPath("$.components.schemas.CaseSubmissionResponse.properties.submittedAt.format").value("date-time"));
+                .andExpect(jsonPath("$.components.schemas.CaseSubmissionResponse.properties.submittedAt.format").value("local-date-time"));
     }
 
     @Test

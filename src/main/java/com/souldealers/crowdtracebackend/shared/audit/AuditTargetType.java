@@ -6,6 +6,7 @@ public enum AuditTargetType {
     CASE("CASE"),
     CASE_FILE("CASE_FILE"),
     COMMENT("COMMENT"),
+    SIGHTING("SIGHTING"),
     CONTENT_REPORT("CONTENT_REPORT"),
     USER("USER"),
     AUDIT_EVENT("AUDIT_EVENT");

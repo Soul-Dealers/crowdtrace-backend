@@ -1,11 +1,13 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Download, FileText, Lock } from 'lucide-react';
+import { ArrowLeft, Download, Eye, FileText, History, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { DetailList } from '@/components/app/detail-list';
+import { FeatureControls } from '@/components/app/feature-controls';
+import { EvidencePreview } from '@/components/app/evidence-preview';
 import { FormMessage } from '@/components/app/form';
 import { LifecycleActions } from '@/components/app/lifecycle-actions';
 import { RequireAuth } from '@/components/app/require-auth';
@@ -18,6 +20,7 @@ import { Pill } from '@/components/ct/pill';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api, errorMessage, unwrap, type Schemas } from '@/lib/api/client';
+import { isSuperAdmin, useSession } from '@/lib/auth';
 import { formatDate, humanize } from '@/lib/enums';
 
 /** `caseDetails` is AdminCaseResponse on the backend but untyped (`object`) in the OpenAPI spec. */
@@ -45,12 +48,15 @@ interface AdminCase {
   sensitiveDetails?: Record<string, string | null>;
   takedownReason?: string;
   takenDownAt?: string;
+  feature?: Schemas['CaseFeatureResponse'] | null;
 }
 
 function AdminCaseView({ id }: { id: number }) {
+  const superAdmin = isSuperAdmin(useSession());
   const qc = useQueryClient();
   const queryKey = ['admin-case', id];
   const [error, setError] = useState<string | null>(null);
+  const [previewing, setPreviewing] = useState<Schemas['CaseFileMetadataResponse']>();
   const query = useQuery({
     queryKey,
     queryFn: async () =>
@@ -83,8 +89,11 @@ function AdminCaseView({ id }: { id: number }) {
     qc.invalidateQueries({ queryKey });
   }
 
-  /** Opens the tab first so the popup isn't blocked after the await; the signed link lasts one minute. */
-  async function openFile(fileId: number) {
+  /**
+   * Opens the tab first so the popup isn't blocked after the await; the signed link lasts one minute.
+   * Resolves to the error shown, if any, so the preview can repeat it above its backdrop.
+   */
+  async function openFile(fileId: number): Promise<string | null> {
     setError(null);
     const tab = window.open('', '_blank');
     if (tab) tab.opener = null;
@@ -96,9 +105,11 @@ function AdminCaseView({ id }: { id: number }) {
       );
       if (tab) tab.location.href = url;
       else window.location.assign(url);
+      return null;
     } catch (err) {
       tab?.close();
       setError((err as Error).message);
+      return (err as Error).message;
     }
   }
 
@@ -114,6 +125,14 @@ function AdminCaseView({ id }: { id: number }) {
         >
           <ArrowLeft className="size-4" aria-hidden /> Review queue
         </Link>
+        {superAdmin && (
+          <Link
+            href={`/admin/audit?caseId=${c.id}`}
+            className="mb-2 ml-4 inline-flex items-center gap-1 text-sm text-text-secondary hover:text-foreground"
+          >
+            <History className="size-4" aria-hidden /> History
+          </Link>
+        )}
         <div className="mb-2 flex flex-wrap gap-1.5">
           <StatusBadge status={c.reviewStatus} />
           <StatusBadge status={c.caseStatus} />
@@ -154,6 +173,9 @@ function AdminCaseView({ id }: { id: number }) {
                 queryKey={queryKey}
                 takenDown={c.reviewStatus === 'TAKEN_DOWN'}
               />
+            )}
+            {superAdmin && c.reviewStatus === 'APPROVED' && c.caseStatus === 'MISSING' && (
+              <FeatureControls caseId={c.id} feature={c.feature} queryKey={queryKey} />
             )}
             {!!d.reviewHistory?.length && (
               <Panel title="Review history" mono bodyClassName="divide-y divide-border">
@@ -233,15 +255,28 @@ function AdminCaseView({ id }: { id: number }) {
                     </div>
                   </div>
                   {e.accessAvailable ? (
-                    <Button size="sm" variant="outline" onClick={() => openFile(e.file!.id!)}>
-                      <Download aria-hidden /> Open
-                    </Button>
+                    <span className="flex gap-1.5">
+                      <Button size="sm" onClick={() => setPreviewing(e.file)}>
+                        <Eye aria-hidden /> Preview
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => openFile(e.file!.id!)}>
+                        <Download aria-hidden /> Download
+                      </Button>
+                    </span>
                   ) : (
                     <span className="text-xs text-text-subtle">Storage unavailable</span>
                   )}
                 </div>
               ))}
             </Panel>
+          )}
+          {previewing && (
+            <EvidencePreview
+              caseId={id}
+              file={previewing}
+              onDownload={() => openFile(previewing.id!)}
+              onClose={() => setPreviewing(undefined)}
+            />
           )}
 
           {!!d.duplicateMatches?.length && (

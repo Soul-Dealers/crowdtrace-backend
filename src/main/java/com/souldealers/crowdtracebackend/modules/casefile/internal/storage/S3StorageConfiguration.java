@@ -51,6 +51,12 @@ public class S3StorageConfiguration {
                 properties.maxDownloadTtl());
     }
 
+    /** Registered as the "s3" health contributor; sampled into crowdtrace.dependency.up (CT-038). */
+    @Bean
+    S3HealthIndicator s3HealthIndicator(S3Client caseFileS3Client, S3StorageProperties properties) {
+        return new S3HealthIndicator(caseFileS3Client, properties.bucket());
+    }
+
     private static S3Configuration serviceConfiguration(S3StorageProperties properties) {
         return S3Configuration.builder().pathStyleAccessEnabled(properties.pathStyleAccess()).build();
     }

@@ -29,10 +29,8 @@ spring:
       max-request-size: 20MB
 
 cors:
-  allowed-origins:
-    - "https://crowdtrace.com"
-    - "https://www.crowdtrace.com"
-    - "https://*.crowdtrace.com"
+  # Comma-separated origins; * wildcards allowed. Override with CORS_ALLOWED_ORIGINS and restart.
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:https://ovrhr.akato.dev}
 
 server:
   port: 8080
@@ -41,3 +39,15 @@ resend:
   url: "https://api.resend.com/emails"
   api-key: ${RESEND_API_KEY}
   from-email: ${RESEND_FROM_EMAIL}
+
+crowdtrace:
+  web:
+    # Links in emails point here. Override with CROWDTRACE_WEB_BASE_URL.
+    base-url: ${CROWDTRACE_WEB_BASE_URL:https://ovrhr.akato.dev}
+
+# JWT signing key, base64 of at least 32 random bytes (openssl rand -base64 48).
+secret-key: ${JWT_SECRET}
+
+# OTP code hashing key, base64 of at least 32 random bytes.
+otp:
+  hmac-secret: ${OTP_HMAC_SECRET}

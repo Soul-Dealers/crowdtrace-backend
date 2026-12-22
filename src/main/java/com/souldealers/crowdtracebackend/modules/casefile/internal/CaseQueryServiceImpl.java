@@ -2,6 +2,7 @@ package com.souldealers.crowdtracebackend.modules.casefile.internal;
 
 import com.souldealers.crowdtracebackend.modules.casefile.AdminCaseResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.AdminCaseSummaryResponse;
+import com.souldealers.crowdtracebackend.modules.casefile.CaseFeatureResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseQueryService;
 import com.souldealers.crowdtracebackend.modules.casefile.CaseReviewQueueQuery;
 import com.souldealers.crowdtracebackend.modules.casefile.DuplicateMatchResponse;
@@ -11,10 +12,14 @@ import com.souldealers.crowdtracebackend.modules.casefile.PublicCaseSearchQuery;
 import com.souldealers.crowdtracebackend.modules.casefile.PublicCaseSummaryResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.ReporterCaseResponse;
 import com.souldealers.crowdtracebackend.modules.casefile.ReporterCaseSummaryResponse;
+import com.souldealers.crowdtracebackend.modules.casefile.ModerationCaseRef;
+import com.souldealers.crowdtracebackend.modules.casefile.CaseStatus;
 import com.souldealers.crowdtracebackend.modules.casefile.ReviewStatus;
+import com.souldealers.crowdtracebackend.modules.casefile.SightingCaseView;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.model.CaseRecord;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseConsentRepository;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseDuplicateMatchRepository;
+import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseFeatureRepository;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseFileRepository;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseRecordRepository;
 import com.souldealers.crowdtracebackend.modules.casefile.internal.repository.CaseReviewQueueSpecification;
@@ -33,8 +38,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.souldealers.crowdtracebackend.shared.CustomMessages.CASE_NOT_FOUND;
@@ -49,12 +58,19 @@ public class CaseQueryServiceImpl implements CaseQueryService {
     private final CaseConsentRepository consentRepository;
     private final CaseDuplicateMatchRepository matchRepository;
     private final UserService userService;
+    private final CaseFeatureRepository featureRepository;
+    private final Clock clock;
 
     @Override
     public PublicCaseResponse getPublicCase(Long caseId) {
         return caseRepository.findByIdAndReviewStatus(caseId, ReviewStatus.APPROVED)
                 .map(c -> CaseMapper.toPublic(c, fileRepository.findPublicPhotoIds(c.getId())))
                 .orElseThrow(() -> new NotFoundException(CASE_NOT_FOUND));
+    }
+
+    @Override
+    public Optional<Long> findReporterId(Long caseId) {
+        return caseRepository.findById(caseId).map(CaseRecord::getReporterId);
     }
 
     @Override
@@ -69,6 +85,63 @@ public class CaseQueryServiceImpl implements CaseQueryService {
     }
 
     @Override
+    public Optional<SightingCaseView> findSightingCase(Long caseId) {
+        return caseRepository.findById(caseId).flatMap(CaseQueryServiceImpl::toSightingView);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<SightingCaseView> lockSightingCase(Long caseId) {
+        return caseRepository.findSharedById(caseId).flatMap(CaseQueryServiceImpl::toSightingView);
+    }
+
+    @Override
+    @RequiresModerator
+    public Map<Long, String> getOpenSightingCaseNames(Collection<Long> caseIds) {
+        if (caseIds.isEmpty()) {
+            return Map.of();
+        }
+        return caseRepository.findAllById(caseIds).stream()
+                .filter(c -> toSightingView(c).filter(SightingCaseView::open).isPresent())
+                .collect(Collectors.toMap(CaseRecord::getId, CaseRecord::getFullName));
+    }
+
+    private static Optional<SightingCaseView> toSightingView(CaseRecord c) {
+        if (c.getApprovedAt() == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new SightingCaseView(c.getId(), c.getReporterId(),
+                c.getReviewStatus() == ReviewStatus.APPROVED && c.getCaseStatus() == CaseStatus.MISSING,
+                c.getLastSeenDate()));
+    }
+
+    @Override
+    public Map<Long, PublicCaseSummaryResponse> getPublicCaseSummaries(Collection<Long> caseIds) {
+        if (caseIds.isEmpty()) {
+            return Map.of();
+        }
+        return toPublicSummaries(caseRepository.findByIdInAndReviewStatus(caseIds, ReviewStatus.APPROVED)).stream()
+                .collect(Collectors.toMap(PublicCaseSummaryResponse::id, summary -> summary));
+    }
+
+    @Override
+    @RequiresModerator
+    public Map<Long, ModerationCaseRef> getModerationCaseRefs(Collection<Long> caseIds) {
+        if (caseIds.isEmpty()) {
+            return Map.of();
+        }
+        return caseRepository.findAllById(caseIds).stream().collect(Collectors.toMap(CaseRecord::getId,
+                c -> new ModerationCaseRef(c.getId(), c.getFullName(), c.getReviewStatus() == ReviewStatus.APPROVED)));
+    }
+
+    private List<PublicCaseSummaryResponse> toPublicSummaries(List<CaseRecord> approved) {
+        List<Long> ids = approved.stream().map(CaseRecord::getId).toList();
+        Map<Long, Long> thumbnails = ids.isEmpty() ? Map.of() : fileRepository.findThumbnails(ids).stream()
+                .collect(Collectors.toMap(row -> row.getCaseId(), row -> row.getPhotoId()));
+        return approved.stream().map(c -> CaseMapper.toPublicSummary(c, thumbnails.get(c.getId()))).toList();
+    }
+
+    @Override
     public CursorResponse<PublicCaseSummaryResponse> searchPublicCases(PublicCaseSearchQuery query, String token, int size) {
         if (size < 1 || size > 50) {
             throw new ValidationException("size must be between 1 and 50");
@@ -78,11 +151,7 @@ public class CaseQueryServiceImpl implements CaseQueryService {
                 fluent -> fluent.sortBy(PublicCaseSpecification.ORDER).limit(size + 1).all());
         boolean hasNext = fetched.size() > size;
         List<CaseRecord> returned = hasNext ? fetched.subList(0, size) : fetched;
-        List<Long> ids = returned.stream().map(CaseRecord::getId).toList();
-        Map<Long, Long> thumbnails = ids.isEmpty() ? Map.of() : fileRepository.findThumbnails(ids).stream()
-                .collect(Collectors.toMap(row -> row.getCaseId(), row -> row.getPhotoId()));
-        List<PublicCaseSummaryResponse> content = returned.stream()
-                .map(c -> CaseMapper.toPublicSummary(c, thumbnails.get(c.getId()))).toList();
+        List<PublicCaseSummaryResponse> content = toPublicSummaries(returned);
         String nextCursor = hasNext && !returned.isEmpty()
                 ? new PublicCaseCursor(returned.getLast().getApprovedAt(), returned.getLast().getId()).encode() : null;
         return new CursorResponse<>(content, size, hasNext, nextCursor);
@@ -108,7 +177,11 @@ public class CaseQueryServiceImpl implements CaseQueryService {
         return CaseMapper.toAdmin(c, sensitiveRepository.findById(caseId).orElse(null),
                 userService.getAccountEmail(c.getReporterId()).orElse(null),
                 fileRepository.findByCaseIdAndDeletedAtIsNullOrderByUploadedAtAscIdAsc(caseId),
-                consentRepository.findByCaseIdOrderByAcceptedAtAscIdAsc(caseId));
+                consentRepository.findByCaseIdOrderByAcceptedAtAscIdAsc(caseId),
+                featureRepository.findByCaseIdAndEndedAtIsNull(caseId)
+                        .filter(f -> f.isActive(LocalDateTime.now(clock)))
+                        .map(f -> new CaseFeatureResponse(f.getId(), f.getReason(), f.getFeaturedBy(),
+                                f.getFeaturedAt(), f.getExpiresAt())).orElse(null));
     }
 
     @Override

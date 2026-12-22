@@ -12,13 +12,12 @@ import { MissionCard } from '@/components/ct/mission-card';
 import { Panel } from '@/components/ct/panel';
 import { Pill } from '@/components/ct/pill';
 import { Segmented } from '@/components/ct/segmented';
-import { TrendingCaseCard, type TrendingCase } from '@/components/ct/trending-case-card';
+import { HomeCaseCard, type HomeCase } from '@/components/ct/home-case-card';
 
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000 - 3 * 3_600_000).toISOString();
-const bars = [0, 0, 1, 2, 4, 3, 6, 2, 0, 2, 0, 1, 0, 0];
 
-const trending: TrendingCase[] = [1, 2, 3].map((id) => ({
-  id, fullName: 'Abena Owusu', age: 14, place: 'Kejetia, Kumasi', lastSeen: ago(9), sightingsByDay: bars,
+const homeCases: HomeCase[] = [1, 2, 3].map((id) => ({
+  id, fullName: 'Abena Owusu', age: 14, region: 'ASHANTI', lastSeenDate: ago(9).slice(0, 10),
 }));
 
 const tiles: CaseTileData[] = [
@@ -60,11 +59,11 @@ export function StyleguideContent() {
           </div>
           <div className="flex flex-wrap items-center gap-2 border-y border-border bg-band px-5 py-3 text-sm text-muted-foreground">
             <span className="size-2 rounded-full bg-warning" />
-            <span className="font-mono text-foreground">Top Trending Cases</span>
-            <span>· children and anyone missing under 10 days · Last <b className="text-foreground">14</b> Days</span>
+            <span className="font-mono text-foreground">Recently missing</span>
+            <span>· newest last-seen first</span>
           </div>
           <div className="grid divide-border md:grid-cols-3 md:divide-x">
-            {trending.map((item) => <TrendingCaseCard key={item.id} item={item} />)}
+            {homeCases.map((item) => <HomeCaseCard key={item.id} item={item} />)}
           </div>
         </Panel>
       </WithRail>
@@ -92,7 +91,7 @@ export function StyleguideContent() {
         </div>
       </section>
 
-      <Panel title="Tips and updates" meta={<><b className="text-foreground">6</b> posts · names are pseudonyms</>} className="bg-panel">
+      <Panel title="Discussions and updates" meta={<><b className="text-foreground">6</b> posts</>} className="bg-panel">
         <div className="flex items-center gap-3 border-b border-border bg-black px-4 py-3 text-sm text-muted-foreground">
           Sort
           <Segmented label="Sort" value={sort} onChange={setSort} options={[

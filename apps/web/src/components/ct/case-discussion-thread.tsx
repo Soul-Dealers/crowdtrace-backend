@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { errorMessage } from '@/lib/api/client';
 import { useSession } from '@/lib/auth';
 import {
@@ -10,6 +10,16 @@ import {
   type Comment,
 } from '@/lib/case-comments';
 import { timeAgo } from '@/lib/case-display';
+import {
+  canReport,
+  canSubmitReport,
+  commentState,
+  MAX_REPORT_DETAILS,
+  placeholderText,
+  REPORT_REASONS,
+  type ReportReason,
+  useReportComment,
+} from '@/lib/comment-reports';
 import { cn } from '@/lib/utils';
 import { CommentHeader } from './comment-thread';
 import { UserAvatar } from './user-avatar';
@@ -25,6 +35,8 @@ export function CommentComposer({
   label,
   placeholder,
   autoFocus,
+  avatarSeed,
+  hint,
   onPosted,
   onCancel,
 }: {
@@ -33,6 +45,10 @@ export function CommentComposer({
   label: string;
   placeholder: string;
   autoFocus?: boolean;
+  /** The writer's avatar, shown beside the field. */
+  avatarSeed?: string;
+  /** A short rule shown left of the buttons. */
+  hint?: string;
   onPosted?: () => void;
   onCancel?: () => void;
 }) {
@@ -40,6 +56,16 @@ export function CommentComposer({
   const [draft, setDraft] = useState('');
   const body = draft.trim();
   const id = `composer-${parentCommentId ?? 'root'}`;
+  const field = useRef<HTMLTextAreaElement>(null);
+
+  // A one-line pill that grows with what is typed, up to max-h, then scrolls.
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    // scrollHeight leaves out the border, which border-box height includes.
+    if (draft) el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [draft]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -56,40 +82,48 @@ export function CommentComposer({
     );
   }
 
+  // Field on top, buttons on their own row below, so typing never shifts them sideways.
   return (
-    <form onSubmit={submit} className="space-y-2">
-      <label htmlFor={id} className="text-sm text-muted-foreground">
-        {label}
-      </label>
-      <textarea
-        id={id}
-        rows={parentCommentId ? 2 : 3}
-        maxLength={2000}
-        value={draft}
-        autoFocus={autoFocus}
-        readOnly={post.isPending}
-        onChange={(e) => setDraft(e.target.value)}
-        placeholder={placeholder}
-        className="w-full resize-none rounded-xl border border-border bg-black p-3 text-sm placeholder:text-text-subtle read-only:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
-      />
-      {post.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {errorMessage(post.error)}
-        </p>
-      )}
-      <div className="flex items-center justify-end gap-3">
-        {onCancel && (
-          <button type="button" onClick={onCancel} className={action}>
-            Cancel
-          </button>
+    <form onSubmit={submit} className="flex gap-3">
+      {avatarSeed && <UserAvatar seed={avatarSeed} size={parentCommentId ? 'sm' : 'md'} />}
+      <div className="min-w-0 flex-1 space-y-2">
+        <label htmlFor={id} className="sr-only">
+          {label}
+        </label>
+        <textarea
+          ref={field}
+          id={id}
+          rows={1}
+          maxLength={2000}
+          value={draft}
+          autoFocus={autoFocus}
+          readOnly={post.isPending}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={placeholder}
+          className="block max-h-40 w-full resize-none overflow-y-auto rounded-3xl border border-border bg-black px-4 py-2 text-sm leading-5 placeholder:truncate placeholder:text-text-subtle read-only:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25"
+        />
+        {post.isError && (
+          <p role="alert" className="text-sm text-destructive">
+            {errorMessage(post.error)}
+          </p>
         )}
-        <button
-          type="submit"
-          disabled={!body || post.isPending}
-          className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-black disabled:opacity-50"
-        >
-          {post.isPending ? 'Posting…' : parentCommentId ? 'Reply' : 'Post'}
-        </button>
+        <div className="flex items-center gap-3">
+          {hint && <p className="min-w-0 flex-1 text-xs text-muted-foreground">{hint}</p>}
+          <div className="ml-auto flex shrink-0 items-center gap-3">
+            {onCancel && (
+              <button type="button" onClick={onCancel} className={action}>
+                Cancel
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={!body || post.isPending}
+              className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-black disabled:opacity-50"
+            >
+              {post.isPending ? 'Posting…' : parentCommentId ? 'Reply' : 'Post'}
+            </button>
+          </div>
+        </div>
       </div>
     </form>
   );
@@ -131,6 +165,80 @@ function DeleteControl({ caseId, commentId }: { caseId: number; commentId: numbe
   );
 }
 
+/** An inline reason picker under the comment; Other needs details. */
+function ReportControl({ commentId }: { commentId: number }) {
+  const report = useReportComment(commentId);
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState<ReportReason>();
+  const [details, setDetails] = useState('');
+  if (report.isSuccess)
+    return (
+      <span role="status" className="text-sm text-muted-foreground">
+        {report.data}
+      </span>
+    );
+  if (!open)
+    return (
+      <button type="button" className={action} onClick={() => setOpen(true)}>
+        Report
+      </button>
+    );
+  const name = `report-reason-${commentId}`;
+  return (
+    <form
+      aria-label="Report comment"
+      className="w-full space-y-2 rounded-xl border border-border p-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (reason && canSubmitReport(reason, details)) report.mutate({ reason, details });
+      }}
+    >
+      <fieldset className="space-y-1">
+        <legend className="text-sm font-medium">Why are you reporting this comment?</legend>
+        {REPORT_REASONS.map((r) => (
+          <label key={r.value} className="flex items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name={name}
+              value={r.value}
+              checked={reason === r.value}
+              onChange={() => setReason(r.value)}
+            />
+            {r.label}
+          </label>
+        ))}
+      </fieldset>
+      <label className="block text-sm text-muted-foreground">
+        {reason === 'OTHER' ? 'Details (required)' : 'Details (optional)'}
+        <textarea
+          rows={2}
+          maxLength={MAX_REPORT_DETAILS}
+          value={details}
+          onChange={(e) => setDetails(e.target.value)}
+          className="mt-1 w-full resize-none rounded-xl border border-border bg-black p-2 text-sm text-foreground"
+        />
+      </label>
+      {report.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          {errorMessage(report.error)}
+        </p>
+      )}
+      <div className="flex justify-end gap-3">
+        <button type="button" className={action} onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+        <button
+          type="submit"
+          disabled={!canSubmitReport(reason, details) || report.isPending}
+          className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-black disabled:opacity-50"
+        >
+          {report.isPending ? 'Sending…' : 'Submit report'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function LiveComment({
   c,
   caseId,
@@ -146,7 +254,8 @@ function LiveComment({
   const [replying, setReplying] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const size = depth === 0 ? 'lg' : depth === 1 ? 'md' : 'sm';
-  const live = !c.deleted && c.author;
+  const state = commentState(c);
+  const live = state === 'live';
 
   const replies = expanded && (
     <CommentList caseId={caseId} parentCommentId={c.id} depth={depth + 1} mySeed={mySeed} />
@@ -186,7 +295,7 @@ function LiveComment({
             </>
           ) : (
             <p className="pt-2 text-[15px] italic text-muted-foreground">
-              Comment has been deleted by author
+              {placeholderText(state as 'removed' | 'deleted')}
             </p>
           )}
           <div className="flex flex-wrap gap-4 empty:hidden">
@@ -208,6 +317,7 @@ function LiveComment({
             {live && mySeed && c.author!.avatarSeed === mySeed && (
               <DeleteControl caseId={caseId} commentId={c.id} />
             )}
+            {session && canReport(c, mySeed) && <ReportControl commentId={c.id} />}
           </div>
           {replying && live && (
             <div className="pt-2">
@@ -215,8 +325,9 @@ function LiveComment({
                 caseId={caseId}
                 parentCommentId={c.id}
                 autoFocus
+                avatarSeed={mySeed}
                 label={`Reply to ${c.author?.displayName}`}
-                placeholder="Add what you know. Say what you saw yourself."
+                placeholder="Add what you know"
                 onPosted={() => {
                   setReplying(false);
                   setExpanded(true);

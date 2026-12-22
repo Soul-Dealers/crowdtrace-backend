@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/admin")
-@Tag(name = "Administration", description = "Verification administration endpoints")
+@Tag(name = "Administration")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminVerificationController {
     private final VerificationService verificationService;
@@ -45,8 +45,12 @@ public class AdminVerificationController {
     @PostMapping("/verification-requests/{id}/approve")
     @RequiresModerator
     @Operation(summary = "Approve verification request", tags = "Administration",
-            responses = @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
-                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminVerificationDecisionResponse"))))
+            description = "Approves a PENDING request and grants its badge. The optional body carries internal reviewNotes (at most 2000 characters).",
+            responses = {@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminVerificationDecisionResponse"))),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Administrators cannot decide their own request (code FORBIDDEN)."),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Unknown verification request (code RESOURCE_NOT_FOUND)."),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The request is not PENDING (code CONFLICT).")})
     public ApiResponse<AdminVerificationRequestResponse> approve(
             Authentication authentication, @PathVariable Long id,
             @Valid @RequestBody(required = false) VerificationDecisionRequest request) {
@@ -57,8 +61,12 @@ public class AdminVerificationController {
     @PostMapping("/verification-requests/{id}/reject")
     @RequiresModerator
     @Operation(summary = "Reject verification request", tags = "Administration",
-            responses = @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
-                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminVerificationDecisionResponse"))))
+            description = "Rejects a PENDING request. The optional body carries internal reviewNotes (at most 2000 characters).",
+            responses = {@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminVerificationDecisionResponse"))),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Administrators cannot decide their own request (code FORBIDDEN)."),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Unknown verification request (code RESOURCE_NOT_FOUND)."),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The request is not PENDING (code CONFLICT).")})
     public ApiResponse<AdminVerificationRequestResponse> reject(
             Authentication authentication, @PathVariable Long id,
             @Valid @RequestBody(required = false) VerificationDecisionRequest request) {
@@ -69,8 +77,12 @@ public class AdminVerificationController {
     @PostMapping("/verification-requests/{id}/revoke")
     @RequiresSuperAdmin
     @Operation(summary = "Revoke verification badge", tags = "Administration",
-            responses = @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
-                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminVerificationDecisionResponse"))))
+            description = "Super Admin only. Revokes the badge an APPROVED request granted. The optional body carries the revocation notes (at most 2000 characters).",
+            responses = {@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminVerificationDecisionResponse"))),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Administrators cannot decide their own request (code FORBIDDEN)."),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Unknown verification request (code RESOURCE_NOT_FOUND)."),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The request is not APPROVED (code CONFLICT).")})
     public ApiResponse<AdminVerificationRequestResponse> revoke(
             Authentication authentication, @PathVariable Long id,
             @Valid @RequestBody(required = false) VerificationDecisionRequest request) {
@@ -82,8 +94,11 @@ public class AdminVerificationController {
     @RequiresSuperAdmin
     @Operation(summary = "Grant verification badge", tags = "Administration",
             description = "Grants a badge directly. The badge holder can read the submitted justification; internal reasoning belongs in reviewNotes.",
-            responses = @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
-                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminVerificationDecisionResponse"))))
+            responses = {@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminVerificationDecisionResponse"))),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Administrators cannot grant their own badge (code FORBIDDEN)."),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Unknown user (code RESOURCE_NOT_FOUND)."),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The user is not active, already holds a badge or has a pending request (code CONFLICT).")})
     public ApiResponse<AdminVerificationRequestResponse> grant(
             Authentication authentication, @Valid @RequestBody GrantVerificationRequest request) {
         return ApiResponse.success(verificationService.grant(authentication.getName(), request),

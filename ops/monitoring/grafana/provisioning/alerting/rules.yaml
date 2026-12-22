@@ -1,0 +1,268 @@
+# CT-038 alert rules. Every rule has the same shape: each rule queries Prometheus (A) and fires when A > 0 (C).
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: crowdtrace
+    folder: CrowdTrace
+    interval: 1m
+    rules:
+      - uid: ct-app-down
+        title: App down
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              expr: '1 - up{job="crowdtrace"}'
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+              refId: C
+        noDataState: Alerting
+        execErrState: Error
+        for: 2m
+        labels:
+          failure: app
+        annotations:
+          summary: 'Prometheus cannot scrape the app. The app or the server is down, or the scrape token is wrong.'
+      - uid: ct-db-down
+        title: Database down
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              expr: '1 - crowdtrace_dependency_up{dependency="db"}'
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        labels:
+          failure: dependency
+        annotations:
+          summary: 'The app cannot reach PostgreSQL. Dependency failure, not an app bug.'
+      - uid: ct-s3-down
+        title: S3 down
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              expr: '1 - crowdtrace_dependency_up{dependency="s3"}'
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        labels:
+          failure: dependency
+        annotations:
+          summary: 'The case-file bucket does not answer. Uploads and photo links fail; search still works.'
+      - uid: ct-email-failing
+        title: Email failing
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              expr: 'increase(crowdtrace_email_sends_total{outcome="failed"}[15m]) > 0'
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          failure: dependency
+        annotations:
+          summary: 'Resend rejected or did not answer email sends in the last 15 minutes. This alert also goes to Healthchecks.io, since this email may not arrive.'
+      - uid: ct-server-errors
+        title: Server errors
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              expr: '(sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) / sum(rate(http_server_requests_seconds_count[5m])) > 0.05) and on() (sum(increase(http_server_requests_seconds_count[5m])) >= 20)'
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        labels:
+          failure: app
+        annotations:
+          summary: 'More than 5% of requests failed with a 5xx over 5 minutes. If no dependency alert is firing, it is an app failure.'
+      - uid: ct-notifications-exhausted
+        title: Notifications exhausted
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              expr: 'notification_deliveries_exhausted > 0'
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          failure: app
+        annotations:
+          summary: 'Notification or email deliveries failed every retry. See the runbook to inspect and replay them.'
+      - uid: ct-retention-failed
+        title: Retention failed
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              expr: '(retention_last_run_failed == 1) and on() (crowdtrace_retention_mode{mode="DELETE"} == 1)'
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          failure: app
+        annotations:
+          summary: 'The latest retention deletion run failed. Failed items are retried by the next run; see the retention recovery runbook.'
+      - uid: ct-retention-stale
+        title: Retention stale
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              expr: '(time() - retention_last_run_success_timestamp > 26 * 3600) and on() (crowdtrace_retention_mode{mode="DELETE"} == 1)'
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 26h
+        labels:
+          failure: app
+        annotations:
+          summary: 'Retention is set to DELETE but has not completed successfully for over 26 hours.'
+      - uid: ct-monitoring-stale
+        title: Monitoring stale
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              expr: 'time() - crowdtrace_monitoring_sampled_at > 180'
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        labels:
+          failure: app
+        annotations:
+          summary: 'The app''s dependency sampler has not run for 3 minutes, so dependency alerts cannot be trusted.'
+      - uid: ct-watchdog
+        title: Watchdog
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              expr: 'vector(1) > 0'
+              instant: true
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0]}
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          failure: monitoring
+        annotations:
+          summary: 'Always firing. Sent to Healthchecks.io every 5 minutes; if it stops, Grafana or the server is down.'

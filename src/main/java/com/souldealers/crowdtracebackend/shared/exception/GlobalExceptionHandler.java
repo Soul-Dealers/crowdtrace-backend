@@ -27,6 +27,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -235,6 +237,36 @@ public class GlobalExceptionHandler {
                 UNAUTHORIZED_MSG,
                 "FORBIDDEN",
                 request);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ProblemDetail> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException exception,
+            HttpServletRequest request) {
+        // The exception's headers (Allow, or Accept and Accept-Patch) tell the client what would work.
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .headers(exception.getHeaders())
+                .body(problem(
+                        HttpStatus.METHOD_NOT_ALLOWED,
+                        "Method not allowed",
+                        exception.getMessage(),
+                        "METHOD_NOT_ALLOWED",
+                        request));
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ProblemDetail> handleMediaTypeNotSupported(
+            HttpMediaTypeNotSupportedException exception,
+            HttpServletRequest request) {
+        // The exception's headers (Allow, or Accept and Accept-Patch) tell the client what would work.
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .headers(exception.getHeaders())
+                .body(problem(
+                        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                        "Unsupported media type",
+                        exception.getMessage(),
+                        "UNSUPPORTED_MEDIA_TYPE",
+                        request));
     }
 
     @ExceptionHandler(Exception.class)

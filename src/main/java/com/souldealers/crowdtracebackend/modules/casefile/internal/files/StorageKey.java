@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 
 /** Server-generated object key. Never built from client input; toString is redacted. */
 public record StorageKey(String value) {
-    private static final Pattern FORMAT = Pattern.compile("^(reports|photos)/[0-9a-f-]{36}$");
+    private static final Pattern FORMAT = Pattern.compile("^(reports|photos|sightings)/[0-9a-f-]{36}$");
     private static final int MAX_LENGTH = 512;
 
     public StorageKey {

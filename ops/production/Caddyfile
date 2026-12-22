@@ -1,0 +1,9 @@
+# Only the public API leaves the server; actuator, docs and anything else answer 404 from outside.
+{$API_DOMAIN} {
+	handle /api/* {
+		reverse_proxy app:8080
+	}
+	handle {
+		respond 404
+	}
+}

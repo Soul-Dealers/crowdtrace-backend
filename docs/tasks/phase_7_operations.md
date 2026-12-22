@@ -32,6 +32,10 @@ controlled pilot and public launch.
 - **Acceptance criteria:** Admin views apply least privilege; sensitive details are never returned to
   non-admins; evidence access is signed/audited; correction/takedown actions require explicit permissions.
 - **Tests:** Admin endpoint authorization, audit search, evidence access, and support-action tests.
+- **Delivery:** per `docs/superpowers/specs/2026-12-04-ct035-admin-cases-audit-design.md`. Review, sensitive
+  detail, evidence links, reported comments and takedown/restore already existed (CT-017 to CT-034); this adds the
+  all-cases table, audit search and their pages. "Correction" is not an in-app edit: a wrong published case is
+  taken down and resubmitted (decided 2026-12-04).
 
 ### CT-036 — Implement privacy-safe aggregate analytics
 
@@ -52,6 +56,11 @@ controlled pilot and public launch.
 - **Acceptance criteria:** Generated OpenAPI matches implemented behavior; public/admin-only fields are
   documented; frontend can generate or consume a stable client contract; breaking changes are reviewed.
 - **Tests:** OpenAPI validation and contract smoke tests for representative public/private endpoints.
+- **Delivery:** `docs/api/openapi.json` is a committed snapshot of the generated contract (`OpenApiSnapshotTest`),
+  every MockMvc response in the suite is validated against it (`OpenApiContractCheck`), `OpenApiRulesTest` pins the
+  conventions, and the `API contract` CI check fails unapproved breaking changes (label `api-breaking-approved`).
+  `docs/api/frontend-integration.md` is the integration guide; `docs/api/` is published to GitHub Pages with a
+  Scalar reference and `llms.txt` (`.github/workflows/api-docs.yml`).
 
 ### CT-038 — Add production observability, dependency health, and operational runbooks
 
@@ -62,6 +71,11 @@ controlled pilot and public launch.
 - **Acceptance criteria:** Operators can distinguish dependency failure from application failure; no secrets
   or unnecessary personal data appear in logs; runbooks cover launch, rollback, incident, and retention recovery.
 - **Tests:** Health degradation, redacted-log, failed-provider, and runbook smoke-check verification.
+- **Delivery:** part 1 (metrics, dependency health, alerts, monitoring stack, redacted-log and monitoring smoke
+  tests) per `docs/superpowers/specs/2026-12-03-ct038-observability-design.md`; part 2 adds the runbooks
+  (launch, rollback, incident, retention recovery, moderator, environment, UptimeRobot and Healthchecks.io setup)
+  and their smoke check (`docs/superpowers/specs/2026-12-03-ct038-runbooks-design.md`): `ops/production/`,
+  `docs/runbooks/`, `ops/production/smoke.sh`.
 
 ### CT-039 — Execute security, privacy, performance, failure-path, and release verification
 

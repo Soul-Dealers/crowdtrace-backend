@@ -22,7 +22,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/verification-requests")
-@Tag(name = "Identity", description = "Verification request endpoints")
+@Tag(name = "Identity")
 @SecurityRequirement(name = "bearerAuth")
 public class VerificationRequestController {
     private final VerificationService verificationService;
@@ -32,8 +32,9 @@ public class VerificationRequestController {
     @RequiresRegisteredUser
     @Operation(summary = "Submit verification request", tags = "Identity",
             description = "Submits private evidence for administrator review.",
-            responses = @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201",
-                    content = @Content(schema = @Schema(ref = "#/components/schemas/VerificationRequestResponse"))))
+            responses = {@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/VerificationRequestApiResponse"))),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The caller already holds a badge or has a pending request (code CONFLICT).")})
     public ApiResponse<VerificationRequestResponse> submit(
             Authentication authentication, @Valid @RequestBody SubmitVerificationRequest request) {
         return ApiResponse.success(verificationService.submit(authentication.getName(), request),
@@ -43,6 +44,8 @@ public class VerificationRequestController {
     @GetMapping("/me")
     @RequiresRegisteredUser
     @Operation(summary = "List own verification requests", tags = "Identity",
+            description = "The caller's verification requests with their decisions, newest first. Not paged: a "
+                    + "user holds at most one pending request or badge at a time.",
             responses = @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
                     content = @Content(schema = @Schema(ref = "#/components/schemas/VerificationRequestListResponse"))))
     public ApiResponse<List<VerificationRequestResponse>> getOwnRequests(Authentication authentication) {

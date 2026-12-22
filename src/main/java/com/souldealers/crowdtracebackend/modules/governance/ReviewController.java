@@ -36,7 +36,7 @@ import java.time.LocalDateTime;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/admin/review/cases")
-@Tag(name = "Administration", description = "Moderator review queue and decisions")
+@Tag(name = "Administration")
 @SecurityRequirement(name = "bearerAuth")
 public class ReviewController {
     private static final String ERRORS = "Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or "
@@ -81,10 +81,12 @@ public class ReviewController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Moderator role required", content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Unknown case", content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))})
     @Operation(summary = "Open a case for review", description = "Case, version, evidence metadata, duplicate "
-            + "matches and review history in one snapshot. Send caseDetails.version as expectedCaseVersion. "
+            + "matches and review history in one snapshot. Each read is recorded in the audit log. Send "
+            + "caseDetails.version as expectedCaseVersion. "
             + ERRORS)
-    public ApiResponse<ReviewCaseDetailResponse> detail(@PathVariable Long id) {
-        return ApiResponse.success(reviewService.getCaseDetail(id), "Review case retrieved successfully");
+    public ApiResponse<ReviewCaseDetailResponse> detail(Authentication authentication, @PathVariable Long id) {
+        return ApiResponse.success(reviewService.getCaseDetail(authentication.getName(), id),
+                "Review case retrieved successfully");
     }
 
     @GetMapping("/{id}/files/{fileId}/url")
@@ -96,11 +98,12 @@ public class ReviewController {
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Unknown case, or the file is not attached to it", content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM))),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "503", description = "File storage cannot issue download links", content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))})
     @Operation(summary = "Get a download link for case evidence", description = "Returns a signed URL for any live "
-            + "file attached to the case, valid for one minute. Private reports download as attachments. Each "
+            + "file attached to the case, valid for one minute. Private reports download as attachments unless "
+            + "inline=true, which signs the link for in-app preview. Each "
             + "link issued is recorded in the audit log. Responses are not cacheable.")
     public ResponseEntity<ApiResponse<SignedFileUrl>> fileUrl(Authentication authentication, @PathVariable Long id,
-            @PathVariable Long fileId) {
-        SignedFileUrl url = fileAccess.reviewerFileUrl(authentication.getName(), id, fileId);
+            @PathVariable Long fileId, @RequestParam(defaultValue = "false") boolean inline) {
+        SignedFileUrl url = fileAccess.reviewerFileUrl(authentication.getName(), id, fileId, inline);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(ApiResponse.success(url, "Download link issued"));
     }

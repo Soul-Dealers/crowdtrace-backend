@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/admin/cases/{id}")
 @RequiredArgsConstructor
-@Tag(name = "Administration", description = "Moderator and admin case lifecycle")
+@Tag(name = "Administration")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminCaseLifecycleController {
     private static final String PROBLEM = "#/components/schemas/ProblemDetail";

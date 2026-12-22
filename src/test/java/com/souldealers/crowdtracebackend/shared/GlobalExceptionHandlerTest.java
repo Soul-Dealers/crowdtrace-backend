@@ -2,7 +2,9 @@ package com.souldealers.crowdtracebackend.shared;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -18,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -143,6 +146,38 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.errors.name[0]").value("name is required"));
+    }
+
+    @Test
+    void shouldRenderWrongMethodAsMethodNotAllowed() throws Exception {
+        mockMvc.perform(get("/validation").accept(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"));
+        Assertions.assertThat(logAppender.list).isEmpty();
+    }
+
+    @Test
+    void shouldRenderWrongContentTypeAsUnsupportedMediaType() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/validation")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON)
+                        .content("name=x"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("UNSUPPORTED_MEDIA_TYPE"))
+                .andExpect(header().string(HttpHeaders.ACCEPT, containsString("application/json")));
+        Assertions.assertThat(logAppender.list).isEmpty();
+    }
+
+    @Test
+    void shouldRenderWrongMethodAsMethodNotAllowedWithAllowHeader() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.delete("/validation")
+                        .accept(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("METHOD_NOT_ALLOWED"))
+                .andExpect(header().string(HttpHeaders.ALLOW, containsString("POST")));
     }
 
     @Test

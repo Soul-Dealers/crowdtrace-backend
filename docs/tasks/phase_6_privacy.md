@@ -46,9 +46,10 @@ after the defined retention window.
 ### CT-033 — Add retention dry-run, audit, metrics, retry, and alerting
 
 - **Labels:** `epic:privacy`, `type:infra`, `type:test`, `priority:p0`
-- **Depends on:** CT-032, CT-038
+- **Depends on:** CT-032
 - **Issue:** Schedule retention cleanup, add dry-run mode, execution identity, scanned/cleaned/skipped/
-  failed metrics, retries, and alerts for failed jobs.
+  failed metrics, retries, and failure signals (ERROR log and a cluster-wide failed-run gauge). Routing those
+  signals to an alert channel is CT-038, which depends on this task.
 - **Acceptance criteria:** Operators can preview changes without deleting; failed items retry safely;
   each execution is traceable; metrics and alerts distinguish skipped, completed, and failed work.
 - **Tests:** Scheduler, dry-run, retry, metrics, alert, and recovery integration tests.

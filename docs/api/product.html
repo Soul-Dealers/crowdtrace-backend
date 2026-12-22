@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CrowdTrace: product specification</title>
+  <link rel="alternate" type="text/markdown" href="product-spec.md" title="This specification as Markdown">
+  <style>
+    body { font: 16px/1.6 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #1b1f24; }
+    nav { margin-bottom: 1.5rem; font-size: .9rem; }
+    nav a { margin-right: 1rem; }
+    code { background: #f1f3f5; padding: .1em .3em; border-radius: 3px; font-size: .9em; }
+    pre { background: #f1f3f5; padding: 1rem; overflow-x: auto; border-radius: 4px; }
+    pre code { background: none; padding: 0; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border: 1px solid #d0d7de; padding: .4rem .6rem; text-align: left; vertical-align: top; }
+    th { background: #f6f8fa; }
+    .note { background: #fff8c5; border: 1px solid #d4a72c; padding: .5rem .8rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <nav><a href="./">API reference</a><a href="guide.html">Integration guide</a><a href="product-spec.md">Markdown</a><a href="openapi.json">openapi.json</a><a href="llms.txt">llms.txt</a></nav>
+  <p class="note">The product intent. Where it and the API reference differ, the API reference describes what is built.</p>
+  <main id="guide"><p>Loading the specification… If it doesn't appear, read <a href="product-spec.md">the Markdown</a>.</p></main>
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js"
+          integrity="sha384-q0Ed2cIgG59L08dbSZaVh5GSCi24H034ZHkNOQP6BLSNbmwkJR1wgtdzhmCWOcQy"
+          crossorigin="anonymous"></script>
+  <script>
+    // The Markdown is this site's own file, published from the repository, so it is rendered as is.
+    fetch('product-spec.md')
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(md => { document.getElementById('guide').innerHTML = marked.parse(md); })
+      .catch(() => {});
+  </script>
+</body>
+</html>

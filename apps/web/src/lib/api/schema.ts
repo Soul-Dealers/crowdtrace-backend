@@ -15,35 +15,7 @@ export interface paths {
      * Liveness probe
      * @description Returns the current liveness status.
      */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Health status */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['HealthResponse'];
-          };
-        };
-        /** @description Problem details */
-        default: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['ProblemDetail'];
-          };
-        };
-      };
-    };
+    get: operations['liveness'];
     put?: never;
     post?: never;
     delete?: never;
@@ -63,35 +35,147 @@ export interface paths {
      * Readiness probe
      * @description Returns the current readiness status, including database health.
      */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Health status */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['HealthResponse'];
-          };
-        };
-        /** @description Problem details */
-        default: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['ProblemDetail'];
-          };
-        };
-      };
+    get: operations['readiness'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/public/cases': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
+    /**
+     * List public cases
+     * @description Returns approved public case summaries ordered by approval time descending, then case id descending; client sort parameters are ignored. Name searches call Java String.trim() (removing leading and trailing characters at or below U+0020) and perform a case-insensitive literal substring match; names must contain 3–100 UTF-16 code units after trimming. Status values may be repeated to form a union; an explicitly empty status value is invalid, while an omitted status filter includes all outcomes. Date filters are inclusive calendar dates in UTC, and all dates must be between 0001-01-01 and 9999-12-31. Results use a forward-only opaque cursor; repeat the same filters with nextCursor to continue. New approvals ahead of the cursor do not shift later results, while filter changes start a different search.
+     */
+    get: operations['list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/public/cases/{caseId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get public case
+     * @description Returns an approved case's public fields.
+     */
+    get: operations['get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/public/cases/{caseId}/comments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List case comments
+     * @description Returns an approved case's top-level comments, or one comment's direct replies when parentCommentId is set, newest first, under each author's display name and badge only. A comment a moderator removed keeps its place with removed=true, and one its author deleted keeps its place with deleted=true; neither has an author or body, and their replies stay readable. Use nextCursor to load older ones.
+     */
+    get: operations['list_3'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/public/cases/{caseId}/comments/count': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Count case comments
+     * @description Returns how many top-level comments an approved case's thread shows, author-deleted and removed comments included as placeholders.
+     */
+    get: operations['count'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/public/cases/{caseId}/photos/{fileId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a public case photo
+     * @description Redirects to the photo. Only photos of approved cases are served; location, time and device metadata were removed at upload. Use this path as the image source; the redirect itself is not cacheable.
+     */
+    get: operations['photo'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/public/cases/{caseId}/sightings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Credible sightings of a case
+     * @description Counts of credible sightings for each of the last 14 days ending today (Africa/Accra), zeros included, and up to 10 recent credible sightings from the same 14 days, newest seen date first. publicArea is null when the family hides areas. A case that is no longer missing shows zeros and no list. Never includes who sent a sighting or what they wrote.
+     */
+    get: operations['publicSightings'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/public/home': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the home page cases
+     * @description Approved cases for the home page, in four sections with no case in more than one. featured: up to 4 cases a Super Admin featured, newest first. recentlyMissing: 6 open cases by last-seen date descending, then approval time, then id. stillMissing: up to 6 open cases from today's rotation (UTC), picked once a day by longest time since their last rotation, never-rotated first; cases that stop being open drop out until the next day. recentlyFoundSafe: 4 found-safe cases, most recently resolved first. openCount and foundSafeCount are exact counts of approved missing and found-safe cases.
+     */
+    get: operations['home'];
     put?: never;
     post?: never;
     delete?: never;
@@ -144,464 +228,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/user/cases/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get a reporter case
-     * @description Returns the authenticated reporter's case detail and current case version.
-     */
-    get: operations['getOwnCase'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/user/cases/{id}/status': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /**
-     * Change a case outcome
-     * @description Changes the outcome of an approved case. The reporter may resolve a missing case; moderator corrections require the admin endpoint.
-     */
-    patch: operations['updateStatus'];
-    trace?: never;
-  };
-  '/api/user/cases/{id}/closing-statement': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /**
-     * Set a closing statement
-     * @description Sets or replaces the stripped public statement for a resolved approved case.
-     */
-    put: operations['setClosingStatement'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/cases/{id}/status': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /**
-     * Correct a case outcome
-     * @description Moderator or Super Admin can correct any outcome of an approved case.
-     */
-    patch: operations['updateStatus_1'];
-    trace?: never;
-  };
-  '/api/v1/admin/cases/{id}/closing-statement': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /**
-     * Set a closing statement
-     * @description Sets or replaces the stripped public statement for a resolved approved case.
-     */
-    put: operations['setClosingStatement_1'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/cases/{id}/takedown': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Take down an approved case
-     * @description Hides an approved case while preserving its outcome and lifecycle data.
-     */
-    post: operations['takeDown'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/cases/{id}/restore': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Restore a taken-down case
-     * @description Restores a taken-down case without changing its outcome or takedown details.
-     */
-    post: operations['restore'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/public/cases': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List public cases
-     * @description Returns approved public case summaries ordered by approval time descending, then case id descending; client sort parameters are ignored. Name searches call Java String.trim() (removing leading and trailing characters at or below U+0020) and perform a case-insensitive literal substring match; names must contain 3–100 UTF-16 code units after trimming. Status values may be repeated to form a union; an explicitly empty status value is invalid, while an omitted status filter includes all outcomes. Date filters are inclusive calendar dates in UTC, and all dates must be between 0001-01-01 and 9999-12-31. Results use a forward-only opaque cursor; repeat the same filters with nextCursor to continue. New approvals ahead of the cursor do not shift later results, while filter changes start a different search.
-     */
-    get: operations['list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/public/cases/{caseId}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get public case
-     * @description Returns an approved case's public fields.
-     */
-    get: operations['get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/verification-requests': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Submit verification request
-     * @description Submits private evidence for administrator review.
-     */
-    post: operations['submit_1'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/auth/verify-otp': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['verifyOtp'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/auth/signup': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Register
-     * @description Creates a pending account and sends an email verification OTP.
-     */
-    post: operations['signUpUser'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/auth/reset-password': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** reset password with email code and new password */
-    post: operations['resetPassword'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/auth/resend-otp': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** request for otp resend */
-    post: operations['resendOtp'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/auth/request-password-reset': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** request to reset password */
-    post: operations['requestPasswordReset'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/auth/logout': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Logout
-     * @description Revokes the presented access token for the remainder of its lifetime.
-     */
-    post: operations['logout'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/auth/login': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Login
-     * @description Exchanges credentials for a short-lived access token
-     */
-    post: operations['login'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/verification-requests/{id}/revoke': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Revoke verification badge */
-    post: operations['revoke'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/verification-requests/{id}/reject': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Reject verification request */
-    post: operations['reject'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/verification-requests/{id}/approve': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Approve verification request */
-    post: operations['approve'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/verification-grants': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Grant verification badge
-     * @description Grants a badge directly. The badge holder can read the submitted justification; internal reasoning belongs in reviewNotes.
-     */
-    post: operations['grant'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/review/cases/{id}/reject': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Reject a case
-     * @description Keeps the case private; notes are required and admin-only. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
-     */
-    post: operations['reject_1'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/review/cases/{id}/approve': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Approve a case
-     * @description Publishes the case's public projection. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
-     */
-    post: operations['approve_1'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/user/cases/{id}/photos': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Add photos to a case
-     * @description Adds owned, unattached photo uploads to an approved reporter-owned case. The expected case version is checked under the case lock.
-     */
-    post: operations['addPhotos'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/user/cases/{caseId}/comments': {
     parameters: {
       query?: never;
@@ -616,199 +242,6 @@ export interface paths {
      * @description Posts a comment to an approved case's discussion under the caller's display name, as a reply when parentCommentId is set. Requires a registered user. The body is trimmed and must be 1–2000 characters.
      */
     post: operations['create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/auth/profile-settings': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch: operations['updateProfile'];
-    trace?: never;
-  };
-  '/api/v1/verification-requests/me': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List own verification requests */
-    get: operations['getOwnRequests'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/auth/users': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List users
-     * @description Returns the current paginated user projection. Requires a Super Admin JWT.
-     */
-    get: operations['getUsers'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/auth/me': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Current user
-     * @description Returns the authenticated user's own profile. Never exposes credentials.
-     */
-    get: operations['getCurrentUser'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/verification-requests': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List verification requests by status
-     * @description Defaults to PENDING. Use status=APPROVED to find badges a Super Admin can revoke.
-     */
-    get: operations['getQueue'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/review/cases': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List the review queue
-     * @description Pending cases, minors first, then oldest submission. Offset pages can shift when cases are decided between requests. Dates are ISO date-times in UTC, window [submittedFrom, submittedTo). Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
-     */
-    get: operations['queue'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/review/cases/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Open a case for review
-     * @description Case, version, evidence metadata, duplicate matches and review history in one snapshot. Send caseDetails.version as expectedCaseVersion. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
-     */
-    get: operations['detail'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/admin/review/cases/{id}/files/{fileId}/url': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get a download link for case evidence
-     * @description Returns a signed URL for any live file attached to the case, valid for one minute. Private reports download as attachments. Each link issued is recorded in the audit log. Responses are not cacheable.
-     */
-    get: operations['fileUrl'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/public/cases/{caseId}/photos/{fileId}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get a public case photo
-     * @description Redirects to the photo. Only photos of approved cases are served; location, time and device metadata were removed at upload. Use this path as the image source; the redirect itself is not cacheable.
-     */
-    get: operations['photo'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/public/cases/{caseId}/comments': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List case comments
-     * @description Returns an approved case's top-level comments, or one comment's direct replies when parentCommentId is set, newest first, under each author's display name and badge only. Removed comments are never returned. A comment its author deleted keeps its place with deleted=true and no author or body, so its replies stay readable. Use nextCursor to load older ones.
-     */
-    get: operations['list_1'];
-    put?: never;
-    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -835,214 +268,1610 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/user/cases/{caseId}/follow': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Follow state
+     * @description Whether the caller follows the case.
+     */
+    get: operations['followState'];
+    put?: never;
+    /**
+     * Follow a case
+     * @description Follows an approved case. Following again changes nothing.
+     */
+    post: operations['follow'];
+    /**
+     * Unfollow a case
+     * @description Stops following a case, even one no longer public. Unfollowing a case the caller does not follow is harmless.
+     */
+    delete: operations['unfollow'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{caseId}/sighting-settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read the sighting settings
+     * @description Whether the public case hides where credible sightings were. Readable after the case is resolved.
+     */
+    get: operations['readSettings_1'];
+    /**
+     * Hide or show sighting areas publicly
+     * @description With areasHidden true the public case shows that credible sightings exist but not where. Audited.
+     */
+    put: operations['settings_1'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{caseId}/sightings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the sightings of the caller's case
+     * @description Every sighting sent to the case with its details, photo ids and verdict, unchecked first and then newest. Readable after the case is resolved. Never includes who sent it.
+     */
+    get: operations['forFamily'];
+    put?: never;
+    /**
+     * Send a private sighting
+     * @description Sends the family of an approved, still-missing case a private sighting: when and where the caller saw the person, what they saw, and up to 3 photos uploaded beforehand with purpose SIGHTING_PHOTO. Area and details are trimmed and must be 1-80 and 1-1000 characters. seenOn must fall between the date last seen and today (Africa/Accra). Limited to 10 per hour; a rejected request does not count.
+     */
+    post: operations['submit_2'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{caseId}/sightings/mine': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List own sightings of a case
+     * @description The caller's own sightings of the case, newest first. The state is RECEIVED until the family or a moderator has checked it, then CHECKED; the verdict itself is never shown to the sender.
+     */
+    get: operations['mine'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{caseId}/sightings/{sightingId}/photos/{fileId}/url': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a link to a sighting photo
+     * @description Returns a signed inline link to a photo of that sighting, valid for one minute. Sighting photos are private and never served on the public photo path. Responses are not cacheable.
+     */
+    get: operations['photoUrl_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{caseId}/sightings/{sightingId}/verdict': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Mark a sighting
+     * @description Marks a sighting CREDIBLE or NOT_CREDIBLE. CREDIBLE needs a publicArea of 1-60 characters, the only place shown publicly; NOT_CREDIBLE drops it. The latest mark wins and every mark is audited. A sighting never goes back to UNCHECKED.
+     */
+    put: operations['mark_1'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a reporter case
+     * @description Returns the authenticated reporter's case detail and current case version.
+     */
+    get: operations['getOwnCase'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{id}/closing-statement': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set a closing statement
+     * @description Sets or replaces the stripped public statement for a resolved approved case.
+     */
+    put: operations['setClosingStatement'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{id}/photos': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add photos to a case
+     * @description Adds owned, unattached photo uploads to an approved reporter-owned case. The expected case version is checked under the case lock.
+     */
+    post: operations['addPhotos'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{id}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change a case outcome
+     * @description Changes the outcome of an approved case. The reporter may resolve a missing case; moderator corrections require the admin endpoint.
+     */
+    patch: operations['updateStatus'];
+    trace?: never;
+  };
+  '/api/user/comments/{commentId}/reports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Report a comment
+     * @description Reports another user's visible comment to moderators. Details are trimmed, at most 1000 characters, and required for OTHER. Reporting again while your report is open returns that report unchanged with 200. At most 10 reports per hour; refused attempts do not count.
+     */
+    post: operations['report'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/follows': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List followed cases
+     * @description Returns the caller's followed cases, most recently followed first. Cases that are no longer public are left out, so a page can be short or empty while hasNext is true; keep following nextCursor.
+     */
+    get: operations['listFollows'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List notifications
+     * @description Returns the caller's in-app notifications, newest first: new comments and status changes on cases they follow. Each holds ids only; load the case or comment for details.
+     */
+    get: operations['listNotifications'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/notifications/read-all': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mark all notifications read
+     * @description Marks every unread notification of the caller's read. Marking them again is harmless.
+     */
+    post: operations['markAllRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/notifications/unread-count': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Count unread notifications
+     * @description The caller's unread in-app notifications, for the bell badge. Cheap enough to poll.
+     */
+    get: operations['unreadCount'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/notifications/{notificationId}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mark a notification read
+     * @description Marks one of the caller's notifications read. Marking it again is harmless.
+     */
+    post: operations['markRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/audit-events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search the audit log, newest first
+     * @description Filters combine with AND; action and actorRole repeat. actor is an email (case-insensitive) or SYSTEM. caseId returns a case's whole history: events on the case and on its files. from is inclusive, to exclusive (UTC). targetId needs targetType. Pass nextCursor back as cursor with the same filters; size is 1 to 100.
+     */
+    get: operations['search'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/audit-events/actions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Every action the audit log can record, for the action filter
+     * @description Super Admin only. The action codes (for example CASE.APPROVED), sorted. New codes are added as features ship.
+     */
+    get: operations['actions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List all cases with filters, keyset-paged
+     * @description Filters combine with AND; multi-valued filters repeat the parameter. Timestamp ranges include From and exclude To (UTC); last-seen dates include both ends. Sorting by a date that can be empty (PUBLISHED, RESOLVED, CLOSED) lists only cases with that date. q is a case id when all digits, otherwise a name fragment of at least 3 characters. reporterEmail is Super Admin only. Pass nextCursor back as cursor with the same sort and direction; size is 1 to 100.
+     */
+    get: operations['list_2'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{caseId}/sighting-settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Read the sighting settings
+     * @description Whether the public case hides where credible sightings were. Readable after the case is resolved.
+     */
+    get: operations['readSettings'];
+    /**
+     * Hide or show sighting areas publicly
+     * @description With areasHidden true the public case shows that credible sightings exist but not where. Audited.
+     */
+    put: operations['settings'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{caseId}/sightings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the sightings of a case
+     * @description Every sighting of the case, unchecked first and then newest. Readable after the case is resolved.
+     */
+    get: operations['forCase'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{caseId}/sightings/{sightingId}/photos/{fileId}/url': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a link to a sighting photo
+     * @description Returns a signed inline link to a photo of that sighting, valid for one minute. Each link issued is audited. Responses are not cacheable.
+     */
+    get: operations['photoUrl'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{caseId}/sightings/{sightingId}/verdict': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Mark a sighting as a moderator
+     * @description Same rules as the family's mark. The latest mark wins and is audited; changing a verdict the family set tells them.
+     */
+    put: operations['mark'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{id}/closing-statement': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set a closing statement
+     * @description Sets or replaces the stripped public statement for a resolved approved case.
+     */
+    put: operations['setClosingStatement_1'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{id}/feature': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Feature a case on the home page
+     * @description Features an approved missing case for 7 days, or renews its feature for 7 days from now. At most 4 cases are featured at once; renewing is allowed when all slots are full and keeps the case's place. The reason (1–200 characters) is internal and never shown publicly. A feature ends early when the case is unfeatured, resolved or taken down; reopening or restoring the case does not bring it back.
+     */
+    put: operations['feature'];
+    post?: never;
+    /**
+     * Unfeature a case
+     * @description Ends the case's home page feature now.
+     */
+    delete: operations['unfeature'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{id}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restore a taken-down case
+     * @description Restores a taken-down case without changing its outcome or takedown details.
+     */
+    post: operations['restore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{id}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Correct a case outcome
+     * @description Moderator or Super Admin can correct any outcome of an approved case.
+     */
+    patch: operations['updateStatus_1'];
+    trace?: never;
+  };
+  '/api/v1/admin/cases/{id}/takedown': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Take down an approved case
+     * @description Hides an approved case while preserving its outcome and lifecycle data.
+     */
+    post: operations['takeDown'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/moderation/comments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List reported comments
+     * @description One row per comment with open reports, oldest open report first. Includes comments on cases that are no longer public.
+     */
+    get: operations['queue_2'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/moderation/comments/{commentId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Open a reported comment
+     * @description The comment's stored text (kept after removal), its case, and every report on it, oldest first.
+     */
+    get: operations['detail_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/moderation/comments/{commentId}/keep': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Keep a reported comment
+     * @description Leaves the comment up and resolves every open report on it as DISMISSED. Notes are optional, trimmed, at most 2000 characters. Reporters are not told.
+     */
+    post: operations['keep'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/moderation/comments/{commentId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remove a reported comment
+     * @description Hides the comment's text and author from the public thread (its replies stay), resolves every open report on it as REMOVED with these notes, and tells each reporter. Notes are trimmed, 1–2000 characters.
+     */
+    post: operations['remove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/retention/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preview what the next retention run would clean
+     * @description Cases whose sensitive data is due for deletion now, with the reason, the date the window started, whether sensitive details exist and how many live report files they have. A snapshot: a later run uses later cutoffs and skips cases reopened or restored in between. mode is the configured crowdtrace.retention.mode.
+     */
+    get: operations['preview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/review/cases': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the review queue
+     * @description Pending cases, minors first, then oldest submission. Offset pages can shift when cases are decided between requests. Dates are ISO date-times in UTC, window [submittedFrom, submittedTo). Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
+     */
+    get: operations['queue_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/review/cases/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Open a case for review
+     * @description Case, version, evidence metadata, duplicate matches and review history in one snapshot. Each read is recorded in the audit log. Send caseDetails.version as expectedCaseVersion. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
+     */
+    get: operations['detail'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/review/cases/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Approve a case
+     * @description Publishes the case's public projection. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
+     */
+    post: operations['approve_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/review/cases/{id}/files/{fileId}/url': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a download link for case evidence
+     * @description Returns a signed URL for any live file attached to the case, valid for one minute. Private reports download as attachments unless inline=true, which signs the link for in-app preview. Each link issued is recorded in the audit log. Responses are not cacheable.
+     */
+    get: operations['fileUrl'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/review/cases/{id}/reject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reject a case
+     * @description Keeps the case private; notes are required and admin-only. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
+     */
+    post: operations['reject_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/sightings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List unchecked sightings
+     * @description Unchecked sightings of cases that are still missing, oldest first. Pass nextCursor back as cursor; size is 1 to 50. Never names who sent it.
+     */
+    get: operations['queue'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List users, newest first
+     * @description Keyset-paged. q is a case-insensitive prefix of the email or display name. Pass nextCursor back as cursor with the same filters. size is 1 to 50.
+     */
+    get: operations['list_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{id}/deactivate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Deactivate a user
+     * @description Signs them out everywhere. 403 on yourself or a Super Admin; 409 if already deactivated.
+     */
+    post: operations['deactivate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{id}/role': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Change a user's role between REGISTERED_USER and MODERATOR
+     * @description 403 on yourself or a Super Admin; 400 for SUPER_ADMIN; 409 if unchanged or not ACTIVE.
+     */
+    post: operations['changeRole'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/verification-grants': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Grant verification badge
+     * @description Grants a badge directly. The badge holder can read the submitted justification; internal reasoning belongs in reviewNotes.
+     */
+    post: operations['grant'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/verification-requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List verification requests by status
+     * @description Defaults to PENDING. Use status=APPROVED to find badges a Super Admin can revoke.
+     */
+    get: operations['getQueue'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/verification-requests/{id}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Approve verification request
+     * @description Approves a PENDING request and grants its badge. The optional body carries internal reviewNotes (at most 2000 characters).
+     */
+    post: operations['approve'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/verification-requests/{id}/reject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reject verification request
+     * @description Rejects a PENDING request. The optional body carries internal reviewNotes (at most 2000 characters).
+     */
+    post: operations['reject'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/verification-requests/{id}/revoke': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revoke verification badge
+     * @description Super Admin only. Revokes the badge an APPROVED request granted. The optional body carries the revocation notes (at most 2000 characters).
+     */
+    post: operations['revoke'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Login
+     * @description Exchanges credentials for a short-lived access token
+     */
+    post: operations['login'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Logout
+     * @description Revokes the presented access token for the remainder of its lifetime.
+     */
+    post: operations['logout'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Current user
+     * @description Returns the authenticated user's own profile. Never exposes credentials.
+     */
+    get: operations['getCurrentUser'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/profile-settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update own profile
+     * @description Changes the caller's display name (1 to 255 characters). Email, role and password are not changed here.
+     */
+    patch: operations['updateProfile'];
+    trace?: never;
+  };
+  '/api/v1/auth/request-password-reset': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Request a password reset code
+     * @description Emails a 6-digit reset code. Always returns the same message, whether or not the email has an account.
+     */
+    post: operations['requestPasswordReset'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/resend-otp': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Resend a one-time code
+     * @description Emails a new 6-digit code for type create (email verification, the default) or reset (password reset). Always returns the same message, whether or not the email has an account.
+     */
+    post: operations['resendOtp'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/reset-password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reset password
+     * @description Sets a new password (at least 8 characters) using the emailed reset code. A wrong, used or expired code is a 400. Signs the account out on every device.
+     */
+    post: operations['resetPassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/signup': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Register
+     * @description Creates a pending account and sends an email verification OTP.
+     */
+    post: operations['signUpUser'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/users': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List users
+     * @description Returns the current paginated user projection. Requires a Super Admin JWT.
+     */
+    get: operations['getUsers'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/verify-otp': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Verify email
+     * @description Activates a pending account with the 6-digit code emailed at sign-up. A wrong, used or expired code is a 400. Too many wrong codes for one email burn the outstanding code and return 429; request a new code with resend-otp.
+     */
+    post: operations['verifyOtp'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/verification-requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Submit verification request
+     * @description Submits private evidence for administrator review.
+     */
+    post: operations['submit_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/verification-requests/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List own verification requests
+     * @description The caller's verification requests with their decisions, newest first. Not paged: a user holds at most one pending request or badge at a time.
+     */
+    get: operations['getOwnRequests'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
-    /** @description RFC 9457 problem details returned for API errors. */
-    ProblemDetail: {
-      /** Format: uri */
-      type?: string;
-      title?: string;
+    AddCasePhotosRequest: {
+      /** Format: int64 */
+      expectedCaseVersion: number;
+      photoFileIds: number[];
+    };
+    AdminAuditEventCursorResponse: {
+      content: components['schemas']['AdminAuditEventResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
       /** Format: int32 */
-      status?: number;
-      detail?: string;
-      /** Format: uri */
-      instance?: string;
-      code?: string;
-      correlationId?: string;
-      errors?: Record<string, never>;
+      size: number;
+    };
+    /** @description Audit log cursor page */
+    AdminAuditEventListResponse: {
+      data: components['schemas']['AdminAuditEventCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    /** @description One audit event; actorEmail is null for the system actor */
+    AdminAuditEventResponse: {
+      action: string;
+      actorEmail: string | null;
+      /** Format: int64 */
+      actorId: number | null;
+      /** @enum {string} */
+      actorRole: 'REGISTERED_USER' | 'MODERATOR' | 'SUPER_ADMIN' | 'SYSTEM';
+      /** Format: int64 */
+      correctedBy: number | null;
+      correlationId: string | null;
+      /** Format: int64 */
+      id: number;
+      metadata: {
+        [key: string]: unknown;
+      };
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      occurredAt: string;
+      /** @description The target account's email, for USER targets only */
+      targetEmail: string | null;
+      /** Format: int64 */
+      targetId: number;
+      targetType: string;
+    };
+    AdminCaseCursorResponse: {
+      content: components['schemas']['AdminCaseListItem'][];
+      hasNext: boolean;
+      nextCursor: string | null;
+      /** Format: int32 */
+      size: number;
+    };
+    /** @description One admin case table row; carries no reporter identity or free-text details */
+    AdminCaseListItem: {
+      /** Format: int32 */
+      age: number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      approvedAt: string | null;
+      /** @enum {string|null} */
+      caseStatus: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED' | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      closedAt: string | null;
+      duplicateFlag: boolean;
+      fullName: string;
+      /** @enum {string} */
+      gender: 'MALE' | 'FEMALE' | 'UNKNOWN';
+      /** Format: int64 */
+      id: number;
+      /** Format: date */
+      lastSeenDate: string;
+      priorityMinor: boolean;
+      region: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      resolvedAt: string | null;
+      /** @enum {string} */
+      reviewStatus: 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'TAKEN_DOWN';
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      submittedAt: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      updatedAt: string;
+    };
+    /** @description Admin case table cursor page */
+    AdminCaseListResponse: {
+      data: components['schemas']['AdminCaseCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    AdminCaseSummaryResponse: {
+      /** Format: int32 */
+      age: number;
+      duplicateFlag: boolean;
+      fullName: string;
+      /** Format: int64 */
+      id: number;
+      priorityMinor: boolean;
+      region: string;
+      /** @enum {string} */
+      reviewStatus: 'SUBMITTED' | 'UNDER_REVIEW';
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      submittedAt: string;
+    };
+    /** @description The updated user */
+    AdminUserApiResponse: {
+      data: components['schemas']['AdminUserResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    AdminUserCursorResponse: {
+      content: components['schemas']['AdminUserResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
+      /** Format: int32 */
+      size: number;
+    };
+    /** @description Super Admin user cursor page */
+    AdminUserListResponse: {
+      data: components['schemas']['AdminUserCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    AdminUserResponse: {
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      displayName: string;
+      email: string;
+      /** Format: int64 */
+      id: number;
+      /** @enum {string} */
+      role: 'REGISTERED_USER' | 'MODERATOR' | 'SUPER_ADMIN';
+      /** @enum {string} */
+      status: 'PENDING_VERIFICATION' | 'ACTIVE' | 'SUSPENDED' | 'INACTIVE' | 'DEACTIVATED';
+    };
+    AdminVerificationDecisionResponse: {
+      data: components['schemas']['AdminVerificationRequestResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    AdminVerificationListResponse: {
+      data: components['schemas']['AdminVerificationPageResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    AdminVerificationPageResponse: {
+      content: components['schemas']['AdminVerificationRequestResponse'][];
+      last: boolean;
+      /** Format: int32 */
+      page: number;
+      /** Format: int32 */
+      size: number;
+      /** Format: int64 */
+      totalElements: number;
+      /** Format: int32 */
+      totalPages: number;
+    };
+    AdminVerificationRequestResponse: {
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      displayName: string;
+      evidenceReference: string;
+      /** Format: int64 */
+      id: number;
+      reviewNotes: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      reviewedAt: string | null;
+      revocationNotes: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      revokedAt: string | null;
+      status: string;
+      /** Format: int64 */
+      userId: number;
+      verificationType: string;
     };
     /** @description Standard successful CrowdTrace response envelope. */
     ApiResponse: {
-      success?: boolean;
-      message?: string;
       data?: components['schemas']['PagedResponse'];
-      errors?: Record<string, never>;
-    };
-    /** @description Page metadata and content returned by list endpoints. */
-    PagedResponse: {
-      content?: Record<string, never>[];
-      /** Format: int32 */
-      page?: number;
-      /** Format: int32 */
-      size?: number;
-      /** Format: int64 */
-      totalElements?: number;
-      /** Format: int32 */
-      totalPages?: number;
-      last?: boolean;
-    };
-    /** @description User projection returned by the current user listing endpoint. */
-    UserResponse: {
-      displayName?: string;
-      /** Format: uuid */
-      avatarSeed?: string;
-      /** Format: email */
-      email?: string;
-      role?: string;
-      accountStatus?: string;
-      /** Format: date-time */
-      createdAt?: string;
-      verified?: boolean;
-      badgeType?: string;
-    };
-    /** @description Single user profile */
-    UserApiResponse: {
+      errors?: Record<string, never> | null;
+      message?: string;
       success?: boolean;
-      message?: string;
-      data?: components['schemas']['UserResponse'];
-      errors?: Record<string, never>;
     };
-    /** @description Identity and short-lived bearer token returned by a successful login. */
-    LoginResponse: {
-      displayName: string;
-      /** Format: email */
-      email: string;
-      /** @enum {string} */
-      role: 'REGISTERED_USER' | 'MODERATOR' | 'SUPER_ADMIN';
-      /** @description JWT access token for the bearerAuth scheme. */
-      token: string;
-    };
-    /** @description Issued access token and identity */
-    LoginApiResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['LoginResponse'];
-      errors?: Record<string, never>;
-    };
-    GenericResponseMessage: {
-      message?: string;
-    };
-    /** @description Confirmation message */
-    GenericMessageApiResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['GenericResponseMessage'];
-      errors?: Record<string, never>;
-    };
-    /** @description Concrete page shape returned by the current user listing endpoint. */
-    UserPageResponse: {
-      content?: components['schemas']['UserResponse'][];
-      /** Format: int32 */
-      page?: number;
-      /** Format: int32 */
-      size?: number;
+    ApproveCaseRequest: {
       /** Format: int64 */
-      totalElements?: number;
-      /** Format: int32 */
-      totalPages?: number;
-      last?: boolean;
-    };
-    /** @description Concrete response envelope returned by the current user listing endpoint. */
-    UserListResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['UserPageResponse'];
-      errors?: Record<string, never>;
-    };
-    VerificationRequestResponse: {
-      /** Format: int64 */
-      id?: number;
-      verificationType?: string;
-      evidenceReference?: string;
-      status?: string;
-      /** Format: date-time */
-      createdAt?: string;
-      /** Format: date-time */
-      reviewedAt?: string;
-    };
-    AdminVerificationRequestResponse: {
-      /** Format: int64 */
-      id?: number;
-      /** Format: int64 */
-      userId?: number;
-      displayName?: string;
-      verificationType?: string;
-      evidenceReference?: string;
-      status?: string;
+      expectedCaseVersion: number;
       reviewNotes?: string;
-      /** Format: date-time */
-      createdAt?: string;
-      /** Format: date-time */
-      reviewedAt?: string;
-      /** Format: date-time */
-      revokedAt?: string;
-      revocationNotes?: string;
     };
-    VerificationRequestListResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['VerificationRequestResponse'][];
-      errors?: Record<string, never>;
+    /** @description Audit action codes */
+    AuditActionList: string[];
+    /** @description Audit action codes, sorted */
+    AuditActionListApiResponse: {
+      data: components['schemas']['AuditActionList'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
-    AdminVerificationPageResponse: {
-      content?: components['schemas']['AdminVerificationRequestResponse'][];
-      /** Format: int32 */
-      page?: number;
-      /** Format: int32 */
-      size?: number;
+    /** @description The case's current feature */
+    CaseFeatureApiResponse: {
+      data: components['schemas']['CaseFeatureResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    /** @description A case's current home page feature; the reason is internal */
+    CaseFeatureResponse: {
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      expiresAt: string;
+      /**
+       * Format: local-date-time
+       * @description When the case was first featured; renewals keep it. UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      featuredAt: string;
       /** Format: int64 */
-      totalElements?: number;
-      /** Format: int32 */
-      totalPages?: number;
-      last?: boolean;
+      featuredBy: number;
+      /** Format: int64 */
+      id: number;
+      reason: string;
     };
-    AdminVerificationListResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['AdminVerificationPageResponse'];
-      errors?: Record<string, never>;
+    /** @description Safe file metadata; storage keys and checksums are never returned. */
+    CaseFileMetadataResponse: {
+      contentType: string;
+      /** Format: int64 */
+      id: number;
+      /** @enum {string} */
+      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO';
+      /** Format: int64 */
+      sizeBytes: number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      uploadedAt: string;
+      /** @enum {string} */
+      visibility: 'PRIVATE' | 'PUBLIC';
     };
-    AdminVerificationDecisionResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['AdminVerificationRequestResponse'];
-      errors?: Record<string, never>;
-    };
-    /** @description Spring Boot health probe response. */
-    HealthResponse: {
-      status?: string;
-      components?: Record<string, never>;
-    };
-    /** @description Upload one file before submission. Reports accept PDF, JPEG or PNG; photos accept JPEG or PNG. The maximum file size is 10 MB. */
+    /** @description Upload one file before submission. Reports accept PDF, JPEG or PNG; photos and sighting photos accept JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB. */
     CaseFileUploadRequest: {
       /** Format: binary */
       file: string;
       /** @enum {string} */
-      purpose: 'REPORT' | 'PHOTO';
+      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO';
       /** @description Optional SHA-256 checksum checked against the uploaded content. */
       sha256?: string;
     };
-    /** @description Safe file metadata; storage keys and checksums are never returned. */
-    CaseFileMetadataResponse: {
-      /** Format: int64 */
-      id: number;
-      /** @enum {string} */
-      purpose: 'REPORT' | 'PHOTO';
-      /** @enum {string} */
-      visibility: 'PRIVATE' | 'PUBLIC';
-      contentType: string;
-      /** Format: int64 */
-      sizeBytes: number;
-      /** Format: date-time */
-      uploadedAt: string;
-    };
     /** @description Safe uploaded-file metadata */
     CaseFileUploadResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['CaseFileMetadataResponse'];
-      errors?: Record<string, never>;
+      data: components['schemas']['CaseFileMetadataResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    /** @description Case lifecycle mutation result */
+    CaseLifecycleApiResponse: {
+      data: components['schemas']['CaseLifecycleResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    CaseLifecycleResponse: {
+      /** Format: int64 */
+      caseId: number;
+      caseStatus: string;
+      /** Format: int64 */
+      caseVersion: number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      closedAt: string | null;
+      closingStatement: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      occurredAt: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      resolvedAt: string | null;
+      reviewStatus: string;
+    };
+    /** @description Photos added to a live case */
+    CasePhotosAddedApiResponse: {
+      data: components['schemas']['CasePhotosAddedResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    CasePhotosAddedResponse: {
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      addedAt: string;
+      /** Format: int64 */
+      caseId: number;
+      /** Format: int64 */
+      caseVersion: number;
+      photos: components['schemas']['CaseFileMetadataResponse'][];
+    };
+    /** @description Recorded review decision */
+    CaseReviewDecisionApiResponse: {
+      data: components['schemas']['CaseReviewDecisionResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    CaseReviewDecisionResponse: {
+      /** Format: int64 */
+      caseId: number;
+      /** Format: int64 */
+      caseVersion: number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      decidedAt: string;
+      /** Format: int64 */
+      reviewId: number;
+      reviewNotes: string | null;
+      /** @enum {string} */
+      reviewStatus: 'APPROVED' | 'REJECTED';
+      /** Format: int64 */
+      reviewerId: number;
+    };
+    /** @description A past decision. Notes are admin-only. */
+    CaseReviewHistoryResponse: {
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      decidedAt: string;
+      /** @enum {string} */
+      decision: 'APPROVED' | 'REJECTED';
+      /** Format: int64 */
+      reviewId: number;
+      reviewNotes: string | null;
+      reviewSource: string;
+      /** Format: int64 */
+      reviewerId: number;
+    };
+    /** @description Case submission confirmation */
+    CaseSubmissionApiResponse: {
+      data: components['schemas']['CaseSubmissionResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
     /** @description Public case details, private sensitive details, explicit consent and owned upload ids. File ids must be distinct across both slots and match the slot's REPORT or PHOTO purpose. */
     CaseSubmissionRequest: {
-      fullName: string;
       /**
        * Format: int32
        * @description Age at disappearance. Cases under 18 receive minor priority at submission.
        */
       age: number;
+      circumstances: string;
+      clothing: string;
+      consent: components['schemas']['ConsentInput'];
+      fullName: string;
       /** @enum {string} */
       gender: 'MALE' | 'FEMALE' | 'UNKNOWN';
       /**
@@ -1050,6 +1879,10 @@ export interface components {
        * @description From 1900-01-01 through today's date in the server's UTC clock, inclusive.
        */
       lastSeenDate: string;
+      lastSeenLocation: string;
+      photoFileIds?: number[];
+      physicalDescription: string;
+      publicContactNumber: string;
       /** @enum {string} */
       region:
         | 'AHAFO'
@@ -1068,32 +1901,8 @@ export interface components {
         | 'VOLTA'
         | 'WESTERN'
         | 'WESTERN_NORTH';
-      lastSeenLocation: string;
-      physicalDescription: string;
-      clothing: string;
-      circumstances: string;
-      publicContactNumber: string;
-      sensitiveDetails: components['schemas']['SensitiveDetailsInput'];
-      consent: components['schemas']['ConsentInput'];
       reportFileIds: number[];
-      photoFileIds?: number[];
-    };
-    /** @description Private sensitive details, excluded from public responses. */
-    SensitiveDetailsInput: {
-      reporterRelationship: string;
-      medicalConditions?: string;
-      knownAssociates?: string;
-      vehicleInfo?: string;
-      socialMediaHandles?: string;
-    };
-    /** @description Explicit consent to sensitive-data collection. The server stores the authenticated user, current policy version, source and acceptance time. */
-    ConsentInput: {
-      /** @enum {boolean} */
-      accepted: true;
-      /** @description Must match crowdtrace.consent.sensitive-data-version; an outdated version returns 400. */
-      version: string;
-      /** @enum {string} */
-      source: 'WEB' | 'MOBILE' | 'API';
+      sensitiveDetails: components['schemas']['SensitiveDetailsInput'];
     };
     /** @description Submission confirmation containing only the numeric case reference, review status and time. */
     CaseSubmissionResponse: {
@@ -1101,32 +1910,408 @@ export interface components {
       caseId: number;
       /** @enum {string} */
       reviewStatus: 'SUBMITTED';
-      /** Format: date-time */
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
       submittedAt: string;
     };
-    /** @description Case submission confirmation */
-    CaseSubmissionApiResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['CaseSubmissionResponse'];
-      errors?: Record<string, never>;
-    };
-    AdminCaseSummaryResponse: {
-      /** Format: int64 */
-      id?: number;
-      fullName?: string;
-      /** Format: int32 */
-      age?: number;
-      region?: string;
+    ChangeRoleRequest: {
       /** @enum {string} */
-      reviewStatus?: 'SUBMITTED' | 'UNDER_REVIEW';
-      priorityMinor?: boolean;
-      duplicateFlag?: boolean;
-      /** Format: date-time */
-      submittedAt?: string;
+      role: 'REGISTERED_USER' | 'MODERATOR';
     };
-    ReviewQueuePageResponse: {
-      content?: components['schemas']['AdminCaseSummaryResponse'][];
+    /** @description Posted comment */
+    CommentApiResponse: {
+      data: components['schemas']['CommentResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    /** @description Case comment count */
+    CommentCountApiResponse: {
+      data: components['schemas']['CommentCountResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    CommentCountResponse: {
+      /** Format: int64 */
+      topLevel: number;
+    };
+    CommentCursorResponse: {
+      content: components['schemas']['CommentResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
+      /** Format: int32 */
+      size: number;
+    };
+    /** @description Case comment cursor page */
+    CommentListResponse: {
+      data: components['schemas']['CommentCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    CommentModerationDetail: {
+      caseName: string;
+      casePublic: boolean;
+      comment: components['schemas']['CommentModerationView'];
+      reports: components['schemas']['ContentReportView'][];
+    };
+    /** @description Reported comment with its reports */
+    CommentModerationDetailApiResponse: {
+      data: components['schemas']['CommentModerationDetail'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    CommentModerationQueueItem: {
+      author: components['schemas']['PublicUserResponse'] | null;
+      authorDeleted: boolean;
+      bodyExcerpt: string | null;
+      /** Format: int64 */
+      caseId: number;
+      caseName: string;
+      casePublic: boolean;
+      /** Format: int64 */
+      commentId: number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      newestOpenAt: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      oldestOpenAt: string;
+      /** Format: int64 */
+      openReports: number;
+      reasons: {
+        [key: string]: number;
+      };
+    };
+    /** @description Reported comment page */
+    CommentModerationQueueListResponse: {
+      data: components['schemas']['CommentModerationQueuePageResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    CommentModerationQueuePageResponse: {
+      content: components['schemas']['CommentModerationQueueItem'][];
+      last: boolean;
+      /** Format: int32 */
+      page: number;
+      /** Format: int32 */
+      size: number;
+      /** Format: int64 */
+      totalElements: number;
+      /** Format: int32 */
+      totalPages: number;
+    };
+    CommentModerationView: {
+      author: components['schemas']['PublicUserResponse'] | null;
+      /** Format: int64 */
+      authorId: number;
+      body: string;
+      /** Format: int64 */
+      caseId: number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      deleted: boolean;
+      /** Format: int64 */
+      id: number;
+      removed: boolean;
+    };
+    /** @description The caller's open report */
+    CommentReportApiResponse: {
+      data: components['schemas']['CommentReportResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    CommentReportResponse: {
+      /** Format: int64 */
+      reportId: number;
+      /** @enum {string} */
+      status: 'OPEN';
+    };
+    CommentResponse: {
+      /** @description Null when the comment was removed or its author deleted it */
+      author: components['schemas']['PublicUserResponse'] | null;
+      /** @description Null when the comment was removed or its author deleted it */
+      body: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      /** @description The author deleted this comment */
+      deleted: boolean;
+      /** Format: int64 */
+      id: number;
+      /**
+       * Format: int64
+       * @description Null for a top-level comment
+       */
+      parentCommentId: null | number;
+      /** @description A moderator removed this comment; takes precedence over deleted */
+      removed: boolean;
+      /**
+       * Format: int64
+       * @description Direct replies, not all descendants
+       */
+      replyCount: number;
+    };
+    /** @description Explicit consent to sensitive-data collection. The server stores the authenticated user, current policy version, source and acceptance time. */
+    ConsentInput: {
+      /** @enum {boolean} */
+      accepted: true;
+      /** @enum {string} */
+      source: 'WEB' | 'MOBILE' | 'API';
+      /** @description Must match crowdtrace.consent.sensitive-data-version; an outdated version returns 400. */
+      version: string;
+    };
+    ContentReportView: {
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      details: string | null;
+      /** Format: int64 */
+      id: number;
+      /** Format: int64 */
+      moderatorId: number | null;
+      /** @enum {string} */
+      reason: 'SPAM' | 'HARASSMENT' | 'MISINFORMATION' | 'PRIVACY' | 'OTHER';
+      /** Format: int64 */
+      reporterId: number;
+      resolution: string | null;
+      resolutionNotes: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      resolvedAt: string | null;
+      status: string;
+    };
+    CreateCommentRequest: {
+      body: string;
+      /** Format: int64 */
+      parentCommentId?: number;
+    };
+    DayCount: {
+      /** Format: int32 */
+      count: number;
+      /** Format: date */
+      date: string;
+    };
+    DuplicateMatchResponse: {
+      algorithmVersion: string;
+      /** Format: int32 */
+      confidence: number;
+      /** Format: int32 */
+      dayDifference: number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      detectedAt: string;
+      /** Format: int64 */
+      matchedCaseId: number;
+      /**
+       * Format: int32
+       * @description Per mille.
+       */
+      nameSimilarity: number;
+      reasons: string[];
+    };
+    FeatureCaseRequest: {
+      /** @description Internal; never shown publicly. Trimmed before the length check. */
+      reason: string;
+    };
+    /** @description Follow state */
+    FollowStateApiResponse: {
+      data: components['schemas']['FollowStateResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    FollowStateResponse: {
+      following: boolean;
+    };
+    FollowedCaseCursorResponse: {
+      content: components['schemas']['FollowedCaseResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
+      /** Format: int32 */
+      size: number;
+    };
+    /** @description Followed case cursor page */
+    FollowedCaseListResponse: {
+      data: components['schemas']['FollowedCaseCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    FollowedCaseResponse: {
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      followedAt: string;
+      followedCase: components['schemas']['PublicCaseSummaryResponse'];
+    };
+    /** @description Confirmation message */
+    GenericMessageApiResponse: {
+      data: components['schemas']['GenericResponseMessage'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    GenericResponseMessage: {
+      message: string;
+    };
+    GrantVerificationRequest: {
+      /** Format: email */
+      email: string;
+      evidenceReference: string;
+      reviewNotes?: string;
+      /** @enum {string} */
+      verificationType: 'POLICE' | 'NGO' | 'SUBJECT_MATTER_EXPERT';
+    };
+    /** @description Spring Boot health probe response. */
+    HealthResponse: {
+      components?: Record<string, never>;
+      status?: string;
+    };
+    InAppNotificationCursorResponse: {
+      content: components['schemas']['InAppNotificationResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
+      /** Format: int32 */
+      size: number;
+    };
+    /** @description Notification cursor page */
+    InAppNotificationListResponse: {
+      data: components['schemas']['InAppNotificationCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    /** @description Ids only; load the case or comment for details. */
+    InAppNotificationResponse: {
+      /** Format: int64 */
+      caseId: number;
+      /** @description The new status, set for CASE_STATUS_CHANGED only */
+      caseStatus: string | null;
+      /**
+       * Format: int64
+       * @description Set for NEW_COMMENT and COMMENT_REPLY only
+       */
+      commentId: null | number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      /** Format: int64 */
+      id: number;
+      read: boolean;
+      /** @enum {string} */
+      type:
+        | 'NEW_COMMENT'
+        | 'COMMENT_REPLY'
+        | 'CASE_STATUS_CHANGED'
+        | 'COMMENT_REMOVED'
+        | 'NEW_SIGHTING'
+        | 'SIGHTING_VERDICT_CHANGED';
+    };
+    KeepCommentRequest: {
+      notes?: string;
+    };
+    /** @description Issued access token and identity */
+    LoginApiResponse: {
+      data: components['schemas']['LoginResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    LoginRequest: {
+      email: string;
+      password: string;
+    };
+    /** @description Identity and short-lived bearer token returned by a successful login. */
+    LoginResponse: {
+      displayName: string;
+      /** Format: email */
+      email: string;
+      /** @enum {string} */
+      role: 'REGISTERED_USER' | 'MODERATOR' | 'SUPER_ADMIN';
+      /** @description JWT access token for the bearerAuth scheme. */
+      token: string;
+    };
+    MarkSightingRequest: {
+      /** @description Required for CREDIBLE, trimmed first; ignored for NOT_CREDIBLE */
+      publicArea?: string | null;
+      /**
+       * @description UNCHECKED is refused
+       * @enum {string}
+       */
+      verdict: 'CREDIBLE' | 'NOT_CREDIBLE';
+    };
+    /** @description Moderation decision */
+    ModerationDecisionApiResponse: {
+      data: components['schemas']['ModerationDecisionResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    ModerationDecisionResponse: {
+      /** Format: int64 */
+      commentId: number;
+      resolution: string;
+      /** Format: int32 */
+      resolvedReports: number;
+    };
+    /** @description The sent sighting */
+    OwnSightingApiResponse: {
+      data: components['schemas']['OwnSightingResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    OwnSightingList: components['schemas']['OwnSightingResponse'][];
+    /** @description The caller's sightings of the case */
+    OwnSightingListApiResponse: {
+      data: components['schemas']['OwnSightingList'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    OwnSightingResponse: {
+      area: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      /** Format: int64 */
+      id: number;
+      /** Format: date */
+      seenOn: string;
+      /** @enum {string} */
+      state: 'RECEIVED' | 'CHECKED';
+    };
+    /** @description Page metadata and content returned by list endpoints. */
+    PagedResponse: {
+      content?: Record<string, never>[];
+      last?: boolean;
       /** Format: int32 */
       page?: number;
       /** Format: int32 */
@@ -1135,207 +2320,503 @@ export interface components {
       totalElements?: number;
       /** Format: int32 */
       totalPages?: number;
-      last?: boolean;
     };
-    /** @description Review queue page */
-    ReviewQueueListResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['ReviewQueuePageResponse'];
-      errors?: Record<string, never>;
+    PasswordReset: {
+      code: string;
+      confirmPassword: string;
+      /** Format: email */
+      email: string;
+      password: string;
     };
-    /** @description File metadata only. When accessAvailable is true, request a download link from /api/v1/admin/review/cases/{id}/files/{fileId}/url. No URL or storage key is returned. */
-    ReviewEvidenceResponse: {
-      file?: components['schemas']['CaseFileMetadataResponse'];
-      accessAvailable?: boolean;
+    PasswordResetRequest: {
+      /** Format: email */
+      email: string;
     };
-    DuplicateMatchResponse: {
-      /** Format: int64 */
-      matchedCaseId?: number;
-      /** Format: int32 */
-      confidence?: number;
-      /**
-       * Format: int32
-       * @description Per mille.
-       */
-      nameSimilarity?: number;
-      /** Format: int32 */
-      dayDifference?: number;
-      reasons?: string[];
-      algorithmVersion?: string;
-      /** Format: date-time */
-      detectedAt?: string;
-    };
-    /** @description A past decision. Notes are admin-only. */
-    CaseReviewHistoryResponse: {
-      /** Format: int64 */
-      reviewId?: number;
-      /** @enum {string} */
-      decision?: 'APPROVED' | 'REJECTED';
-      /** Format: int64 */
-      reviewerId?: number;
-      reviewSource?: string;
-      reviewNotes?: string;
-      /** Format: date-time */
-      decidedAt?: string;
-    };
-    ReviewCaseDetailResponse: {
-      /** @description Admin projection. Files are listed once, as evidence; there is no files property. */
-      caseDetails?: {
-        /** Format: int64 */
-        id?: number;
-        /** Format: int64 */
-        reporterId?: number;
-        reporterAccountEmail?: string;
-        fullName?: string;
-        /** Format: int32 */
-        age?: number;
-        gender?: string;
-        /** Format: date */
-        lastSeenDate?: string;
-        region?: string;
-        lastSeenLocation?: string;
-        physicalDescription?: string;
-        clothing?: string;
-        circumstances?: string;
-        publicContactNumber?: string;
-        reviewStatus?: string;
-        caseStatus?: string | null;
-        closingStatement?: string | null;
-        priorityMinor?: boolean;
-        duplicateFlag?: boolean;
-        /**
-         * Format: int64
-         * @description Send as expectedCaseVersion when deciding.
-         */
-        version?: number;
-        /** Format: date-time */
-        submittedAt?: string;
-        /** Format: date-time */
-        approvedAt?: string | null;
-        /** Format: date-time */
-        resolvedAt?: string | null;
-        /** Format: date-time */
-        closedAt?: string | null;
-        takedownReason?: string | null;
-        /** Format: int64 */
-        takenDownBy?: null | number;
-        /** Format: date-time */
-        takenDownAt?: string | null;
-        sensitiveDetails?: Record<string, never>;
-        consents?: Record<string, never>[];
+    /** @description RFC 9457 problem details returned for every API error (content type application/problem+json). Branch on `code`, not on `title` or `detail`. */
+    ProblemDetail: {
+      /** @description Stable machine-readable error code: VALIDATION_FAILED, INVALID_REQUEST, MALFORMED_REQUEST, UNAUTHORIZED, FORBIDDEN, RESOURCE_NOT_FOUND, METHOD_NOT_ALLOWED, CONFLICT, PAYLOAD_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, RATE_LIMIT_EXCEEDED, RATE_LIMIT_UNAVAILABLE, FILE_ACCESS_UNAVAILABLE or INTERNAL_ERROR. New codes may be added. */
+      code: string;
+      /** @description Matches the X-Correlation-ID response header; quote it in support requests. */
+      correlationId: string;
+      /** @description Human-readable; safe to show to the user. */
+      detail: string;
+      /** @description Only on VALIDATION_FAILED: field name to its messages. */
+      errors?: {
+        [key: string]: string[];
       };
-      evidence?: components['schemas']['ReviewEvidenceResponse'][];
-      duplicateMatches?: components['schemas']['DuplicateMatchResponse'][];
-      reviewHistory?: components['schemas']['CaseReviewHistoryResponse'][];
+      /**
+       * Format: uri-reference
+       * @description The request path.
+       */
+      instance: string;
+      /** Format: int32 */
+      status: number;
+      title: string;
+      /**
+       * Format: uri
+       * @description urn:crowdtrace:problem:<code in kebab case>
+       */
+      type: string;
     };
-    /** @description Case with evidence, matches and history */
-    ReviewCaseDetailApiResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['ReviewCaseDetailResponse'];
-      errors?: Record<string, never>;
+    /** @description Public case detail */
+    PublicCaseApiResponse: {
+      data: components['schemas']['PublicCaseResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
-    /** @description Short-lived download link; whoever holds it can download the file until expiresAt. */
-    SignedFileUrl: {
-      /** Format: uri */
-      url: string;
-      /** Format: date-time */
-      expiresAt: string;
+    PublicCaseCursorResponse: {
+      content: components['schemas']['PublicCaseSummaryResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
+      /** Format: int32 */
+      size: number;
     };
-    /** @description Download link */
-    SignedFileUrlApiResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['SignedFileUrl'];
-      errors?: Record<string, never>;
+    /** @description Public case cursor page */
+    PublicCaseListResponse: {
+      data: components['schemas']['PublicCaseCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
     };
-    CaseReviewDecisionResponse: {
+    PublicCaseResponse: {
+      /** Format: int32 */
+      age: number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      approvedAt: string;
+      caseStatus: string;
+      circumstances: string | null;
+      closingStatement: string | null;
+      clothing: string | null;
+      fullName: string;
+      gender: string;
       /** Format: int64 */
-      reviewId?: number;
-      /** Format: int64 */
-      caseId?: number;
+      id: number;
+      /** Format: date */
+      lastSeenDate: string;
+      lastSeenLocation: string | null;
+      /** @description Public photo file IDs, oldest first. Fetch each from /api/public/cases/{caseId}/photos/{fileId}. */
+      photoIds: number[];
+      physicalDescription: string | null;
       /** @enum {string} */
-      reviewStatus?: 'APPROVED' | 'REJECTED';
-      /** Format: int64 */
-      caseVersion?: number;
-      /** Format: int64 */
-      reviewerId?: number;
-      reviewNotes?: string;
-      /** Format: date-time */
-      decidedAt?: string;
+      presentation: 'STANDARD' | 'DECEASED_NOTICE';
+      publicContactNumber: string | null;
+      region: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      resolvedAt: string | null;
     };
-    /** @description Recorded review decision */
-    CaseReviewDecisionApiResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['CaseReviewDecisionResponse'];
-      errors?: Record<string, never>;
-    };
-    UpdateCaseStatusRequest: {
-      /** Format: int64 */
-      expectedCaseVersion: number;
+    PublicCaseSummaryResponse: {
+      /** Format: int32 */
+      age: number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      approvedAt: string | null;
       /** @enum {string} */
       caseStatus: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED';
+      fullName: string;
+      /** @enum {string} */
+      gender: 'MALE' | 'FEMALE' | 'UNKNOWN';
+      /** Format: int64 */
+      id: number;
+      /** Format: date */
+      lastSeenDate: string;
+      /** @enum {string} */
+      presentation: 'STANDARD' | 'DECEASED_NOTICE';
+      /** @enum {string} */
+      region:
+        | 'AHAFO'
+        | 'ASHANTI'
+        | 'BONO'
+        | 'BONO_EAST'
+        | 'CENTRAL'
+        | 'EASTERN'
+        | 'GREATER_ACCRA'
+        | 'NORTH_EAST'
+        | 'NORTHERN'
+        | 'OTI'
+        | 'SAVANNAH'
+        | 'UPPER_EAST'
+        | 'UPPER_WEST'
+        | 'VOLTA'
+        | 'WESTERN'
+        | 'WESTERN_NORTH';
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      resolvedAt: string | null;
+      /** Format: int64 */
+      thumbnailPhotoId: null | number;
     };
-    SetClosingStatementRequest: {
+    /** @description Home page cases */
+    PublicHomeApiResponse: {
+      data: components['schemas']['PublicHomeResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    PublicHomeResponse: {
+      featured: components['schemas']['PublicCaseSummaryResponse'][];
+      /** Format: int64 */
+      foundSafeCount: number;
+      /** Format: int64 */
+      openCount: number;
+      recentlyFoundSafe: components['schemas']['PublicCaseSummaryResponse'][];
+      recentlyMissing: components['schemas']['PublicCaseSummaryResponse'][];
+      stillMissing: components['schemas']['PublicCaseSummaryResponse'][];
+    };
+    PublicSighting: {
+      /** @description The family's public place; null when areas are hidden */
+      publicArea: string | null;
+      /** Format: date */
+      seenOn: string;
+    };
+    /** @description Credible sightings for the case page */
+    PublicSightingsApiResponse: {
+      data: components['schemas']['PublicSightingsResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    PublicSightingsResponse: {
+      /** @description Exactly 14 days ending today, zeros included */
+      last14Days: components['schemas']['DayCount'][];
+      /** @description Credible sightings, newest seen date first, at most 10 */
+      recent: components['schemas']['PublicSighting'][];
+    };
+    /** @description Pseudonymous author: display name, avatar seed and verification badge only. */
+    PublicUserResponse: {
+      /** Format: uuid */
+      avatarSeed: string;
+      /** @description POLICE, NGO or SUBJECT_MATTER_EXPERT; null when not verified */
+      badgeType: string | null;
+      displayName: string;
+      verified: boolean;
+    };
+    RejectCaseRequest: {
       /** Format: int64 */
       expectedCaseVersion: number;
-      /** @description Unicode-stripped, non-blank public statement. */
-      closingStatement: string;
+      reviewNotes: string;
     };
-    TakeDownCaseRequest: {
+    RemoveCommentRequest: {
+      notes: string;
+    };
+    ReportCommentRequest: {
+      details?: string;
+      /** @enum {string} */
+      reason: 'SPAM' | 'HARASSMENT' | 'MISINFORMATION' | 'PRIVACY' | 'OTHER';
+    };
+    /** @description Reporter-owned case detail */
+    ReporterCaseApiResponse: {
+      data: components['schemas']['ReporterCaseResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    /** @description Reporter-owned case page */
+    ReporterCaseListResponse: {
+      data: components['schemas']['ReporterCasePageResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    ReporterCasePageResponse: {
+      content: components['schemas']['ReporterCaseSummaryResponse'][];
+      last: boolean;
+      /** Format: int32 */
+      page: number;
+      /** Format: int32 */
+      size: number;
       /** Format: int64 */
-      expectedCaseVersion: number;
-      reason: string;
+      totalElements: number;
+      /** Format: int32 */
+      totalPages: number;
+    };
+    ReporterCaseResponse: {
+      /** Format: int32 */
+      age: number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      approvedAt: string | null;
+      caseStatus: string | null;
+      circumstances: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      closedAt: string | null;
+      closingStatement: string | null;
+      clothing: string | null;
+      fullName: string;
+      gender: string;
+      /** Format: int64 */
+      id: number;
+      /** Format: date */
+      lastSeenDate: string;
+      lastSeenLocation: string | null;
+      physicalDescription: string | null;
+      publicContactNumber: string | null;
+      region: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      resolvedAt: string | null;
+      reviewStatus: string;
+      sensitiveDetails: components['schemas']['SensitiveDetailsResponse'] | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      submittedAt: string;
+      /** Format: int64 */
+      version: number;
+    };
+    /** @description Reporter-owned list summary; no sensitive details or admin-only flags. */
+    ReporterCaseSummaryResponse: {
+      caseStatus: string | null;
+      fullName: string;
+      /** Format: int64 */
+      id: number;
+      /** @enum {string} */
+      reviewStatus: 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'TAKEN_DOWN';
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      submittedAt: string;
+    };
+    /** @description Request object for resending OTP */
+    ResendOtpRequest: {
+      /** Format: email */
+      email: string;
+      /**
+       * @description Type of OTP request. Can be either 'create' or 'reset'
+       * @enum {string}
+       */
+      type?: 'create' | 'reset';
     };
     RestoreCaseRequest: {
       /** Format: int64 */
       expectedCaseVersion: number;
     };
+    /** @description What the next retention run would clean */
+    RetentionPreviewApiResponse: {
+      data: components['schemas']['RetentionPreviewResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    RetentionPreviewResponse: {
+      cases: {
+        /** Format: int64 */
+        caseId: number;
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
+        dueSince: string;
+        hasDetails: boolean;
+        /** @enum {string} */
+        reason: 'RESOLVED' | 'TAKEN_DOWN' | 'REJECTED';
+        /** Format: int32 */
+        reportFiles: number;
+      }[];
+      cutoffs: {
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
+        rejectedBefore: string;
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
+        resolvedBefore: string;
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
+        takenDownBefore: string;
+      };
+      /** @enum {string} */
+      mode: 'OFF' | 'DRY_RUN' | 'DELETE';
+      /** Format: int32 */
+      pendingObjectRemovals: number;
+      totals: {
+        /** Format: int32 */
+        REJECTED: number;
+        /** Format: int32 */
+        RESOLVED: number;
+        /** Format: int32 */
+        TAKEN_DOWN: number;
+      };
+    };
+    /** @description Case with evidence, matches and history */
+    ReviewCaseDetailApiResponse: {
+      data: components['schemas']['ReviewCaseDetailResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    ReviewCaseDetailResponse: {
+      /** @description Admin projection. Files are listed once, as evidence; there is no files property. */
+      caseDetails: {
+        /** Format: int32 */
+        age: number;
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
+        approvedAt: string | null;
+        caseStatus: string | null;
+        circumstances: string;
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
+        closedAt: string | null;
+        closingStatement: string | null;
+        clothing: string;
+        consents: Record<string, never>[];
+        duplicateFlag: boolean;
+        /** @description The current home page feature, or null */
+        feature: components['schemas']['CaseFeatureResponse'] | null;
+        fullName: string;
+        gender: string;
+        /** Format: int64 */
+        id: number;
+        /** Format: date */
+        lastSeenDate: string;
+        lastSeenLocation: string;
+        physicalDescription: string;
+        priorityMinor: boolean;
+        publicContactNumber: string;
+        region: string;
+        reporterAccountEmail: string;
+        /** Format: int64 */
+        reporterId: number;
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
+        resolvedAt: string | null;
+        reviewStatus: string;
+        sensitiveDetails: Record<string, never> | null;
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
+        submittedAt: string;
+        takedownReason: string | null;
+        /**
+         * Format: local-date-time
+         * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+         */
+        takenDownAt: string | null;
+        /** Format: int64 */
+        takenDownBy: null | number;
+        /**
+         * Format: int64
+         * @description Send as expectedCaseVersion when deciding.
+         */
+        version: number;
+      };
+      duplicateMatches: components['schemas']['DuplicateMatchResponse'][];
+      evidence: components['schemas']['ReviewEvidenceResponse'][];
+      reviewHistory: components['schemas']['CaseReviewHistoryResponse'][];
+    };
+    /** @description File metadata only. When accessAvailable is true, request a download link from /api/v1/admin/review/cases/{id}/files/{fileId}/url. No URL or storage key is returned. */
+    ReviewEvidenceResponse: {
+      accessAvailable: boolean;
+      file: components['schemas']['CaseFileMetadataResponse'];
+    };
+    /** @description Review queue page */
+    ReviewQueueListResponse: {
+      data: components['schemas']['ReviewQueuePageResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    ReviewQueuePageResponse: {
+      content: components['schemas']['AdminCaseSummaryResponse'][];
+      last: boolean;
+      /** Format: int32 */
+      page: number;
+      /** Format: int32 */
+      size: number;
+      /** Format: int64 */
+      totalElements: number;
+      /** Format: int32 */
+      totalPages: number;
+    };
+    /** @description Private sensitive details, excluded from public responses. */
+    SensitiveDetailsInput: {
+      knownAssociates?: string;
+      medicalConditions?: string;
+      reporterRelationship: string;
+      socialMediaHandles?: string;
+      vehicleInfo?: string;
+    };
     SensitiveDetailsResponse: {
-      reporterRelationship?: string | null;
-      medicalConditions?: string | null;
-      knownAssociates?: string | null;
-      vehicleInfo?: string | null;
-      socialMediaHandles?: string | null;
+      knownAssociates: string | null;
+      medicalConditions: string | null;
+      reporterRelationship: string | null;
+      socialMediaHandles: string | null;
+      vehicleInfo: string | null;
     };
-    PublicCaseResponse: {
+    SetClosingStatementRequest: {
+      /** @description Unicode-stripped, non-blank public statement. */
+      closingStatement: string;
       /** Format: int64 */
-      id?: number;
-      fullName?: string;
-      /** Format: int32 */
-      age?: number;
-      gender?: string;
-      /** Format: date */
-      lastSeenDate?: string;
-      region?: string;
-      lastSeenLocation?: string | null;
-      physicalDescription?: string | null;
-      clothing?: string | null;
-      circumstances?: string | null;
-      caseStatus?: string;
-      closingStatement?: string | null;
-      publicContactNumber?: string | null;
-      /** Format: date-time */
-      approvedAt?: string;
-      /** Format: date-time */
-      resolvedAt?: string | null;
-      /** @enum {string} */
-      presentation?: 'STANDARD' | 'DECEASED_NOTICE';
-      /** @description Public photo file IDs, oldest first. Fetch each from /api/public/cases/{caseId}/photos/{fileId}. */
-      photoIds?: number[];
+      expectedCaseVersion: number;
     };
-    PublicCaseSummaryResponse: {
+    /** @description The sighting */
+    SightingDetailApiResponse: {
+      data: components['schemas']['SightingDetailResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    SightingDetailList: components['schemas']['SightingDetailResponse'][];
+    /** @description Sightings of the case */
+    SightingDetailListApiResponse: {
+      data: components['schemas']['SightingDetailList'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    SightingDetailResponse: {
+      area: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      checkedAt: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      details: string;
       /** Format: int64 */
-      id?: number;
-      fullName?: string;
-      /** Format: int32 */
-      age?: number;
+      id: number;
+      /** @description In the order sent; fetch each from the sighting photo path */
+      photoFileIds: number[];
+      /** @description Set exactly when the verdict is CREDIBLE */
+      publicArea: string | null;
       /** @enum {string} */
-      gender?: 'MALE' | 'FEMALE' | 'UNKNOWN';
-      /** @enum {string} */
-      region?:
+      region:
         | 'AHAFO'
         | 'ASHANTI'
         | 'BONO'
@@ -1353,270 +2834,232 @@ export interface components {
         | 'WESTERN'
         | 'WESTERN_NORTH';
       /** Format: date */
-      lastSeenDate?: string;
+      seenOn: string;
       /** @enum {string} */
-      caseStatus?: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED';
-      /** @enum {string} */
-      presentation?: 'STANDARD' | 'DECEASED_NOTICE';
-      /** Format: date-time */
-      approvedAt?: string | null;
-      /** Format: date-time */
-      resolvedAt?: string | null;
-      /** Format: int64 */
-      thumbnailPhotoId?: null | number;
+      verdict: 'UNCHECKED' | 'CREDIBLE' | 'NOT_CREDIBLE';
     };
-    PublicCaseCursorResponse: {
-      content?: components['schemas']['PublicCaseSummaryResponse'][];
+    SightingQueueCursorResponse: {
+      content: components['schemas']['SightingQueueItem'][];
+      hasNext: boolean;
+      nextCursor: string | null;
       /** Format: int32 */
-      size?: number;
-      hasNext?: boolean;
-      nextCursor?: string | null;
+      size: number;
     };
-    /** @description Public case cursor page */
-    PublicCaseListResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['PublicCaseCursorResponse'];
-      errors?: Record<string, never>;
+    SightingQueueItem: {
+      area: string;
+      caseFullName: string;
+      /** Format: int64 */
+      caseId: number;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      /** Format: int64 */
+      id: number;
+      /** @enum {string} */
+      region:
+        | 'AHAFO'
+        | 'ASHANTI'
+        | 'BONO'
+        | 'BONO_EAST'
+        | 'CENTRAL'
+        | 'EASTERN'
+        | 'GREATER_ACCRA'
+        | 'NORTH_EAST'
+        | 'NORTHERN'
+        | 'OTI'
+        | 'SAVANNAH'
+        | 'UPPER_EAST'
+        | 'UPPER_WEST'
+        | 'VOLTA'
+        | 'WESTERN'
+        | 'WESTERN_NORTH';
+      /** Format: date */
+      seenOn: string;
     };
-    /** @description Pseudonymous author: display name, avatar seed and verification badge only. */
-    PublicUserResponse: {
+    /** @description Unchecked sightings cursor page */
+    SightingQueueListApiResponse: {
+      data: components['schemas']['SightingQueueCursorResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    /** @description The sighting settings */
+    SightingSettingsApiResponse: {
+      data: components['schemas']['SightingSettingsResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    SightingSettingsRequest: {
+      areasHidden: boolean;
+    };
+    SightingSettingsResponse: {
+      areasHidden: boolean;
+    };
+    SignUpRequest: {
       displayName: string;
+      /** Format: email */
+      email: string;
+      password: string;
+    };
+    /** @description Short-lived download link; whoever holds it can download the file until expiresAt. */
+    SignedFileUrl: {
+      /** Format: date-time */
+      expiresAt: string;
+      /** Format: uri */
+      url: string;
+    };
+    /** @description Download link */
+    SignedFileUrlApiResponse: {
+      data: components['schemas']['SignedFileUrl'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    SubmitSightingRequest: {
+      /** @description Trimmed first */
+      area: string;
+      /** @description Trimmed first */
+      details: string;
+      /** @description The caller's own SIGHTING_PHOTO uploads; may be omitted */
+      photoFileIds?: number[];
+      /** @enum {string} */
+      region:
+        | 'AHAFO'
+        | 'ASHANTI'
+        | 'BONO'
+        | 'BONO_EAST'
+        | 'CENTRAL'
+        | 'EASTERN'
+        | 'GREATER_ACCRA'
+        | 'NORTH_EAST'
+        | 'NORTHERN'
+        | 'OTI'
+        | 'SAVANNAH'
+        | 'UPPER_EAST'
+        | 'UPPER_WEST'
+        | 'VOLTA'
+        | 'WESTERN'
+        | 'WESTERN_NORTH';
+      /**
+       * Format: date
+       * @description Between the case's last seen date and today (Africa/Accra)
+       */
+      seenOn: string;
+    };
+    SubmitVerificationRequest: {
+      evidenceReference: string;
+      /** @enum {string} */
+      verificationType: 'POLICE' | 'NGO' | 'SUBJECT_MATTER_EXPERT';
+    };
+    TakeDownCaseRequest: {
+      /** Format: int64 */
+      expectedCaseVersion: number;
+      reason: string;
+    };
+    /** @description Unread notification count */
+    UnreadCountApiResponse: {
+      data: components['schemas']['UnreadCountResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    UnreadCountResponse: {
+      /** Format: int64 */
+      unreadCount: number;
+    };
+    UpdateCaseStatusRequest: {
+      /** @enum {string} */
+      caseStatus: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED';
+      /** Format: int64 */
+      expectedCaseVersion: number;
+    };
+    UpdateUserProfileRequest: {
+      displayName: string;
+    };
+    /** @description Single user profile */
+    UserApiResponse: {
+      data: components['schemas']['UserResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    /** @description Concrete response envelope returned by the current user listing endpoint. */
+    UserListResponse: {
+      data: components['schemas']['UserPageResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    /** @description Concrete page shape returned by the current user listing endpoint. */
+    UserPageResponse: {
+      content: components['schemas']['UserResponse'][];
+      last: boolean;
+      /** Format: int32 */
+      page: number;
+      /** Format: int32 */
+      size: number;
+      /** Format: int64 */
+      totalElements: number;
+      /** Format: int32 */
+      totalPages: number;
+    };
+    /** @description User projection returned by the current user listing endpoint. */
+    UserResponse: {
+      accountStatus: string;
       /** Format: uuid */
       avatarSeed: string;
+      badgeType: string | null;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      displayName: string;
+      /** Format: email */
+      email: string;
+      role: string;
       verified: boolean;
-      /** @description POLICE, NGO or SUBJECT_MATTER_EXPERT; null when not verified */
-      badgeType?: string | null;
     };
-    CommentResponse: {
+    VerificationDecisionRequest: {
+      reviewNotes?: string;
+    };
+    /** @description Submitted verification request */
+    VerificationRequestApiResponse: {
+      data: components['schemas']['VerificationRequestResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    VerificationRequestListResponse: {
+      data: components['schemas']['VerificationRequestResponse'][];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    VerificationRequestResponse: {
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      createdAt: string;
+      evidenceReference: string;
       /** Format: int64 */
       id: number;
       /**
-       * Format: int64
-       * @description Null for a top-level comment
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
-      parentCommentId: null | number;
-      /** @description Null when the author deleted the comment */
-      author: components['schemas']['PublicUserResponse'] | null;
-      /** @description Null when the author deleted the comment */
-      body: string | null;
-      /** Format: date-time */
-      createdAt: string;
-      /**
-       * Format: int64
-       * @description Visible direct replies, not all descendants
-       */
-      replyCount: number;
-      /** @description The author deleted this comment */
-      deleted: boolean;
-    };
-    CommentCursorResponse: {
-      content?: components['schemas']['CommentResponse'][];
-      /** Format: int32 */
-      size?: number;
-      hasNext?: boolean;
-      nextCursor?: string | null;
-    };
-    /** @description Case comment cursor page */
-    CommentListResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['CommentCursorResponse'];
-      errors?: Record<string, never>;
-    };
-    /** @description Posted comment */
-    CommentApiResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['CommentResponse'];
-      errors?: Record<string, never>;
-    };
-    /** @description Public case detail */
-    PublicCaseApiResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['PublicCaseResponse'];
-      errors?: Record<string, never>;
-    };
-    ReporterCaseResponse: {
-      /** Format: int64 */
-      id?: number;
-      fullName?: string;
-      /** Format: int32 */
-      age?: number;
-      gender?: string;
-      /** Format: date */
-      lastSeenDate?: string;
-      region?: string;
-      lastSeenLocation?: string | null;
-      physicalDescription?: string | null;
-      clothing?: string | null;
-      circumstances?: string | null;
-      publicContactNumber?: string | null;
-      reviewStatus?: string;
-      caseStatus?: string | null;
-      closingStatement?: string | null;
-      /** Format: date-time */
-      submittedAt?: string;
-      /** Format: date-time */
-      approvedAt?: string | null;
-      sensitiveDetails?: components['schemas']['SensitiveDetailsResponse'] | null;
-      /** Format: int64 */
-      version?: number;
-      /** Format: date-time */
-      resolvedAt?: string | null;
-      /** Format: date-time */
-      closedAt?: string | null;
-    };
-    /** @description Reporter-owned case detail */
-    ReporterCaseApiResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['ReporterCaseResponse'];
-      errors?: Record<string, never>;
-    };
-    /** @description Reporter-owned list summary; no sensitive details or admin-only flags. */
-    ReporterCaseSummaryResponse: {
-      /** Format: int64 */
-      id?: number;
-      fullName?: string;
-      /** @enum {string} */
-      reviewStatus?: 'SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'TAKEN_DOWN';
-      caseStatus?: string | null;
-      /** Format: date-time */
-      submittedAt?: string;
-    };
-    ReporterCasePageResponse: {
-      content?: components['schemas']['ReporterCaseSummaryResponse'][];
-      /** Format: int32 */
-      page?: number;
-      /** Format: int32 */
-      size?: number;
-      /** Format: int64 */
-      totalElements?: number;
-      /** Format: int32 */
-      totalPages?: number;
-      last?: boolean;
-    };
-    /** @description Reporter-owned case page */
-    ReporterCaseListResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['ReporterCasePageResponse'];
-      errors?: Record<string, never>;
-    };
-    CaseLifecycleResponse: {
-      /** Format: int64 */
-      caseId: number;
-      /** Format: int64 */
-      caseVersion: number;
-      reviewStatus: string;
-      caseStatus: string;
-      closingStatement?: string | null;
-      /** Format: date-time */
-      resolvedAt?: string | null;
-      /** Format: date-time */
-      closedAt?: string | null;
-      /** Format: date-time */
-      occurredAt: string;
-    };
-    /** @description Case lifecycle mutation result */
-    CaseLifecycleApiResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['CaseLifecycleResponse'];
-      errors?: Record<string, never>;
-    };
-    CasePhotosAddedResponse: {
-      /** Format: int64 */
-      caseId: number;
-      /** Format: int64 */
-      caseVersion: number;
-      photos: components['schemas']['CaseFileMetadataResponse'][];
-      /** Format: date-time */
-      addedAt: string;
-    };
-    /** @description Photos added to a live case */
-    CasePhotosAddedApiResponse: {
-      success?: boolean;
-      message?: string;
-      data?: components['schemas']['CasePhotosAddedResponse'];
-      errors?: Record<string, never>;
-    };
-    SubmitVerificationRequest: {
-      /** @enum {string} */
-      verificationType: 'POLICE' | 'NGO' | 'SUBJECT_MATTER_EXPERT';
-      evidenceReference: string;
+      reviewedAt: string | null;
+      status: string;
+      verificationType: string;
     };
     VerifyOtpDto: {
       code: string;
       /** Format: email */
       email: string;
-    };
-    SignUpRequest: {
-      /** Format: email */
-      email: string;
-      password: string;
-      displayName: string;
-    };
-    PasswordReset: {
-      /** Format: email */
-      email: string;
-      password: string;
-      confirmPassword: string;
-      code: string;
-    };
-    /** @description Request object for resending OTP */
-    ResendOtpRequest: {
-      /** Format: email */
-      email: string;
-      /**
-       * @description Type of OTP request. Can be either 'create' or 'reset'
-       * @enum {string}
-       */
-      type?: 'create' | 'reset';
-    };
-    PasswordResetRequest: {
-      /** Format: email */
-      email: string;
-    };
-    LoginRequest: {
-      email: string;
-      password: string;
-    };
-    VerificationDecisionRequest: {
-      reviewNotes?: string;
-    };
-    GrantVerificationRequest: {
-      /** Format: email */
-      email: string;
-      /** @enum {string} */
-      verificationType: 'POLICE' | 'NGO' | 'SUBJECT_MATTER_EXPERT';
-      evidenceReference: string;
-      reviewNotes?: string;
-    };
-    RejectCaseRequest: {
-      /** Format: int64 */
-      expectedCaseVersion: number;
-      reviewNotes: string;
-    };
-    ApproveCaseRequest: {
-      /** Format: int64 */
-      expectedCaseVersion: number;
-      reviewNotes?: string;
-    };
-    AddCasePhotosRequest: {
-      /** Format: int64 */
-      expectedCaseVersion: number;
-      photoFileIds: number[];
-    };
-    CreateCommentRequest: {
-      body: string;
-      /** Format: int64 */
-      parentCommentId?: number;
-    };
-    UpdateUserProfileRequest: {
-      displayName: string;
     };
   };
   responses: never;
@@ -1627,744 +3070,60 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  upload: {
+  liveness: {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    requestBody: {
-      content: {
-        'multipart/form-data': components['schemas']['CaseFileUploadRequest'];
-      };
-    };
+    requestBody?: never;
     responses: {
-      /** @description File uploaded */
-      201: {
+      /** @description Health status */
+      200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['CaseFileUploadResponse'];
-          '*/*': components['schemas']['ApiResponse'];
+          'application/json': components['schemas']['HealthResponse'];
         };
       };
-      /** @description Missing part, invalid purpose, file content or checksum */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Authentication required */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Registered-user authorization required */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description File exceeds the multipart upload limit */
-      413: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Per-user upload quota exhausted */
-      429: {
-        headers: {
-          /** @description Seconds until the request may be retried. */
-          'Retry-After'?: number;
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Upload quota store unavailable */
+      /** @description Status DOWN */
       503: {
         headers: {
-          /** @description Seconds until the request may be retried. */
-          'Retry-After'?: number;
           [name: string]: unknown;
         };
         content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
+          'application/json': components['schemas']['HealthResponse'];
         };
       };
     };
   };
-  listOwn: {
-    parameters: {
-      query?: {
-        /** @description Zero-based page. */
-        page?: number;
-        /** @description Page size (1–50). */
-        size?: number;
-        /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
-        sort?: string[];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Reporter-owned case page */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ReporterCaseListResponse'];
-          '*/*': components['schemas']['ApiResponse'];
-        };
-      };
-      /** @description Authentication required */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Registered-user role required */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
-  submit: {
+  readiness: {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CaseSubmissionRequest'];
-      };
-    };
-    responses: {
-      /** @description Case submitted */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CaseSubmissionApiResponse'];
-          '*/*': components['schemas']['ApiResponse'];
-        };
-      };
-      /** @description Invalid fields, missing report or consent, outdated consent version, duplicate ids, wrong file purpose or photo cap exceeded */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Authentication required */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Registered-user authorization required */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description A referenced file is missing, deleted or belongs to another user */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description A referenced file is already attached */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
-  getOwnCase: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Case identifier. */
-        id: number;
-      };
-      cookie?: never;
-    };
     requestBody?: never;
     responses: {
-      /** @description Reporter case detail */
+      /** @description Health status */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['ReporterCaseApiResponse'];
-          '*/*': components['schemas']['ReporterCaseApiResponse'];
+          'application/json': components['schemas']['HealthResponse'];
         };
       };
-      /** @description Authentication required */
-      401: {
+      /** @description Status DOWN */
+      503: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Registered-user role required */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Unknown or foreign case */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
-  updateStatus: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Case identifier. */
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['UpdateCaseStatusRequest'];
-      };
-    };
-    responses: {
-      /** @description Status changed */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CaseLifecycleApiResponse'];
-          '*/*': components['schemas']['CaseLifecycleApiResponse'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Authentication required */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Registered-user role required */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Unknown or foreign case */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Invalid state, stale version or transition */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Audit failure */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
-  setClosingStatement: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Case identifier. */
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SetClosingStatementRequest'];
-      };
-    };
-    responses: {
-      /** @description Statement saved */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CaseLifecycleApiResponse'];
-          '*/*': components['schemas']['CaseLifecycleApiResponse'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Authentication required */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Registered-user role required */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Unknown or foreign case */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Invalid state, stale version or unchanged statement */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Audit failure */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
-  updateStatus_1: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Case identifier. */
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['UpdateCaseStatusRequest'];
-      };
-    };
-    responses: {
-      /** @description Status changed */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CaseLifecycleApiResponse'];
-          '*/*': components['schemas']['CaseLifecycleApiResponse'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Authentication required */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Moderator role required */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Unknown case */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Invalid state, stale version or transition */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Audit failure */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
-  setClosingStatement_1: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Case identifier. */
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SetClosingStatementRequest'];
-      };
-    };
-    responses: {
-      /** @description Statement saved */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CaseLifecycleApiResponse'];
-          '*/*': components['schemas']['CaseLifecycleApiResponse'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Authentication required */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Moderator role required */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Unknown case */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Invalid state, stale version or unchanged statement */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Audit failure */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
-  takeDown: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Case identifier. */
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['TakeDownCaseRequest'];
-      };
-    };
-    responses: {
-      /** @description Case taken down */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CaseLifecycleApiResponse'];
-          '*/*': components['schemas']['CaseLifecycleApiResponse'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Authentication required */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Moderator role required or moderator owns case */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Unknown case */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Case is not approved or version is stale */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Audit failure */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-    };
-  };
-  restore: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Case identifier. */
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RestoreCaseRequest'];
-      };
-    };
-    responses: {
-      /** @description Case restored */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['CaseLifecycleApiResponse'];
-          '*/*': components['schemas']['CaseLifecycleApiResponse'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Authentication required */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Moderator role required or moderator owns case */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Unknown case */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Case is not taken down or version is stale */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Audit failure */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
+          'application/json': components['schemas']['HealthResponse'];
         };
       };
     };
@@ -2426,7 +3185,6 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PublicCaseListResponse'];
-          '*/*': components['schemas']['PublicCaseListResponse'];
         };
       };
       /** @description Invalid filters, parameters or cursor */
@@ -2468,7 +3226,15 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PublicCaseApiResponse'];
-          '*/*': components['schemas']['ApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
       /** @description Unknown or non-public case */
@@ -2480,368 +3246,7 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-    };
-  };
-  submit_1: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SubmitVerificationRequest'];
-      };
-    };
-    responses: {
-      /** @description Created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['VerificationRequestResponse'];
-        };
-      };
-    };
-  };
-  verifyOtp: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['VerifyOtpDto'];
-      };
-    };
-    responses: {
-      /** @description Email verified */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['GenericMessageApiResponse'];
-        };
-      };
-    };
-  };
-  signUpUser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SignUpRequest'];
-      };
-    };
-    responses: {
-      /** @description Account created; verification code sent */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['GenericMessageApiResponse'];
-        };
-      };
-    };
-  };
-  resetPassword: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['PasswordReset'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['GenericResponseMessage'];
-        };
-      };
-    };
-  };
-  resendOtp: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ResendOtpRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['GenericResponseMessage'];
-        };
-      };
-    };
-  };
-  requestPasswordReset: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['PasswordResetRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['GenericResponseMessage'];
-        };
-      };
-    };
-  };
-  logout: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Token revoked */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['GenericMessageApiResponse'];
-        };
-      };
-    };
-  };
-  login: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['LoginRequest'];
-      };
-    };
-    responses: {
-      /** @description Access token issued */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['LoginApiResponse'];
-        };
-      };
-    };
-  };
-  revoke: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['VerificationDecisionRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['AdminVerificationDecisionResponse'];
-        };
-      };
-    };
-  };
-  reject: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['VerificationDecisionRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['AdminVerificationDecisionResponse'];
-        };
-      };
-    };
-  };
-  approve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['VerificationDecisionRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['AdminVerificationDecisionResponse'];
-        };
-      };
-    };
-  };
-  grant: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['GrantVerificationRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['AdminVerificationDecisionResponse'];
-        };
-      };
-    };
-  };
-  reject_1: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RejectCaseRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          '*/*': components['schemas']['CaseReviewDecisionApiResponse'];
-        };
-      };
-      /** @description Invalid request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Authentication required */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Moderator role required */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Unknown case */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Stale version or already decided */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/problem+json': components['schemas']['ProblemDetail'];
-        };
-      };
-      /** @description Audit failure */
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
       500: {
         headers: {
           [name: string]: unknown;
@@ -2852,18 +3257,1291 @@ export interface operations {
       };
     };
   };
-  approve_1: {
+  list_3: {
+    parameters: {
+      query?: {
+        /** @description List this comment's direct replies instead of top-level comments */
+        parentCommentId?: number;
+        /** @description Opaque cursor returned as nextCursor */
+        cursor?: string;
+        /** @description Page size (1–50) */
+        size?: number;
+      };
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommentListResponse'];
+        };
+      };
+      /** @description Invalid size, cursor or parentCommentId */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No approved case with this id, or no such parent comment on it */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  count: {
     parameters: {
       query?: never;
       header?: never;
       path: {
-        id: number;
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommentCountApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No approved case with this id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  photo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+        fileId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Redirect to a signed photo URL valid for five minutes */
+      302: {
+        headers: {
+          /** @description The signed photo URL */
+          Location: string;
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such public photo on an approved case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description File storage cannot issue download links */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  publicSightings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicSightingsApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No approved case with this id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  home: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PublicHomeApiResponse'];
+        };
+      };
+      /** @description Unexpected failure */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  upload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['CaseFileUploadRequest'];
+      };
+    };
+    responses: {
+      /** @description File uploaded */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseFileUploadResponse'];
+        };
+      };
+      /** @description Missing part, invalid purpose, file content or checksum */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Registered-user authorization required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description File exceeds the multipart upload limit */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Per-user upload quota exhausted */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Upload quota store unavailable */
+      503: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  listOwn: {
+    parameters: {
+      query?: {
+        /** @description Zero-based page. */
+        page?: number;
+        /** @description Page size (1–50). */
+        size?: number;
+        /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+        sort?: string[];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Reporter-owned case page */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReporterCaseListResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Registered-user role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  submit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CaseSubmissionRequest'];
+      };
+    };
+    responses: {
+      /** @description Case submitted */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseSubmissionApiResponse'];
+        };
+      };
+      /** @description Invalid fields, missing report or consent, outdated consent version, duplicate ids, wrong file purpose or photo cap exceeded */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Registered-user authorization required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description A referenced file is missing, deleted or belongs to another user */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description A referenced file is already attached */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
       };
       cookie?: never;
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['ApproveCaseRequest'];
+        'application/json': components['schemas']['CreateCommentRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommentApiResponse'];
+        };
+      };
+      /** @description Invalid body */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No approved case with this id, or the parent comment is missing, removed or deleted */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+        commentId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No approved case with this id, or no visible comment of the caller's on it */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  followState: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FollowStateApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  follow: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Following */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No approved case with this id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  unfollow: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Not following */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  readSettings_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingSettingsApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, sighting or photo, or the caller is not the case's reporter */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  settings_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SightingSettingsRequest'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, sighting or photo, or the caller is not the case's reporter */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The case is no longer missing */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  forFamily: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingDetailListApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, sighting or photo, or the caller is not the case's reporter */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  submit_2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubmitSightingRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OwnSightingApiResponse'];
+        };
+      };
+      /** @description Invalid body, dates or photos */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, it was taken down, or a photo is not the caller's */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The case is no longer missing */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many sightings sent */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  mine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OwnSightingListApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  photoUrl_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+        sightingId: number;
+        fileId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignedFileUrlApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, sighting or photo, or the caller is not the case's reporter */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description File storage cannot issue download links */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  mark_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+        sightingId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MarkSightingRequest'];
       };
     };
     responses: {
@@ -2873,7 +4551,165 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CaseReviewDecisionApiResponse'];
+          'application/json': components['schemas']['SightingDetailApiResponse'];
+        };
+      };
+      /** @description UNCHECKED, or CREDIBLE without a valid publicArea */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case, sighting or photo, or the caller is not the case's reporter */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The case is no longer missing */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  getOwnCase: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Case identifier. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Reporter case detail */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReporterCaseApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Registered-user role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown or foreign case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  setClosingStatement: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Case identifier. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetClosingStatementRequest'];
+      };
+    };
+    responses: {
+      /** @description Statement saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseLifecycleApiResponse'];
         };
       };
       /** @description Invalid request */
@@ -2894,7 +4730,7 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description Moderator role required */
+      /** @description Registered-user role required */
       403: {
         headers: {
           [name: string]: unknown;
@@ -2903,7 +4739,7 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description Unknown case */
+      /** @description Unknown or foreign case */
       404: {
         headers: {
           [name: string]: unknown;
@@ -2912,8 +4748,17 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description Stale version, already decided or no report */
+      /** @description Invalid state, stale version or unchanged statement */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
         headers: {
           [name: string]: unknown;
         };
@@ -2953,7 +4798,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CasePhotosAddedApiResponse'];
+          'application/json': components['schemas']['CasePhotosAddedApiResponse'];
         };
       };
       /** @description Invalid request */
@@ -3001,30 +4846,147 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
-  create: {
+  updateStatus: {
     parameters: {
       query?: never;
       header?: never;
       path: {
-        caseId: number;
+        /** @description Case identifier. */
+        id: number;
       };
       cookie?: never;
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['CreateCommentRequest'];
+        'application/json': components['schemas']['UpdateCaseStatusRequest'];
       };
     };
     responses: {
-      /** @description Created */
+      /** @description Status changed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseLifecycleApiResponse'];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Registered-user role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown or foreign case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Invalid state, stale version or transition */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Audit failure */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  report: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        commentId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReportCommentRequest'];
+      };
+    };
+    responses: {
+      /** @description Already reported */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommentReportApiResponse'];
+        };
+      };
+      /** @description Reported */
       201: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CommentApiResponse'];
+          'application/json': components['schemas']['CommentReportApiResponse'];
         };
       };
       /** @description Invalid body */
@@ -3045,8 +5007,44 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description No approved case with this id, or the parent comment is missing, removed or deleted */
+      /** @description Your own comment */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No visible comment with this id on a public case */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many reports */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -3056,31 +5054,1721 @@ export interface operations {
       };
     };
   };
-  updateProfile: {
+  listFollows: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor returned as nextCursor */
+        cursor?: string;
+        /** @description Page size (1–50) */
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FollowedCaseListResponse'];
+        };
+      };
+      /** @description Invalid size or cursor */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  listNotifications: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor returned as nextCursor */
+        cursor?: string;
+        /** @description Page size (1–50) */
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InAppNotificationListResponse'];
+        };
+      };
+      /** @description Invalid size or cursor */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  markAllRead: {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description All read */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  unreadCount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnreadCountApiResponse'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  markRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        notificationId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Read */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No notification of the caller's with this id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  search: {
+    parameters: {
+      query?: {
+        action?: string[];
+        actor?: string;
+        actorRole?: ('REGISTERED_USER' | 'MODERATOR' | 'SUPER_ADMIN' | 'SYSTEM')[];
+        targetType?: string;
+        targetId?: number;
+        caseId?: number;
+        id?: number;
+        from?: string;
+        to?: string;
+        cursor?: string;
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminAuditEventListResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  actions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AuditActionListApiResponse'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  list_2: {
+    parameters: {
+      query?: {
+        sort?: 'SUBMITTED' | 'PUBLISHED' | 'RESOLVED' | 'CLOSED' | 'UPDATED' | 'LAST_SEEN';
+        direction?: 'ASC' | 'DESC';
+        reviewStatus?: ('SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'TAKEN_DOWN')[];
+        caseStatus?: ('MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED')[];
+        region?: (
+          | 'AHAFO'
+          | 'ASHANTI'
+          | 'BONO'
+          | 'BONO_EAST'
+          | 'CENTRAL'
+          | 'EASTERN'
+          | 'GREATER_ACCRA'
+          | 'NORTH_EAST'
+          | 'NORTHERN'
+          | 'OTI'
+          | 'SAVANNAH'
+          | 'UPPER_EAST'
+          | 'UPPER_WEST'
+          | 'VOLTA'
+          | 'WESTERN'
+          | 'WESTERN_NORTH'
+        )[];
+        gender?: ('MALE' | 'FEMALE' | 'UNKNOWN')[];
+        priorityMinor?: boolean;
+        duplicateFlag?: boolean;
+        ageMin?: number;
+        ageMax?: number;
+        submittedFrom?: string;
+        submittedTo?: string;
+        publishedFrom?: string;
+        publishedTo?: string;
+        resolvedFrom?: string;
+        resolvedTo?: string;
+        closedFrom?: string;
+        closedTo?: string;
+        updatedFrom?: string;
+        updatedTo?: string;
+        lastSeenFrom?: string;
+        lastSeenTo?: string;
+        q?: string;
+        reporterEmail?: string;
+        cursor?: string;
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminCaseListResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  readSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingSettingsApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  settings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
       cookie?: never;
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['UpdateUserProfileRequest'];
+        'application/json': components['schemas']['SightingSettingsRequest'];
       };
     };
     responses: {
-      /** @description Updated user profile */
+      /** @description Saved */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The case is no longer missing */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  forCase: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['UserApiResponse'];
+          'application/json': components['schemas']['SightingDetailListApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such approved case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
   };
-  getOwnRequests: {
+  photoUrl: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+        sightingId: number;
+        fileId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignedFileUrlApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such case, sighting, or photo of that sighting */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description File storage cannot issue download links */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  mark: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+        sightingId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MarkSightingRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingDetailApiResponse'];
+        };
+      };
+      /** @description UNCHECKED, or CREDIBLE without a valid publicArea */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No such case or sighting */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The case is no longer missing */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  setClosingStatement_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Case identifier. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetClosingStatementRequest'];
+      };
+    };
+    responses: {
+      /** @description Statement saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseLifecycleApiResponse'];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Invalid state, stale version or unchanged statement */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Audit failure */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  feature: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['FeatureCaseRequest'];
+      };
+    };
+    responses: {
+      /** @description Case featured or renewed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseFeatureApiResponse'];
+        };
+      };
+      /** @description Missing, blank or over-long reason */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Super Admin role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Case is not approved and missing, or all four slots are taken (the detail names the cases holding them) */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  unfeature: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Case unfeatured */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GenericMessageApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Super Admin role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Case is not featured */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  restore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Case identifier. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RestoreCaseRequest'];
+      };
+    };
+    responses: {
+      /** @description Case restored */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseLifecycleApiResponse'];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required or moderator owns case */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Case is not taken down or version is stale */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Audit failure */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  updateStatus_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Case identifier. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateCaseStatusRequest'];
+      };
+    };
+    responses: {
+      /** @description Status changed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseLifecycleApiResponse'];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Invalid state, stale version or transition */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Audit failure */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  takeDown: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Case identifier. */
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TakeDownCaseRequest'];
+      };
+    };
+    responses: {
+      /** @description Case taken down */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseLifecycleApiResponse'];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required or moderator owns case */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Case is not approved or version is stale */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Audit failure */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  queue_2: {
+    parameters: {
+      query?: {
+        /** @description Zero-based page */
+        page?: number;
+        /** @description Page size (1–50) */
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommentModerationQueueListResponse'];
+        };
+      };
+      /** @description Invalid page or size */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  detail_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        commentId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommentModerationDetailApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown comment */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  keep: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        commentId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['KeepCommentRequest'];
+      };
+    };
+    responses: {
+      /** @description Kept */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ModerationDecisionApiResponse'];
+        };
+      };
+      /** @description Invalid notes */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required, or your own comment */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown comment */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No open reports */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        commentId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RemoveCommentRequest'];
+      };
+    };
+    responses: {
+      /** @description Removed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ModerationDecisionApiResponse'];
+        };
+      };
+      /** @description Invalid notes */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required, or your own comment */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown comment */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Already removed, or no open reports */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  preview: {
     parameters: {
       query?: never;
       header?: never;
@@ -3095,87 +6783,39 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['VerificationRequestListResponse'];
+          'application/json': components['schemas']['RetentionPreviewApiResponse'];
         };
       };
-    };
-  };
-  getUsers: {
-    parameters: {
-      query?: {
-        /** @description Zero-based page index (0..N) */
-        page?: number;
-        /** @description The size of the page to be returned */
-        size?: number;
-        /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
-        sort?: string[];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Users retrieved successfully */
-      200: {
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['UserListResponse'];
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-    };
-  };
-  getCurrentUser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Current user profile */
-      200: {
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['UserApiResponse'];
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-    };
-  };
-  getQueue: {
-    parameters: {
-      query?: {
-        status?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'REVOKED';
-        /** @description Zero-based page index (0..N) */
-        page?: number;
-        /** @description The size of the page to be returned */
-        size?: number;
-        /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
-        sort?: string[];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['AdminVerificationListResponse'];
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
     };
   };
-  queue: {
+  queue_1: {
     parameters: {
       query?: {
         /** @description SUBMITTED or UNDER_REVIEW; both by default */
@@ -3203,7 +6843,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ReviewQueueListResponse'];
+          'application/json': components['schemas']['ReviewQueueListResponse'];
         };
       };
       /** @description Invalid request */
@@ -3261,7 +6901,16 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['ReviewCaseDetailApiResponse'];
+          'application/json': components['schemas']['ReviewCaseDetailApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
       /** @description Authentication required */
@@ -3291,11 +6940,111 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  approve_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ApproveCaseRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseReviewDecisionApiResponse'];
+        };
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Stale version, already decided or no report */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Audit failure */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
     };
   };
   fileUrl: {
     parameters: {
-      query?: never;
+      query?: {
+        inline?: boolean;
+      };
       header?: never;
       path: {
         id: number;
@@ -3311,7 +7060,16 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['SignedFileUrlApiResponse'];
+          'application/json': components['schemas']['SignedFileUrlApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
       /** @description Authentication required */
@@ -3341,6 +7099,15 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
       /** @description File storage cannot issue download links */
       503: {
         headers: {
@@ -3352,26 +7119,58 @@ export interface operations {
       };
     };
   };
-  photo: {
+  reject_1: {
     parameters: {
       query?: never;
       header?: never;
       path: {
-        caseId: number;
-        fileId: number;
+        id: number;
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RejectCaseRequest'];
+      };
+    };
     responses: {
-      /** @description Redirect to a signed photo URL valid for five minutes */
-      302: {
+      /** @description OK */
+      200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': components['schemas']['CaseReviewDecisionApiResponse'];
+        };
       };
-      /** @description No such public photo on an approved case */
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown case */
       404: {
         headers: {
           [name: string]: unknown;
@@ -3380,8 +7179,86 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description File storage cannot issue download links */
-      503: {
+      /** @description Stale version or already decided */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Audit failure */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  queue: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        /** @description Page size (1-50) */
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SightingQueueListApiResponse'];
+        };
+      };
+      /** @description Invalid size or cursor */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -3394,16 +7271,71 @@ export interface operations {
   list_1: {
     parameters: {
       query?: {
-        /** @description List this comment's direct replies instead of top-level comments */
-        parentCommentId?: number;
-        /** @description Opaque cursor returned as nextCursor */
+        role?: 'REGISTERED_USER' | 'MODERATOR' | 'SUPER_ADMIN';
+        status?: 'PENDING_VERIFICATION' | 'ACTIVE' | 'SUSPENDED' | 'INACTIVE' | 'DEACTIVATED';
+        q?: string;
         cursor?: string;
-        /** @description Page size (1–50) */
         size?: number;
       };
       header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminUserListResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  deactivate: {
+    parameters: {
+      query?: never;
+      header?: never;
       path: {
-        caseId: number;
+        id: number;
       };
       cookie?: never;
     };
@@ -3415,10 +7347,10 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          '*/*': components['schemas']['CommentListResponse'];
+          'application/json': components['schemas']['AdminUserApiResponse'];
         };
       };
-      /** @description Invalid size, cursor or parentCommentId */
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
       400: {
         headers: {
           [name: string]: unknown;
@@ -3427,8 +7359,44 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description No approved case with this id, or no visible parent comment on it */
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The target is yourself or a Super Admin (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown user (code RESOURCE_NOT_FOUND). */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The user is already deactivated (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };
@@ -3438,26 +7406,40 @@ export interface operations {
       };
     };
   };
-  delete: {
+  changeRole: {
     parameters: {
       query?: never;
       header?: never;
       path: {
-        caseId: number;
-        commentId: number;
+        id: number;
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangeRoleRequest'];
+      };
+    };
     responses: {
-      /** @description Deleted */
-      204: {
+      /** @description OK */
+      200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          'application/json': components['schemas']['AdminUserApiResponse'];
+        };
       };
-      /** @description Not signed in */
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
       401: {
         headers: {
           [name: string]: unknown;
@@ -3466,8 +7448,1176 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description No approved case with this id, or no visible comment of the caller's on it */
+      /** @description The target is yourself or a Super Admin (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown user (code RESOURCE_NOT_FOUND). */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The user already has this role or is not ACTIVE (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  grant: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GrantVerificationRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminVerificationDecisionResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Administrators cannot grant their own badge (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown user (code RESOURCE_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The user is not active, already holds a badge or has a pending request (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  getQueue: {
+    parameters: {
+      query?: {
+        status?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'REVOKED';
+        /** @description Zero-based page index (0..N) */
+        page?: number;
+        /** @description The size of the page to be returned */
+        size?: number;
+        /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+        sort?: string[];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminVerificationListResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  approve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['VerificationDecisionRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminVerificationDecisionResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Administrators cannot decide their own request (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown verification request (code RESOURCE_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The request is not PENDING (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  reject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['VerificationDecisionRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminVerificationDecisionResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Administrators cannot decide their own request (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown verification request (code RESOURCE_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The request is not PENDING (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  revoke: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['VerificationDecisionRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminVerificationDecisionResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Administrators cannot decide their own request (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown verification request (code RESOURCE_NOT_FOUND). */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The request is not APPROVED (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  login: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LoginRequest'];
+      };
+    };
+    responses: {
+      /** @description Access token issued */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LoginApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Wrong email or password, or the account is not ACTIVE (unverified or deactivated). The response does not say which (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  logout: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Token revoked */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GenericMessageApiResponse'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  getCurrentUser: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Current user profile */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserApiResponse'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  updateProfile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateUserProfileRequest'];
+      };
+    };
+    responses: {
+      /** @description Updated user profile */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  requestPasswordReset: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PasswordResetRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GenericResponseMessage'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  resendOtp: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ResendOtpRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GenericResponseMessage'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  resetPassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PasswordReset'];
+      };
+    };
+    responses: {
+      /** @description Password changed. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GenericResponseMessage'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description password and confirmPassword differ (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  signUpUser: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SignUpRequest'];
+      };
+    };
+    responses: {
+      /** @description Account created; verification code sent */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GenericMessageApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  getUsers: {
+    parameters: {
+      query?: {
+        /** @description Zero-based page index (0..N) */
+        page?: number;
+        /** @description The size of the page to be returned */
+        size?: number;
+        /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+        sort?: string[];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Users retrieved successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserListResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  verifyOtp: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VerifyOtpDto'];
+      };
+    };
+    responses: {
+      /** @description Email verified; the account is ACTIVE */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GenericMessageApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  submit_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubmitVerificationRequest'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VerificationRequestApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller already holds a badge or has a pending request (code CONFLICT). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  getOwnRequests: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VerificationRequestListResponse'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
         headers: {
           [name: string]: unknown;
         };

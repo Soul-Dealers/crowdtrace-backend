@@ -1,5 +1,106 @@
 ## Unreleased
 
+- CT-041 (sightings): anyone signed in can report a sighting on a missing case (`POST /api/user/cases/{caseId}/sightings`:
+  date from the case's last-seen date to today in Accra, area, details, up to 3 private photos, 10 an hour). The
+  sender sees only "Received" or "Checked" (`GET /api/user/cases/{caseId}/sightings/mine`). The family and moderators read every
+  sighting of the case, mark each `CREDIBLE` (with a public area of up to 60 characters) or `NOT_CREDIBLE`, and can
+  hide areas on the public page (`sighting-settings`); the latest mark wins and each is audited. A moderator who
+  changes the family's verdict notifies the family. `GET /api/v1/admin/sightings` is the moderator queue of unchecked
+  sightings. `GET /api/public/cases/{caseId}/sightings` returns 14 daily counts of credible sightings and up to 10 of
+  them from the same 14 days, newest first, never the sender or their text. Sightings freeze when the case is not
+  public or not missing: no sending, marking or public display, still readable by the family and moderators. Sighting
+  photos (`SIGHTING_PHOTO`, private) are served only as short-lived signed links to the family and moderators, never
+  by the public photo endpoint, and are purged with the case's sensitive data. V36 adds the tables. Web: a
+  Sightings panel and send form on the case page, a Sightings section on the family's case page, and an admin
+  Sightings page. The API change widens the file-purpose and notification-type response enums.
+
+- CT-040 (home page and case page): `GET /api/public/home` returns four sections with no case in two of them:
+  up to 4 cases featured by a Super Admin, the 6 most recently missing, 6 "still missing" cases from a daily (UTC)
+  rotation that puts the longest-waiting cases first (never-rotated, then oldest last turn, then oldest approval),
+  and the 4 most recently found safe, plus exact open and found-safe counts. The rotation is picked by the day's
+  first request and stored (`home_rotation_days` claims the day, so simultaneous first requests store one set);
+  members that stop being open drop out until the next day. `PUT`/`DELETE /api/v1/admin/cases/{id}/feature`
+  (Super Admin) feature a case for 7 days or renew it (keeps its place, allowed when all 4 slots are full) and
+  unfeature it; a fifth feature is refused naming the holders. Each grant is a `case_features` row; resolving,
+  closing or taking down a case ends its feature in the same transaction, so reopening or restoring never brings it
+  back. Audit events `CASE.FEATURED`, `CASE.FEATURE_RENEWED` and `CASE.UNFEATURED` reference the grant by
+  `featureId`, which holds the reason and expiry (CT-020 D6 keeps free text out of audit). The admin case detail
+  carries `feature`. V35 adds the tables and partial indexes; query-plan tests pin that no home query reads a whole
+  table. Web: the home page shows the sections with photo-led cards ("Missing N days", no ticking clock) and exact
+  counts; the case page has a wider photo, the discussion straight under the header (`?tab=discussion` scrolls to
+  it), and Profile in the side panel with a link to the community rules; the admin case page has feature controls.
+
+- CT-037 (API contract): every response the test suite sees is now validated against the published OpenAPI 3.1
+  document, which was corrected to match: nullable fields list `null`, timestamps are documented as UTC without an
+  offset (`local-date-time`), every success-body property is required (Jackson always writes it), and missing
+  success, 302 `Location`, 413 and 500 responses are documented. `docs/api/openapi.json` is a committed snapshot;
+  the `API contract` PR check runs oasdiff against the target branch and fails breaking changes unless the PR has
+  the `api-breaking-approved` label. `docs/api/frontend-integration.md` covers auth, roles, errors, paging,
+  versions and 409s, uploads, public vs private fields and data formats; `docs/api/` (Scalar reference, guide,
+  `llms.txt`) is published to GitHub Pages from `dev`.
+- CT-035 (admin cases and audit): `GET /api/v1/admin/cases` (moderators and up) lists every case in any state,
+  keyset-paged by submitted, published, resolved, closed, last-updated or last-seen date in either direction, with
+  combinable filters (review state, outcome, region, gender, minor, duplicate, age range, a range on each date, case
+  id or name search of 3+ characters). Rows carry no reporter identity or free text; `reporterEmail` search is
+  Super Admin only. `GET /api/v1/admin/audit-events` (Super Admin) searches the append-only audit log newest first
+  by action, actor email or SYSTEM, role, target, a case's whole history (`caseId`, including its files) and date,
+  marking corrected events; `/actions` lists every recordable action. V33 adds the sort indexes, and query-plan
+  tests on 20k cases / 50k events pin that no filter reads a whole table. Web: `/admin/cases` (All Cases) and
+  `/admin/audit` (Audit Log) with filters kept in the URL, a History link on the case page, and the users page
+  opening with `?q=`. Corrections stay outside the app: a wrong case is taken down and resubmitted.
+- CT-038 (part 2 of 2, production stack and runbooks): `ops/production/` runs the app on one server with
+  Postgres (not published), Caddy (automatic HTTPS, only `/api/*` reaches the app), nightly `pg_dump` backups to a
+  separate S3 bucket with a Healthchecks.io ping, and the part 1 monitoring stack. The app trusts
+  `X-Forwarded-For` only from Caddy's fixed address, so IP rate limits see real clients. `make-super-admin.sh`
+  creates the first Super Admin with an audit event and signs that account out; `restore.sh` restores a backup.
+  The prod profile now maps `JWT_SECRET` and `OTP_HMAC_SECRET`. Runbooks in `docs/runbooks/` cover launch,
+  deploy and rollback, incidents, retention recovery, moderators and every environment variable;
+  `ops/production/smoke.sh` (CI job `production-smoke`) boots the stack and proves the steps they rely on.
+- CT-038 (part 1 of 2, observability): `/actuator/prometheus` serves Prometheus metrics only to Basic
+  `prometheus:<MONITORING_SCRAPE_TOKEN>` (constant-time check; Spring Security enforces a scrape-only authority on
+  that path, so encoded path variants cannot skip it and the token is not a login elsewhere) and refuses every
+  request when no token is set. Scheduled jobs get a pool of 4 threads; the public
+  liveness and readiness probes are unchanged. A sampler (every 30 s, 5 s timeout per check, never on the scrape
+  path) publishes `crowdtrace.dependency.up{dependency=db|s3}` and `crowdtrace.monitoring.sampled_at`; the new `s3`
+  health check does HeadBucket (needs `s3:ListBucket`). Retention gauges are now sampled the same way and refreshed
+  after each run, and `crowdtrace.retention.mode{mode}` shows the configured mode. Email sends are counted as
+  `crowdtrace.email.sends{outcome=sent|failed}`; request latency has histogram buckets. `ops/monitoring/` adds a
+  Docker Compose overlay with Prometheus (30-day retention, no published port) and Grafana (127.0.0.1:3001, SSH
+  tunnel), a provisioned overview dashboard, alert rules (app down, database down, S3 down, email failing, server
+  errors, notifications exhausted, retention failed or stale while deleting, monitoring stale, watchdog), email
+  alerts through Resend SMTP, and Healthchecks.io webhooks for the watchdog heartbeat and email failures.
+  `ops/monitoring/smoke.sh` (CI job `monitoring-smoke`) starts the stack and proves scraping, provisioning and that
+  stopping Postgres raises "Database down". `LogRedactionTest` runs signup, OTP, login, password reset and case
+  submission with DEBUG logging and asserts no email, password, code, JWT or sensitive detail is logged.
+  Runbooks are part 2.
+
+- CT-033: retention cleanup runs daily at 03:30 (`crowdtrace.retention.cron`) on one instance at a time, under a
+  Postgres advisory lock. `crowdtrace.retention.mode` (env `CROWDTRACE_RETENTION_MODE`) is `OFF`, `DRY_RUN` or
+  `DELETE` and defaults to `DRY_RUN` everywhere: no environment deletes until someone sets `DELETE`. Super Admins
+  check what is due with `GET /api/v1/admin/retention/preview` (mode, cutoffs, totals per reason, each due case's
+  id, reason, window start, whether details exist and live report count, plus report objects still to remove);
+  ids and counts only, not audited. Each run gets a run id that is the correlation id of its logs and audit rows,
+  and inserts one `retention_runs` row (V32; append-only, enforced by trigger like `audit_events`) with its counts
+  and outcome. If the advisory lock cannot be released, its pooled connection is evicted so the lock dies with it. A failed case or object, or an
+  exception escaping the run (including no database connection for the lock), logs ERROR `Retention run failed`
+  with the run id and counts so far and records the run FAILED; failed items retry on the next run. Meters:
+  `retention.cases{outcome}`, `retention.objects{outcome}`, and gauges `retention.last_run.failed` and
+  `retention.last_run.success_timestamp`, read from the latest DELETE row so every instance agrees (DRY_RUN rows
+  never move them). Nothing is exposed over HTTP yet; CT-038 routes these to alerts.
+  `CaseRetentionService.deleteExpiredSensitiveData` now takes caller-owned `RetentionRunCounts` instead of
+  returning `RetentionRunResult`.
+
+- CT-032: retention deletion of sensitive case data. `CaseRetentionService.deleteExpiredSensitiveData()`
+  cleans cases that are APPROVED and resolved (found safe, deceased, closed) 12 months ago, TAKEN_DOWN 12 months
+  after `taken_down_at`, or REJECTED 7 days after the rejecting review. Missing, submitted and under-review cases
+  are never touched. Per case, in its own transaction under a row lock with eligibility re-checked: the
+  sensitive-details row is deleted, live REPORT files are marked deleted, `cases.sensitive_data_deleted_at` is
+  stamped, and `RETENTION.CASE_FILE_DELETED` (per file) plus `RETENTION.CASE_SENSITIVE_DATA_PURGED` are
+  audited. Public identity, status, history, photos and comments stay. Storage objects are removed after the
+  database commit by a sweep that stamps `case_files.storage_deleted_at`, so a failed object delete is retried
+  on the next run. Runs are idempotent and carry a run id in the log MDC. Migration V31 adds both markers.
+  Scheduling, dry-run, metrics and alerts are CT-033.
+
 - CT-022 (part): `GET /api/public/cases/{caseId}` now returns `photoIds`, the case's live PUBLIC PHOTO file IDs
   oldest first (ties by ID), using the same filter as list thumbnails, so each one resolves through
   `GET /api/public/cases/{caseId}/photos/{fileId}`. Empty array when there are none. The list endpoint is unchanged.

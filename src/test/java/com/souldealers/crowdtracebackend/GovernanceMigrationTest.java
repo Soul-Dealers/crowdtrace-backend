@@ -10,9 +10,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -25,11 +22,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @SpringBootTest(properties = {"spring.flyway.enabled=true", "spring.jpa.hibernate.ddl-auto=none"})
 @ActiveProfiles("test")
 @TestPropertySource(properties = "cors.allowed-origins=http://localhost")
-@Testcontainers
 class GovernanceMigrationTest {
-
-    @Container
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
+    static final TestPostgres.Database POSTGRES = TestPostgres.newDatabase();
 
     @DynamicPropertySource
     static void usePostgres(DynamicPropertyRegistry registry) {
@@ -361,8 +355,10 @@ class GovernanceMigrationTest {
     @Test
     void governanceIndexesExist() {
         assertThat(indexesOn("case_reviews")).contains("idx_case_reviews_case", "idx_case_reviews_reviewer");
-        assertThat(indexesOn("audit_events")).contains("idx_audit_events_target", "idx_audit_events_actor")
-                .doesNotContain("idx_audit_events_action", "idx_audit_events_occurred");
+        // V17 dropped the action and time indexes until a reader needed them; V33 adds them back for the
+        // CT-035 audit search, which pages newest first and filters by action.
+        assertThat(indexesOn("audit_events")).contains("idx_audit_events_target", "idx_audit_events_actor",
+                "idx_audit_events_action", "idx_audit_events_occurred");
         assertThat(indexesOn("content_reports")).contains("uq_content_reports_open_reporter", "idx_content_reports_open_queue", "idx_content_reports_reporter")
                 .doesNotContain("idx_content_reports_open_comment");
     }
