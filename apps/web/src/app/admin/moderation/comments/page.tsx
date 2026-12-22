@@ -145,7 +145,7 @@ function Detail({
               type="button"
               disabled={!notes.trim() || decide.isPending}
               onClick={() => decide.mutate({ decision: 'remove', notes: notes.trim() })}
-              className="rounded-lg bg-destructive px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+              className="rounded-lg bg-destructive-strong px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
             >
               Remove comment
             </button>
