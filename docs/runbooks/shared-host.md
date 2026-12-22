@@ -32,6 +32,8 @@ here. The Docker setup in `launch.md` still applies to a server of its own.
    scp ops/production/make-super-admin.sql vhi:
    ssh -t vhi 'sudo -u postgres psql -v ON_ERROR_STOP=1 -v email=you@example.com -d crowdtrace < make-super-admin.sql'
    ```
+   For an address that cannot receive the sign-up code, skip both and run
+   `ops/shared-host/create-super-admin.sh admin@example.com`. It asks for a password.
 
 ## Later
 
