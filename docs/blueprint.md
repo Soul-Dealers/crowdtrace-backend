@@ -481,7 +481,7 @@ Tasks:
 ├── POST /api/user/cases/{id}/comments
 ├── GET /api/public/cases/{id}/comments
 ├── Require authenticated users to post
-├── Display pseudonym and verified badge only
+├── Display pseudonym, verified badge and an "Author" label for the case's reporter only
 ├── Paginate comments
 └── Prevent comments on unavailable or taken-down cases
 ```

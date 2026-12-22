@@ -26,6 +26,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static com.souldealers.crowdtracebackend.shared.CustomMessages.CASE_NOT_FOUND;
@@ -57,7 +58,7 @@ class CommentServiceImpl implements CommentService {
         }
         Comment saved = comments.save(Comment.post(caseId, parentId, authorId, request.body().strip(), now()));
         events.publishEvent(CommentPostedEvent.of(caseId, saved.getId(), parentId, authorId));
-        return toResponse(saved, userService.getPublicProfile(authorId), 0);
+        return toResponse(saved, userService.getPublicProfile(authorId), findReporterId(caseId), 0);
     }
 
     @Override
@@ -97,8 +98,10 @@ class CommentServiceImpl implements CommentService {
         // A removed or deleted comment's author is never looked up, let alone returned.
         Map<Long, PublicUserResponse> authors = userService.getPublicProfiles(
                 page.stream().filter(c -> !c.isRemoved() && !c.isDeleted()).map(Comment::getAuthorId).distinct().toList());
+        Long reporterId = findReporterId(caseId);
         List<CommentResponse> content = page.stream()
-                .map(c -> toResponse(c, authors.get(c.getAuthorId()), replyCounts.getOrDefault(c.getId(), 0L)))
+                .map(c -> toResponse(c, authors.get(c.getAuthorId()), reporterId,
+                        replyCounts.getOrDefault(c.getId(), 0L)))
                 .toList();
         String next = hasNext ? new SeekCursor(page.getLast().getCreatedAt(), page.getLast().getId()).encode() : null;
         return new CursorResponse<>(content, size, hasNext, next);
@@ -114,6 +117,10 @@ class CommentServiceImpl implements CommentService {
         comments.scrubByAuthor(commentId, now());
     }
 
+    private Long findReporterId(Long caseId) {
+        return caseQueryService.findReporterId(caseId).orElse(null);
+    }
+
     private void requirePublicCase(Long caseId) {
         if (!caseQueryService.isPublicCase(caseId)) {
             throw new NotFoundException(CASE_NOT_FOUND);
@@ -125,16 +132,18 @@ class CommentServiceImpl implements CommentService {
         return LocalDateTime.now(clock).truncatedTo(ChronoUnit.MICROS);
     }
 
-    private static CommentResponse toResponse(Comment comment, PublicUserResponse author, long replyCount) {
+    private static CommentResponse toResponse(Comment comment, PublicUserResponse author, Long reporterId,
+                                              long replyCount) {
         if (comment.isRemoved()) {
-            return new CommentResponse(comment.getId(), comment.getParentCommentId(), null, null,
+            return new CommentResponse(comment.getId(), comment.getParentCommentId(), null, false, null,
                     comment.getCreatedAt(), replyCount, false, true);
         }
         if (comment.isDeleted()) {
-            return new CommentResponse(comment.getId(), comment.getParentCommentId(), null, null,
+            return new CommentResponse(comment.getId(), comment.getParentCommentId(), null, false, null,
                     comment.getCreatedAt(), replyCount, true, false);
         }
-        return new CommentResponse(comment.getId(), comment.getParentCommentId(), author, comment.getBody(),
+        return new CommentResponse(comment.getId(), comment.getParentCommentId(), author,
+                Objects.equals(comment.getAuthorId(), reporterId), comment.getBody(),
                 comment.getCreatedAt(), replyCount, false, false);
     }
 }

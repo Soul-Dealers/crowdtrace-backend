@@ -124,6 +124,15 @@ class CaseSubmissionRequestValidationTest {
         assertThat(validator.validate(withString(field, "x".repeat(maximum)))).isEmpty();
     }
 
+    @Test
+    void takesAtMostTwoAdditionalContactNumbers() {
+        assertThat(violationFields(validRequest().toBuilder()
+                .additionalContactNumbers(List.of("0245617720", "0201234567")).build())).isEmpty();
+        assertThat(violationFields(validRequest().toBuilder()
+                .additionalContactNumbers(List.of("0245617720", "0201234567", "0270000000")).build()))
+                .containsExactly("additionalContactNumbers");
+    }
+
     @ParameterizedTest
     @MethodSource("invalidFileIds")
     void rejectsNullOrNonPositiveReportFileIds(Long id) {

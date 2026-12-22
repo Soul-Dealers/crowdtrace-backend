@@ -5,6 +5,7 @@ import { Suspense, useState } from 'react';
 import { AuthCard } from '@/components/app/auth-card';
 import { CodeField } from '@/components/app/code-field';
 import { Field, FormMessage, formValues } from '@/components/app/form';
+import { PasswordField } from '@/components/app/password-field';
 import { Button } from '@/components/ui/button';
 import { api, errorMessage } from '@/lib/api/client';
 
@@ -34,14 +35,8 @@ function ResetForm() {
       <FormMessage error={error} />
       <Field label="Email" name="email" type="email" required defaultValue={email} />
       <CodeField label="Reset code" name="code" />
-      <Field
-        label="New password"
-        name="password"
-        type="password"
-        required
-        autoComplete="new-password"
-      />
-      <Field label="Confirm password" name="confirmPassword" type="password" required />
+      <PasswordField label="New password" name="password" required autoComplete="new-password" />
+      <PasswordField label="Confirm password" name="confirmPassword" required autoComplete="new-password" />
       <Button>Reset password</Button>
     </form>
   );

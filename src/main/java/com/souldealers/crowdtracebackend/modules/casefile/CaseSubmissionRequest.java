@@ -26,6 +26,7 @@ public record CaseSubmissionRequest(
         @NotBlank String clothing,
         @NotBlank String circumstances,
         @NotBlank @Size(max = 32) String publicContactNumber,
+        @Size(max = 2) List<@NotBlank @Size(max = 32) String> additionalContactNumbers,
         @NotNull @Valid SensitiveDetailsInput sensitiveDetails,
         @NotNull @Valid ConsentInput consent,
         @NotEmpty List<@NotNull @Positive Long> reportFileIds,

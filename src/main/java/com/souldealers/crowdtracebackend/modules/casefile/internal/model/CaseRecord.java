@@ -25,6 +25,7 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @EntityListeners(CaseRecordTimestamps.class)
@@ -74,6 +75,12 @@ public class CaseRecord {
 
     @Column(name = "public_contact_number", nullable = false, length = 32)
     private String publicContactNumber;
+
+    /** At most two more public numbers, in the order the reporter gave them. */
+    @Builder.Default
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "additional_contact_numbers", nullable = false, columnDefinition = "text[]")
+    private List<String> additionalContactNumbers = List.of();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "review_status", nullable = false, length = 32)

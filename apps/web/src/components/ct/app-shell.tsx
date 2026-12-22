@@ -4,8 +4,28 @@ import Link from 'next/link';
 import { Plus, X } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { useSession } from '@/lib/auth';
+import { useLogout } from '@/lib/use-logout';
 import { SideNav } from './side-nav';
 import { TopBar } from './top-bar';
+
+function DrawerAccount({ onNavigate }: { onNavigate: () => void }) {
+  const session = useSession();
+  const logout = useLogout();
+  if (!session) return null;
+  return (
+    <div className="mx-4 mb-4 flex items-center gap-3 border-t border-border pt-4">
+      <Link href="/account" onClick={onNavigate}
+        className="min-w-0 flex-1 truncate px-2.5 py-1.5 text-[15px] text-text-secondary hover:text-foreground">
+        {session.displayName}
+      </Link>
+      <button type="button" onClick={() => { onNavigate(); void logout(); }}
+        className="shrink-0 rounded-lg border border-border px-3 py-1.5 text-sm text-text-secondary hover:text-foreground">
+        Log out
+      </button>
+    </div>
+  );
+}
 
 /** Top bar, left navigation and the page. Below lg the nav moves into a drawer. */
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -36,6 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button type="button" aria-label="Close menu" onClick={() => setOpen(false)}
               className="absolute right-3 top-3 rounded-full p-1.5 text-text-secondary hover:bg-secondary"><X className="size-4" /></button>
             <div className="pt-8">{sidebar}</div>
+            <DrawerAccount onNavigate={() => setOpen(false)} />
           </div>
         </div>
       )}

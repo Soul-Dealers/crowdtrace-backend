@@ -33,7 +33,16 @@ function VerifyForm() {
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
       <FormMessage error={error} success={notice} />
-      <Field label="Email" name="email" type="email" required defaultValue={initialEmail} />
+      {initialEmail ? (
+        <>
+          <p className="break-words text-sm text-muted-foreground">
+            Enter the code we sent to <span className="text-foreground">{initialEmail}</span>.
+          </p>
+          <input type="hidden" name="email" value={initialEmail} />
+        </>
+      ) : (
+        <Field label="Email" name="email" type="email" required />
+      )}
       <CodeField label="Code" name="code" />
       <Button>Verify</Button>
       <Button
@@ -49,7 +58,7 @@ function VerifyForm() {
 
 export default function VerifyOtpPage() {
   return (
-    <AuthCard title="Verify your email" description="Enter the code we emailed you.">
+    <AuthCard title="Verify your email">
       <Suspense>
         <VerifyForm />
       </Suspense>

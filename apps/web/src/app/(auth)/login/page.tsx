@@ -42,14 +42,15 @@ function LoginForm() {
       <Field label="Email" name="email" type="email" required autoComplete="email" />
       <PasswordField label="Password" name="password" required autoComplete="current-password" />
       <Button disabled={pending}>{pending ? 'Logging in…' : 'Log in'}</Button>
-      <div className="flex justify-between text-sm">
-        <Link href="/forgot-password" className="text-text-secondary hover:text-foreground">
-          Forgot password?
-        </Link>
+      <Link href="/forgot-password" className="justify-self-start text-sm text-text-secondary hover:text-foreground">
+        Forgot password?
+      </Link>
+      <p className="border-t border-border pt-4 text-center text-sm text-muted-foreground">
+        New here?{' '}
         <Link href="/signup" className="font-medium text-brand hover:underline">
           Create an account
         </Link>
-      </div>
+      </p>
     </form>
   );
 }

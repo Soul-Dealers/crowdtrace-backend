@@ -32,7 +32,8 @@ final class CaseMapper {
                 c.getRegion(), deceased ? null : c.getLastSeenLocation(),
                 deceased ? null : c.getPhysicalDescription(), deceased ? null : c.getClothing(),
                 deceased ? null : c.getCircumstances(), c.getCaseStatus(), c.getClosingStatement(),
-                deceased ? null : c.getPublicContactNumber(), c.getApprovedAt(), c.getResolvedAt(),
+                deceased ? null : c.getPublicContactNumber(),
+                deceased ? List.of() : c.getAdditionalContactNumbers(), c.getApprovedAt(), c.getResolvedAt(),
                 deceased ? CasePresentation.DECEASED_NOTICE : CasePresentation.STANDARD, List.copyOf(photoIds));
     }
 
@@ -46,7 +47,8 @@ final class CaseMapper {
     static ReporterCaseResponse toReporter(CaseRecord c, @Nullable CaseSensitiveDetails d) {
         return new ReporterCaseResponse(c.getId(), c.getFullName(), c.getAge(), c.getGender(), c.getLastSeenDate(),
                 c.getRegion(), c.getLastSeenLocation(), c.getPhysicalDescription(), c.getClothing(),
-                c.getCircumstances(), c.getPublicContactNumber(), c.getReviewStatus(), c.getCaseStatus(),
+                c.getCircumstances(), c.getPublicContactNumber(), c.getAdditionalContactNumbers(),
+                c.getReviewStatus(), c.getCaseStatus(),
                 c.getClosingStatement(), c.getSubmittedAt(), c.getApprovedAt(), toSensitive(d), c.getVersion(),
                 c.getResolvedAt(), c.getClosedAt());
     }
@@ -65,7 +67,8 @@ final class CaseMapper {
             List<CaseFile> liveFiles, List<CaseConsent> consents, @Nullable CaseFeatureResponse feature) {
         return new AdminCaseResponse(c.getId(), c.getReporterId(), reporterEmail, c.getFullName(), c.getAge(),
                 c.getGender(), c.getLastSeenDate(), c.getRegion(), c.getLastSeenLocation(), c.getPhysicalDescription(),
-                c.getClothing(), c.getCircumstances(), c.getPublicContactNumber(), c.getReviewStatus(), c.getCaseStatus(),
+                c.getClothing(), c.getCircumstances(), c.getPublicContactNumber(), c.getAdditionalContactNumbers(),
+                c.getReviewStatus(), c.getCaseStatus(),
                 c.getClosingStatement(), c.isPriorityMinor(), c.isDuplicateFlag(), c.getVersion(), c.getSubmittedAt(),
                 c.getApprovedAt(), c.getResolvedAt(), c.getClosedAt(), toSensitive(d),
                 // Sighting photos belong to the sighting review, not the case evidence.

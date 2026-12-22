@@ -81,7 +81,13 @@ record RetentionFixtures(JdbcTemplate jdbc, CaseRecordRepository cases, LocalDat
                 + "RETURNING id", Long.class, caseId, user());
     }
 
-    Map<String, Object> caseRow(long id) { return jdbc.queryForMap("SELECT * FROM cases WHERE id = ?", id); }
+    Map<String, Object> caseRow(long id) {
+        Map<String, Object> row = jdbc.queryForMap("SELECT * FROM cases WHERE id = ?", id);
+        // A JDBC array equals only itself; as text it compares by content.
+        row.compute("additional_contact_numbers", (column, numbers) -> String.valueOf(numbers));
+        return row;
+    }
+
     Map<String, Object> fileRow(long id) { return jdbc.queryForMap("SELECT * FROM case_files WHERE id = ?", id); }
     Map<String, Object> commentRow(long id) { return jdbc.queryForMap("SELECT * FROM comments WHERE id = ?", id); }
 

@@ -463,6 +463,8 @@ public class OpenApiConfig {
                 .addProperties("caseStatus", new StringSchema())
                 .addProperties("closingStatement", nullableString())
                 .addProperties("publicContactNumber", nullableString())
+                .addProperties("additionalContactNumbers", new ArraySchema().maxItems(2)
+                        .items(new StringSchema().minLength(1).maxLength(32)))
                 .addProperties("approvedAt", new StringSchema().format("date-time"))
                 .addProperties("resolvedAt", nullableString().format("date-time"))
                 .addProperties("presentation", new StringSchema()._enum(List.of("STANDARD", "DECEASED_NOTICE")))
@@ -484,6 +486,8 @@ public class OpenApiConfig {
                 .addProperties("clothing", nullableString())
                 .addProperties("circumstances", nullableString())
                 .addProperties("publicContactNumber", nullableString())
+                .addProperties("additionalContactNumbers", new ArraySchema().maxItems(2)
+                        .items(new StringSchema().minLength(1).maxLength(32)))
                 .addProperties("reviewStatus", new StringSchema())
                 .addProperties("caseStatus", nullableString())
                 .addProperties("closingStatement", nullableString())
@@ -529,6 +533,8 @@ public class OpenApiConfig {
                         .format("int64").description("Null for a top-level comment"))
                 .addProperties("author", nullableRef("#/components/schemas/PublicUserResponse")
                         .description("Null when the comment was removed or its author deleted it"))
+                .addProperties("caseAuthor", new BooleanSchema()
+                        .description("The comment's author reported this case; false once removed or deleted"))
                 .addProperties("body", nullableString()
                         .description("Null when the comment was removed or its author deleted it"))
                 .addProperties("createdAt", new StringSchema().format("date-time"))
@@ -537,7 +543,7 @@ public class OpenApiConfig {
                 .addProperties("deleted", new BooleanSchema().description("The author deleted this comment"))
                 .addProperties("removed", new BooleanSchema()
                         .description("A moderator removed this comment; takes precedence over deleted"))
-                .required(List.of("id", "parentCommentId", "author", "body", "createdAt", "replyCount", "deleted",
+                .required(List.of("id", "parentCommentId", "author", "caseAuthor", "body", "createdAt", "replyCount", "deleted",
                         "removed"));
     }
 
@@ -708,6 +714,8 @@ public class OpenApiConfig {
                 .addProperties("clothing", new StringSchema())
                 .addProperties("circumstances", new StringSchema())
                 .addProperties("publicContactNumber", new StringSchema())
+                .addProperties("additionalContactNumbers", new ArraySchema().maxItems(2)
+                        .items(new StringSchema().minLength(1).maxLength(32)))
                 .addProperties("reviewStatus", new StringSchema())
                 .addProperties("caseStatus", nullableString())
                 .addProperties("closingStatement", nullableString())
@@ -793,6 +801,8 @@ public class OpenApiConfig {
                 .addProperties("clothing", new StringSchema().minLength(1))
                 .addProperties("circumstances", new StringSchema().minLength(1))
                 .addProperties("publicContactNumber", new StringSchema().minLength(1).maxLength(32))
+                .addProperties("additionalContactNumbers", new ArraySchema().maxItems(2)
+                        .items(new StringSchema().minLength(1).maxLength(32)))
                 .addProperties("sensitiveDetails", new Schema<>().$ref("#/components/schemas/SensitiveDetailsInput"))
                 .addProperties("consent", new Schema<>().$ref("#/components/schemas/ConsentInput"))
                 .addProperties("reportFileIds", new ArraySchema().minItems(1)
