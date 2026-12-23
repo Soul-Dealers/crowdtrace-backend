@@ -1,5 +1,6 @@
 package com.souldealers.lastseen.modules.identity.internal.service;
 
+import com.souldealers.lastseen.modules.identity.AdminUserDetailResponse;
 import com.souldealers.lastseen.modules.identity.AdminUserResponse;
 import com.souldealers.lastseen.modules.identity.AdminUserService;
 import com.souldealers.lastseen.modules.identity.RequiresSuperAdmin;
@@ -8,6 +9,7 @@ import com.souldealers.lastseen.modules.identity.UserStatus;
 import com.souldealers.lastseen.modules.identity.internal.model.User;
 import com.souldealers.lastseen.modules.identity.internal.repository.AdminUserSpecification;
 import com.souldealers.lastseen.modules.identity.internal.repository.UserRepository;
+import com.souldealers.lastseen.modules.identity.internal.repository.VerificationRequestRepository;
 import com.souldealers.lastseen.shared.ConflictException;
 import com.souldealers.lastseen.shared.CursorResponse;
 import com.souldealers.lastseen.shared.NotFoundException;
@@ -30,6 +32,7 @@ public class AdminUserServiceImpl implements AdminUserService {
     static final int MAX_SIZE = 50;
 
     private final UserRepository userRepository;
+    private final VerificationRequestRepository verificationRequests;
     private final AuditRecorder auditRecorder;
 
     @Override
@@ -47,6 +50,16 @@ public class AdminUserServiceImpl implements AdminUserService {
                 : null;
         return new CursorResponse<>(page.stream().map(AdminUserServiceImpl::toResponse).toList(), limit, hasNext,
                 nextCursor);
+    }
+
+    @Override
+    @RequiresSuperAdmin
+    @Transactional(readOnly = true)
+    public AdminUserDetailResponse get(long userId) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+        return new AdminUserDetailResponse(toResponse(user), user.getAvatarSeed(), user.getBadgeType(),
+                verificationRequests.findByUserIdOrderByCreatedAtDesc(userId).stream()
+                        .map(VerificationServiceImpl::toAdminResponse).toList());
     }
 
     @Override

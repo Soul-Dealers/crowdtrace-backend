@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, errorMessage, unwrap, type Schemas } from '@/lib/api/client';
 
 export type AdminUser = Schemas['AdminUserResponse'];
@@ -20,6 +20,17 @@ export function useAdminUsers(filters: UserFilters, size = 20) {
         }),
       ),
     getNextPageParam: (last) => (last.hasNext ? (last.nextCursor ?? undefined) : undefined),
+  });
+}
+
+/** One user's details; refreshed with the list after a role change or deactivation. */
+export function useAdminUser(id: number) {
+  return useQuery({
+    queryKey: [...KEY, 'detail', id],
+    queryFn: async () =>
+      unwrap<Schemas['AdminUserDetailResponse']>(
+        await api.GET('/api/v1/admin/users/{id}', { params: { path: { id } } }),
+      ),
   });
 }
 

@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Super Admins can open a user from the Users page: `GET /api/v1/admin/users/{id}` returns the account, its badge and
+  its verification requests. The page links to the cases they reported and their audit history.
+
 - Verification requests take an uploaded badge photo or certificate (PDF, JPEG or PNG, private) instead of typed text:
   `evidenceFileId` replaces `evidenceReference` in `POST /api/v1/verification-requests`. Moderators open it through
   `GET /api/v1/admin/verification-requests/{id}/evidence/url`, audited as `VERIFICATION.EVIDENCE_VIEWED`. Older

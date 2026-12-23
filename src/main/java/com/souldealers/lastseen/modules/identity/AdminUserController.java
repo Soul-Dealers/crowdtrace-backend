@@ -43,6 +43,18 @@ public class AdminUserController {
         return ApiResponse.success(adminUserService.list(role, status, q, cursor, size), "Users retrieved successfully");
     }
 
+    @GetMapping("/{id}")
+    @RequiresSuperAdmin
+    @Operation(summary = "Get a user's details",
+            description = "The account, its badge and its verification requests, newest first.",
+            tags = "Administration",
+            responses = {@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/AdminUserDetailApiResponse"))),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Unknown user (code RESOURCE_NOT_FOUND).")})
+    public ApiResponse<AdminUserDetailResponse> get(@PathVariable long id) {
+        return ApiResponse.success(adminUserService.get(id), "User retrieved successfully");
+    }
+
     @PostMapping("/{id}/role")
     @RequiresSuperAdmin
     @Operation(summary = "Change a user's role between REGISTERED_USER and MODERATOR",

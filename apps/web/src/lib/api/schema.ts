@@ -1212,6 +1212,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/users/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a user's details
+     * @description The account, its badge and its verification requests, newest first.
+     */
+    get: operations['get_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/users/{id}/deactivate': {
     parameters: {
       query?: never;
@@ -1745,6 +1765,21 @@ export interface components {
       nextCursor: string | null;
       /** Format: int32 */
       size: number;
+    };
+    /** @description A user's details */
+    AdminUserDetailApiResponse: {
+      data: components['schemas']['AdminUserDetailResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    AdminUserDetailResponse: {
+      /** Format: uuid */
+      avatarSeed: string;
+      /** @description The badge the user holds now */
+      badgeType: string | null;
+      user: components['schemas']['AdminUserResponse'];
+      verificationRequests: components['schemas']['AdminVerificationRequestResponse'][];
     };
     /** @description Super Admin user cursor page */
     AdminUserListResponse: {
@@ -8054,6 +8089,73 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  get_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminUserDetailApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown user (code RESOURCE_NOT_FOUND). */
+      404: {
         headers: {
           [name: string]: unknown;
         };

@@ -1,28 +1,22 @@
 'use client';
 
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { FormMessage, NativeSelect } from '@/components/app/form';
 import { RequireAuth } from '@/components/app/require-auth';
 import { StatusBadge } from '@/components/app/status-badge';
+import { UserActions } from '@/components/app/user-actions';
 import { PageHeader, TABLE } from '@/components/ct/page-header';
 import { Panel } from '@/components/ct/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { errorMessage } from '@/lib/api/client';
-import {
-  ACTION_LABEL,
-  availableActions,
-  confirmText,
-  useAdminUsers,
-  useUserAction,
-  type AdminUser,
-  type UserAction,
-  type UserFilters,
-} from '@/lib/admin-users';
+import { useAdminUsers, type UserFilters } from '@/lib/admin-users';
 import { useSession } from '@/lib/auth';
 import { formatDate, humanize } from '@/lib/enums';
+import { cn } from '@/lib/utils';
 
 const ROLES = ['REGISTERED_USER', 'MODERATOR', 'SUPER_ADMIN'] as const;
 const STATUSES = ['ACTIVE', 'PENDING_VERIFICATION', 'SUSPENDED', 'INACTIVE', 'DEACTIVATED'] as const;
@@ -35,55 +29,6 @@ function useDebounced(value: string, ms = 300) {
     return () => clearTimeout(timer);
   }, [value, ms]);
   return debounced;
-}
-
-function Actions({ user, myEmail }: { user: AdminUser; myEmail?: string }) {
-  const [pending, setPending] = useState<UserAction>();
-  const run = useUserAction();
-  const actions = availableActions(user, myEmail);
-  // The refetch after a 409 may leave no actions on this row; the message still explains why.
-  const error = run.isError && <FormMessage error={run.error.message} />;
-  if (actions.length === 0) return error || null;
-
-  if (pending) {
-    return (
-      <span className="flex flex-wrap items-center justify-end gap-2">
-        <span className="text-text-secondary">{confirmText(pending, user.displayName)}</span>
-        <Button
-          size="sm"
-          variant={pending === 'promote' ? 'default' : 'destructive'}
-          disabled={run.isPending}
-          onClick={() => run.mutate({ action: pending, id: user.id }, { onSettled: () => setPending(undefined) })}
-        >
-          Confirm
-        </Button>
-        <Button size="sm" variant="ghost" onClick={() => setPending(undefined)}>
-          Cancel
-        </Button>
-      </span>
-    );
-  }
-  return (
-    <span className="flex flex-col items-end gap-1">
-      <span className="flex justify-end gap-1.5">
-        {actions.map((action) => (
-          <Button
-            key={action}
-            size="sm"
-            variant="outline"
-            className={action === 'deactivate' ? 'text-destructive' : undefined}
-            onClick={() => {
-              run.reset();
-              setPending(action);
-            }}
-          >
-            {ACTION_LABEL[action]}
-          </Button>
-        ))}
-      </span>
-      {error}
-    </span>
-  );
 }
 
 function Users() {
@@ -148,8 +93,10 @@ function Users() {
             </thead>
             <tbody>
               {rows.map((u) => (
-                <tr key={u.id} className={TABLE.row}>
-                  <td className="font-medium">{u.displayName}</td>
+                <tr key={u.id} className={cn(TABLE.row, TABLE.clickableRow)}>
+                  <td className="font-medium">
+                    <Link href={`/admin/users/${u.id}`} className={TABLE.rowTarget}>{u.displayName}</Link>
+                  </td>
                   <td className="text-text-secondary">{u.email}</td>
                   <td className="text-text-secondary">{humanize(u.role)}</td>
                   <td>
@@ -157,7 +104,7 @@ function Users() {
                   </td>
                   <td className="text-text-secondary">{formatDate(u.createdAt)}</td>
                   <td>
-                    <Actions user={u} myEmail={myEmail} />
+                    <div className={TABLE.rowControl}><UserActions user={u} myEmail={myEmail} /></div>
                   </td>
                 </tr>
               ))}

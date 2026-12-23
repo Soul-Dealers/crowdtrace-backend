@@ -132,6 +132,7 @@ class RouteAuthorizationMatrixTest {
             // Super Admins: account administration and verification grants/revocations.
             entry("GET /api/v1/auth/users", Access.SUPER_ADMIN),
             entry("GET /api/v1/admin/users", Access.SUPER_ADMIN),
+            entry("GET /api/v1/admin/users/{id}", Access.SUPER_ADMIN),
             entry("POST /api/v1/admin/users/{id}/role", Access.SUPER_ADMIN),
             entry("PUT /api/v1/admin/cases/{id}/feature", Access.SUPER_ADMIN),
             entry("DELETE /api/v1/admin/cases/{id}/feature", Access.SUPER_ADMIN),
