@@ -54,7 +54,6 @@ export default function GuidePage() {
       <div className="space-y-6">
         <PageHeader
           title="Posting Guide"
-          description="How to file a case that a moderator can approve quickly, and what happens to your information."
           actions={
             <Link href="/report"
               className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90">

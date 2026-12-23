@@ -38,7 +38,7 @@ function MyCases() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold sm:text-3xl">My Cases</h1>
-          <p className="text-muted-foreground">Cases you reported, newest first. Only you can see this list.</p>
+          <p className="text-muted-foreground">Only you can see this list.</p>
         </div>
         <Link href="/report" className="rounded-lg bg-white px-3 py-2 text-sm font-semibold text-black hover:bg-white/90">
           Report a missing person

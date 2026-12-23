@@ -55,13 +55,7 @@ function BrowseCases() {
 
   return (
     <div className="space-y-5">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold sm:text-3xl">Everyone on LastSeen</h1>
-        <p className="text-muted-foreground">
-          People reported missing in Ghana, and what happened to them. Each case was checked against a police
-          report before it was published.
-        </p>
-      </header>
+      <h1 className="text-2xl font-semibold sm:text-3xl">Browse Cases</h1>
 
       <div className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
         <form role="search" className="w-full sm:w-auto" onSubmit={(event) => {

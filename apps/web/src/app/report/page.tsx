@@ -117,7 +117,7 @@ function ReportForm() {
       <Section
         n={1}
         title="Who is missing"
-        note="Shown publicly once a moderator approves the case."
+        note="Public once approved."
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Full name" name="fullName" required />
@@ -237,7 +237,7 @@ function ReportForm() {
           {step ?? 'Submit for review'}
         </Button>
         <span className="text-sm text-text-subtle">
-          Nothing is public until a moderator approves it.
+          Nothing is public until a moderator approves it. They may contact you first.
         </span>
       </div>
     </form>
@@ -274,40 +274,17 @@ function Section({
   );
 }
 
-const NEXT_STEPS = [
-  ['Submitted', 'Your report goes to a moderator, not the public.'],
-  ['Reviewed', 'They check the police report and may contact you.'],
-  ['Published', 'Approved cases appear on Browse with your contact number.'],
-] as const;
-
 export default function ReportPage() {
   return (
     <div className="space-y-5">
       <header>
         <h1 className="text-2xl font-semibold sm:text-3xl">Report a missing person</h1>
         <p className="text-muted-foreground">
-          Takes about 5 minutes. Have the police report ready.
+          Have the police report ready.
         </p>
       </header>
       <WithRail
-        rail={<>
-          <EmergencyCard />
-          <Panel title="What happens next" mono bodyClassName="p-4">
-            <ol className="space-y-4">
-              {NEXT_STEPS.map(([label, text], i) => (
-                <li key={label} className="flex gap-3">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border font-mono text-xs">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <div className="text-sm font-medium">{label}</div>
-                    <p className="text-sm text-muted-foreground">{text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Panel>
-        </>}
+        rail={<EmergencyCard />}
       >
         <RequireAuth>
           <ReportForm />
