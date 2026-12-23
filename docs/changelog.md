@@ -1,5 +1,10 @@
 ## Unreleased
 
+- Sighting results: senders now see whether a sighting helped, with an optional fixed reason when it did not, and are
+  notified when it is checked. New `GET /api/user/sightings` and the Your Sightings page. While the family hides
+  sighting areas, senders see only "Checked". Moderators see an unnamed sender's track record. V39 adds
+  `sightings.reason`. The API change widens the own-sighting state and notification-type response enums.
+
 - CT-041 (sightings): anyone signed in can report a sighting on a missing case (`POST /api/user/cases/{caseId}/sightings`:
   date from the case's last-seen date to today in Accra, area, details, up to 3 private photos, 10 an hour). The
   sender sees only "Received" or "Checked" (`GET /api/user/cases/{caseId}/sightings/mine`). The family and moderators read every

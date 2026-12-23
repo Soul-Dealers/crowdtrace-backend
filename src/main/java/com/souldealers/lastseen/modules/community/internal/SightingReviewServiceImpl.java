@@ -6,8 +6,11 @@ import com.souldealers.lastseen.modules.casefile.SightingCaseView;
 import com.souldealers.lastseen.modules.casefile.SignedFileUrl;
 import com.souldealers.lastseen.modules.community.MarkSightingRequest;
 import com.souldealers.lastseen.modules.community.Reviewer;
+import com.souldealers.lastseen.modules.community.SenderRecordResponse;
+import com.souldealers.lastseen.modules.community.SightingCheckedEvent;
 import com.souldealers.lastseen.modules.community.SightingDetailResponse;
 import com.souldealers.lastseen.modules.community.SightingQueueItem;
+import com.souldealers.lastseen.modules.community.SightingReason;
 import com.souldealers.lastseen.modules.community.SightingReviewService;
 import com.souldealers.lastseen.modules.community.SightingVerdict;
 import com.souldealers.lastseen.modules.community.SightingVerdictOverriddenEvent;
@@ -15,6 +18,7 @@ import com.souldealers.lastseen.modules.community.internal.model.CaseSightingSet
 import com.souldealers.lastseen.modules.community.internal.model.Sighting;
 import com.souldealers.lastseen.modules.community.internal.repository.CaseSightingSettingsRepository;
 import com.souldealers.lastseen.modules.community.internal.repository.SightingRepository;
+import com.souldealers.lastseen.modules.identity.AccountTenure;
 import com.souldealers.lastseen.modules.identity.ActorLookup;
 import com.souldealers.lastseen.modules.identity.ActorView;
 import com.souldealers.lastseen.shared.ConflictException;
@@ -39,6 +43,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.souldealers.lastseen.shared.CustomMessages.CASE_NOT_FOUND;
 
@@ -51,6 +57,7 @@ class SightingReviewServiceImpl implements SightingReviewService {
     private static final String SIGHTING_NOT_FOUND = "Sighting not found";
 
     private final ActorLookup actorLookup;
+    private final AccountTenure accountTenure;
     private final CaseQueryService caseQueryService;
     private final CaseSightingFiles sightingFiles;
     private final SightingRepository sightings;
@@ -65,7 +72,9 @@ class SightingReviewServiceImpl implements SightingReviewService {
         requireAccess(actorEmail, caseId, as, false);
         List<Sighting> found = sightings.findForReview(caseId);
         Map<Long, List<Long>> photos = photosOf(found);
-        return found.stream().map(s -> toResponse(s, photos.getOrDefault(s.getId(), List.of()))).toList();
+        Map<Long, SenderRecordResponse> records = recordsOf(found, as);
+        return found.stream().map(s -> toResponse(s, photos.getOrDefault(s.getId(), List.of()),
+                records.get(s.getSubmittedBy()))).toList();
     }
 
     @Override
@@ -85,18 +94,27 @@ class SightingReviewServiceImpl implements SightingReviewService {
         Sighting sighting = sightings.lockByIdAndCaseId(sightingId, caseId)
                 .orElseThrow(() -> new NotFoundException(SIGHTING_NOT_FOUND));
         SightingVerdict before = sighting.getVerdict();
+        SightingReason reasonBefore = sighting.getReason();
         boolean familyHadChecked = sighting.isChecked() && access.theCase().reporterId() != null
                 && access.theCase().reporterId().equals(sighting.getCheckedBy());
 
         Instant at = clock.instant();
-        sighting.markChecked(verdict, publicArea, access.actor().userId(),
+        SightingReason reason = verdict == SightingVerdict.NOT_CREDIBLE ? request.reason() : null;
+        sighting.markChecked(verdict, publicArea, reason, access.actor().userId(),
                 LocalDateTime.now(clock).truncatedTo(ChronoUnit.MICROS));
         sightings.saveAndFlush(sighting);
         audit.marked(auditActor(access.actor()), sighting);
         if (as == Reviewer.MODERATOR && familyHadChecked && before != verdict) {
             events.publishEvent(SightingVerdictOverriddenEvent.of(caseId, sightingId, at));
         }
-        return toResponse(sighting, photosOf(List.of(sighting)).getOrDefault(sightingId, List.of()));
+        // While the family hides areas, only the first check is announced: a later notice would give a change away.
+        boolean changed = before != verdict || reasonBefore != reason;
+        boolean senderSeesNews = before == SightingVerdict.UNCHECKED || (changed && !areasHidden(caseId));
+        if (senderSeesNews && sighting.getSubmittedBy() != access.actor().userId()) {
+            events.publishEvent(SightingCheckedEvent.of(caseId, sightingId, sighting.getSubmittedBy(), at));
+        }
+        return toResponse(sighting, photosOf(List.of(sighting)).getOrDefault(sightingId, List.of()),
+                recordsOf(List.of(sighting), as).get(sighting.getSubmittedBy()));
     }
 
     @Override
@@ -231,6 +249,20 @@ class SightingReviewServiceImpl implements SightingReviewService {
         return byId;
     }
 
+    /** Each sender's track record, for moderators; the family gets none, so senders stay fully unnamed to them. */
+    private Map<Long, SenderRecordResponse> recordsOf(List<Sighting> found, Reviewer as) {
+        if (as != Reviewer.MODERATOR || found.isEmpty()) {
+            return Map.of();
+        }
+        Set<Long> senders = found.stream().map(Sighting::getSubmittedBy).collect(Collectors.toSet());
+        Map<Long, Long> helped = sightings.countHelped(senders).stream().collect(Collectors.toMap(
+                SightingRepository.HelpedTotal::getUserId, SightingRepository.HelpedTotal::getTotal));
+        Map<Long, SenderRecordResponse> records = new HashMap<>();
+        accountTenure.memberSince(senders).forEach((id, since) ->
+                records.put(id, new SenderRecordResponse(since, helped.getOrDefault(id, 0L))));
+        return records;
+    }
+
     /** Mirrors identity's AuditRoleMapper, which is internal to identity. */
     private static AuditActor auditActor(ActorView actor) {
         return AuditActor.user(actor.userId(), switch (actor.role()) {
@@ -240,8 +272,10 @@ class SightingReviewServiceImpl implements SightingReviewService {
         });
     }
 
-    private static SightingDetailResponse toResponse(Sighting s, List<Long> photoFileIds) {
+    private static SightingDetailResponse toResponse(Sighting s, List<Long> photoFileIds,
+                                                     SenderRecordResponse senderRecord) {
         return new SightingDetailResponse(s.getId(), s.getSeenOn(), s.getRegion(), s.getArea(), s.getDetails(),
-                s.getVerdict(), s.getPublicArea(), photoFileIds, s.getCreatedAt(), s.getCheckedAt());
+                s.getVerdict(), s.getPublicArea(), photoFileIds, s.getCreatedAt(), s.getCheckedAt(), s.getReason(),
+                senderRecord);
     }
 }

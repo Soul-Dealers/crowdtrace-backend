@@ -11,6 +11,7 @@ import { useSession } from '@/lib/auth';
 export type Reviewer = 'family' | 'admin';
 export type Sighting = Schemas['SightingDetailResponse'];
 export type OwnSighting = Schemas['OwnSightingResponse'];
+export type Reason = NonNullable<OwnSighting['reason']>;
 export type Verdict = Schemas['MarkSightingRequest']['verdict'];
 type Region = Schemas['SubmitSightingRequest']['region'];
 
@@ -45,8 +46,41 @@ export function initialPublicArea(s: Pick<Sighting, 'publicArea' | 'area'>): str
   return (s.publicArea ?? s.area).slice(0, MAX_PUBLIC_AREA);
 }
 
-export function ownStateLabel(state: OwnSighting['state']): string {
-  return state === 'CHECKED' ? 'Checked' : 'Received';
+/** What the checker may tell the sender; fixed so nothing private about the case can slip out. */
+export const SIGHTING_REASONS: { value: Reason; label: string }[] = [
+  { value: 'SOMEONE_ELSE', label: 'Probably someone else' },
+  { value: 'NOT_ENOUGH_DETAIL', label: 'Not enough detail to check' },
+  { value: 'ALREADY_REPORTED', label: 'Already reported' },
+];
+
+export function reasonLabel(reason: Reason | null | undefined): string | undefined {
+  return SIGHTING_REASONS.find((r) => r.value === reason)?.label;
+}
+
+/** The result as its sender sees it. "Checked" hides the result while the family hides sighting areas. */
+export function ownResult(s: Pick<OwnSighting, 'state'> & Partial<Pick<OwnSighting, 'reason'>>): { text: string; good: boolean } {
+  switch (s.state) {
+    case 'HELPED':
+      return { text: 'This helped. Thank you.', good: true };
+    case 'NOT_A_MATCH':
+      return { text: reasonLabel(s.reason) ?? 'Not a match', good: false };
+    case 'CHECKED':
+      return { text: 'Checked', good: false };
+    default:
+      return { text: 'Received', good: false };
+  }
+}
+
+export function helpedText(helped: number): string {
+  return helped === 1 ? '1 of your sightings helped.' : `${helped} of your sightings helped.`;
+}
+
+/** "Member since Dec 2026 · 3 sightings helped", for moderators. */
+export function senderRecordText(r: Schemas['SenderRecordResponse']): string {
+  const since = new Date(`${r.memberSince}T00:00:00Z`).toLocaleDateString('en-GB', {
+    month: 'short', year: 'numeric', timeZone: 'UTC',
+  });
+  return `Member since ${since} · ${r.helped} ${r.helped === 1 ? 'sighting' : 'sightings'} helped`;
 }
 
 export function sendErrorText(status: number, fallback: string): string {
@@ -66,7 +100,7 @@ export function usePublicSightings(caseId: number, enabled = true) {
   });
 }
 
-/** The signed-in user's own sightings of a case: states only, never the verdict. */
+/** The signed-in user's own sightings of a case. */
 export function useMySightings(caseId: number) {
   const session = useSession();
   return useQuery({
@@ -76,6 +110,20 @@ export function useMySightings(caseId: number) {
       unwrap<OwnSighting[]>(
         await api.GET('/api/user/cases/{caseId}/sightings/mine', { params: { path: { caseId } } }),
       ),
+  });
+}
+
+/** The signed-in user's sightings across cases, newest first, with how many helped. */
+export function useAllMySightings() {
+  const session = useSession();
+  return useInfiniteQuery({
+    queryKey: [...KEY, 'mine', session?.email],
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) =>
+      unwrap<Schemas['OwnSightingsResponse']>(
+        await api.GET('/api/user/sightings', { params: { query: { cursor: pageParam, size: 20 } } }),
+      ),
+    getNextPageParam: ({ sightings }) => (sightings.hasNext ? (sightings.nextCursor ?? undefined) : undefined),
   });
 }
 
@@ -107,7 +155,10 @@ export function useSubmitSighting(caseId: number) {
       }
       return unwrap<OwnSighting>(res);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: [...KEY, caseId, 'mine'] }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: [...KEY, caseId, 'mine'] }),
+      qc.invalidateQueries({ queryKey: [...KEY, 'mine'] }),
+    ]),
   });
 }
 
@@ -138,14 +189,15 @@ export function invalidateAfterMark(qc: QueryClient, caseId: number, as: Reviewe
 export function useMarkSighting(caseId: number, as: Reviewer) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ sightingId, verdict, publicArea }: {
+    mutationFn: async ({ sightingId, verdict, publicArea, reason }: {
       sightingId: number;
       verdict: Verdict;
       publicArea?: string;
+      reason?: Reason;
     }) => {
       const options = {
         params: { path: { caseId, sightingId } },
-        body: { verdict, publicArea: verdict === 'CREDIBLE' ? publicArea?.trim() : null },
+        body: verdict === 'CREDIBLE' ? { verdict, publicArea: publicArea?.trim() } : { verdict, reason },
       };
       const res =
         as === 'family'

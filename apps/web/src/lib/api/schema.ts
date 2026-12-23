@@ -353,7 +353,7 @@ export interface paths {
     };
     /**
      * List own sightings of a case
-     * @description The caller's own sightings of the case, newest first. The state is RECEIVED until the family or a moderator has checked it, then CHECKED; the verdict itself is never shown to the sender.
+     * @description The caller's own sightings of the case, newest first. The state is RECEIVED until the family or a moderator has checked it, then HELPED or NOT_A_MATCH, or only CHECKED while the family hides sighting areas.
      */
     get: operations['mine'];
     put?: never;
@@ -598,6 +598,26 @@ export interface paths {
      * @description Marks one of the caller's notifications read. Marking it again is harmless.
      */
     post: operations['markRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/sightings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List own sightings
+     * @description The caller's sightings across cases, newest first, and how many helped. Cases that are no longer public are left out, so a page can be short or empty while hasNext is true; keep following nextCursor.
+     */
+    get: operations['allMine'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2233,7 +2253,8 @@ export interface components {
         | 'CASE_STATUS_CHANGED'
         | 'COMMENT_REMOVED'
         | 'NEW_SIGHTING'
-        | 'SIGHTING_VERDICT_CHANGED';
+        | 'SIGHTING_VERDICT_CHANGED'
+        | 'SIGHTING_CHECKED';
     };
     KeepCommentRequest: {
       notes?: string;
@@ -2263,6 +2284,11 @@ export interface components {
       /** @description Required for CREDIBLE, trimmed first; ignored for NOT_CREDIBLE */
       publicArea?: string | null;
       /**
+       * @description Optional for NOT_CREDIBLE and shown to the sender; ignored for CREDIBLE
+       * @enum {string|null}
+       */
+      reason?: 'SOMEONE_ELSE' | 'NOT_ENOUGH_DETAIL' | 'ALREADY_REPORTED' | null;
+      /**
        * @description UNCHECKED is refused
        * @enum {string}
        */
@@ -2281,6 +2307,19 @@ export interface components {
       resolution: string;
       /** Format: int32 */
       resolvedReports: number;
+    };
+    OwnCaseSightingCursorResponse: {
+      content: components['schemas']['OwnCaseSightingResponse'][];
+      hasNext: boolean;
+      nextCursor: string | null;
+      /** Format: int32 */
+      size: number;
+    };
+    OwnCaseSightingResponse: {
+      caseFullName: string;
+      /** Format: int64 */
+      caseId: number;
+      sighting: components['schemas']['OwnSightingResponse'];
     };
     /** @description The sent sighting */
     OwnSightingApiResponse: {
@@ -2306,10 +2345,29 @@ export interface components {
       createdAt: string;
       /** Format: int64 */
       id: number;
+      reason: components['schemas']['SightingReason'] | null;
       /** Format: date */
       seenOn: string;
-      /** @enum {string} */
-      state: 'RECEIVED' | 'CHECKED';
+      /**
+       * @description CHECKED hides the result while the family hides sighting areas
+       * @enum {string}
+       */
+      state: 'RECEIVED' | 'CHECKED' | 'HELPED' | 'NOT_A_MATCH';
+    };
+    /** @description The caller's sightings across cases */
+    OwnSightingsApiResponse: {
+      data: components['schemas']['OwnSightingsResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    OwnSightingsResponse: {
+      /**
+       * Format: int64
+       * @description Leaves out cases whose family hides sighting areas
+       */
+      helped: number;
+      sightings: components['schemas']['OwnCaseSightingCursorResponse'];
     };
     /** @description Page metadata and content returned by list endpoints. */
     PagedResponse: {
@@ -2766,6 +2824,13 @@ export interface components {
       /** Format: int32 */
       totalPages: number;
     };
+    /** @description The unnamed sender's track record; moderators only */
+    SenderRecordResponse: {
+      /** Format: int64 */
+      helped: number;
+      /** Format: date */
+      memberSince: string;
+    };
     /** @description Private sensitive details, excluded from public responses. */
     SensitiveDetailsInput: {
       knownAssociates?: string;
@@ -2821,6 +2886,7 @@ export interface components {
       photoFileIds: number[];
       /** @description Set exactly when the verdict is CREDIBLE */
       publicArea: string | null;
+      reason: components['schemas']['SightingReason'] | null;
       /** @enum {string} */
       region:
         | 'AHAFO'
@@ -2841,6 +2907,7 @@ export interface components {
         | 'WESTERN_NORTH';
       /** Format: date */
       seenOn: string;
+      senderRecord: components['schemas']['SenderRecordResponse'] | null;
       /** @enum {string} */
       verdict: 'UNCHECKED' | 'CREDIBLE' | 'NOT_CREDIBLE';
     };
@@ -2891,6 +2958,11 @@ export interface components {
       message: string;
       success: boolean;
     };
+    /**
+     * @description Why a sighting was not a match; absent or null when none was given
+     * @enum {string}
+     */
+    SightingReason: 'SOMEONE_ELSE' | 'NOT_ENOUGH_DETAIL' | 'ALREADY_REPORTED';
     /** @description The sighting settings */
     SightingSettingsApiResponse: {
       data: components['schemas']['SightingSettingsResponse'];
@@ -5321,6 +5393,66 @@ export interface operations {
       };
       /** @description No notification of the caller's with this id */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  allMine: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        /** @description Page size (1-50) */
+        size?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OwnSightingsApiResponse'];
+        };
+      };
+      /** @description Invalid size or cursor */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
         headers: {
           [name: string]: unknown;
         };

@@ -11,23 +11,28 @@ import { errorMessage } from '@/lib/api/client';
 import { formatShortDate, humanRegion, timeAgo } from '@/lib/case-display';
 import {
   MAX_PUBLIC_AREA,
+  SIGHTING_REASONS,
   initialPublicArea,
+  reasonLabel,
+  senderRecordText,
   useCaseSightings,
   useMarkSighting,
   useSetAreasHidden,
   useSightingPhoto,
   useSightingSettings,
+  type Reason,
   type Reviewer,
   type Sighting,
+  type Verdict,
 } from '@/lib/sightings';
 import { cn } from '@/lib/utils';
 
-export function verdictLabel(s: Pick<Sighting, 'verdict' | 'publicArea'>): { text: string; tone: PillTone } {
+export function verdictLabel(s: Pick<Sighting, 'verdict' | 'publicArea' | 'reason'>): { text: string; tone: PillTone } {
   switch (s.verdict) {
     case 'CREDIBLE':
       return { text: `Marked credible · ${s.publicArea}`, tone: 'success' };
     case 'NOT_CREDIBLE':
-      return { text: 'Marked not credible', tone: 'neutral' };
+      return { text: ['Marked not credible', reasonLabel(s.reason)].filter(Boolean).join(' · '), tone: 'neutral' };
     default:
       return { text: 'Unchecked', tone: 'warning' };
   }
@@ -56,13 +61,16 @@ function Photo({ caseId, sightingId, fileId, as }: { caseId: number; sightingId:
 
 function Item({ caseId, s, as, readOnly }: { caseId: number; s: Sighting; as: Reviewer; readOnly?: boolean }) {
   const mark = useMarkSighting(caseId, as);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<Verdict | null>(null);
+  const [reason, setReason] = useState<Reason | ''>('');
   const [publicArea, setPublicArea] = useState(() => initialPublicArea(s));
   const verdict = verdictLabel(s);
   const inputId = `public-area-${s.id}`;
+  const reasonId = `reason-${s.id}`;
 
-  function send(v: 'CREDIBLE' | 'NOT_CREDIBLE') {
-    mark.mutate({ sightingId: s.id, verdict: v, publicArea }, { onSuccess: () => setEditing(false) });
+  function send(verdict: Verdict) {
+    mark.mutate({ sightingId: s.id, verdict, publicArea, reason: reason || undefined },
+      { onSuccess: () => setEditing(null) });
   }
 
   return (
@@ -71,6 +79,7 @@ function Item({ caseId, s, as, readOnly }: { caseId: number; s: Sighting; as: Re
         <div className="min-w-0 flex-1">
           <p className="font-medium">Seen {formatShortDate(s.seenOn)} · {s.area}</p>
           <p className="text-xs text-text-subtle">{humanRegion(s.region)} Region · sent {timeAgo(s.createdAt)}</p>
+          {s.senderRecord && <p className="text-xs text-text-subtle">Sender: {senderRecordText(s.senderRecord)}</p>}
         </div>
         <Pill tone={verdict.tone}>{verdict.text}</Pill>
       </div>
@@ -83,7 +92,7 @@ function Item({ caseId, s, as, readOnly }: { caseId: number; s: Sighting; as: Re
         </div>
       )}
       {mark.isError && <FormMessage error={errorMessage(mark.error)} />}
-      {!readOnly && (editing ? (
+      {!readOnly && (editing === 'CREDIBLE' ? (
         <form className="grid gap-2 rounded-xl border border-border p-3"
           onSubmit={(e) => { e.preventDefault(); send('CREDIBLE'); }}>
           <Label htmlFor={inputId}>Area shown publicly</Label>
@@ -94,16 +103,31 @@ function Item({ caseId, s, as, readOnly }: { caseId: number; s: Sighting; as: Re
           </p>
           <div className="flex gap-2">
             <Button size="sm" disabled={mark.isPending || !publicArea.trim()}>Mark credible</Button>
-            <Button size="sm" type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+            <Button size="sm" type="button" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
+          </div>
+        </form>
+      ) : editing === 'NOT_CREDIBLE' ? (
+        <form className="grid gap-2 rounded-xl border border-border p-3"
+          onSubmit={(e) => { e.preventDefault(); send('NOT_CREDIBLE'); }}>
+          <Label htmlFor={reasonId}>Reason for the sender (optional)</Label>
+          <select id={reasonId} value={reason} onChange={(e) => setReason(e.target.value as Reason | '')}
+            className="h-10 rounded-xl border border-border bg-muted px-3 text-sm">
+            <option value="">No reason</option>
+            {SIGHTING_REASONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+          </select>
+          <div className="flex gap-2">
+            <Button size="sm" disabled={mark.isPending}>Mark not credible</Button>
+            <Button size="sm" type="button" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
           </div>
         </form>
       ) : (
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" disabled={mark.isPending}
-            onClick={() => { setPublicArea(initialPublicArea(s)); setEditing(true); }}>
+            onClick={() => { setPublicArea(initialPublicArea(s)); setEditing('CREDIBLE'); }}>
             Credible
           </Button>
-          <Button size="sm" variant="outline" disabled={mark.isPending} onClick={() => send('NOT_CREDIBLE')}>
+          <Button size="sm" variant="outline" disabled={mark.isPending} 
+            onClick={() => { setReason(s.reason ?? ''); setEditing('NOT_CREDIBLE'); }}>
             Not credible
           </Button>
         </div>
@@ -121,7 +145,7 @@ function AreasSwitch({ caseId, as }: { caseId: number; as: Reviewer }) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <p id={`areas-hidden-${caseId}`} className="text-sm font-medium">Hide sighting areas on the public page</p>
-          <p className="text-xs text-text-subtle">The bars still count credible sightings; the list shows dates only.</p>
+          <p className="text-xs text-text-subtle">The bars still count credible sightings; the list shows dates only. Senders see “Checked”, not the result.</p>
         </div>
         <button type="button" role="switch" aria-checked={on} aria-labelledby={`areas-hidden-${caseId}`}
           disabled={hidden.isPending || set.isPending} onClick={() => set.mutate(!on)}

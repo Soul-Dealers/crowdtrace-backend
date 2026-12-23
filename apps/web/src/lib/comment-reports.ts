@@ -64,13 +64,16 @@ export function notificationText(n: Notification, caseName: string): string {
       return 'Someone reported a sighting on your case';
     case 'SIGHTING_VERDICT_CHANGED':
       return 'A moderator changed a sighting check on your case';
+    case 'SIGHTING_CHECKED':
+      return `Your sighting of ${caseName} was checked`;
     default:
       return `${caseName} was marked ${STATUS[n.caseStatus ?? ''] ?? 'updated'}`;
   }
 }
 
-/** Sighting notices go to the family's own case page, where sightings are checked; the rest to the public case. */
+/** The family's sighting notices go to their own case page, a sender's to Your Sightings, the rest to the public case. */
 export function notificationHref(n: Notification): string {
+  if (n.type === 'SIGHTING_CHECKED') return '/sightings';
   return n.type === 'NEW_SIGHTING' || n.type === 'SIGHTING_VERDICT_CHANGED'
     ? `/my/cases/${n.caseId}#sightings`
     : `/cases/${n.caseId}`;

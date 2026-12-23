@@ -207,9 +207,31 @@ public class OpenApiConfig {
                 .addProperties("id", new IntegerSchema().format("int64"))
                 .addProperties("seenOn", new StringSchema().format("date"))
                 .addProperties("area", new StringSchema())
-                .addProperties("state", new StringSchema()._enum(List.of("RECEIVED", "CHECKED")))
+                .addProperties("state", new StringSchema()._enum(List.of("RECEIVED", "CHECKED", "HELPED", "NOT_A_MATCH"))
+                        .description("CHECKED hides the result while the family hides sighting areas"))
+                .addProperties("reason", nullableRef("#/components/schemas/SightingReason"))
                 .addProperties("createdAt", new StringSchema().format("date-time"))
                 .required(List.of("id", "seenOn", "area", "state", "createdAt")));
+        schemas.put("SightingReason", new StringSchema()._enum(List.of("SOMEONE_ELSE", "NOT_ENOUGH_DETAIL", "ALREADY_REPORTED"))
+                .description("Why a sighting was not a match; absent or null when none was given"));
+        schemas.put("OwnCaseSightingResponse", new ObjectSchema()
+                .addProperties("caseId", new IntegerSchema().format("int64"))
+                .addProperties("caseFullName", new StringSchema())
+                .addProperties("sighting", new Schema<>().$ref("#/components/schemas/OwnSightingResponse"))
+                .required(List.of("caseId", "caseFullName", "sighting")));
+        schemas.put("OwnCaseSightingCursorResponse", cursorSchema("#/components/schemas/OwnCaseSightingResponse"));
+        schemas.put("OwnSightingsResponse", new ObjectSchema()
+                .addProperties("helped", new IntegerSchema().format("int64")
+                        .description("Leaves out cases whose family hides sighting areas"))
+                .addProperties("sightings", new Schema<>().$ref("#/components/schemas/OwnCaseSightingCursorResponse"))
+                .required(List.of("helped", "sightings")));
+        schemas.put("OwnSightingsApiResponse", caseResponseEnvelope("The caller's sightings across cases",
+                "#/components/schemas/OwnSightingsResponse"));
+        schemas.put("SenderRecordResponse", new ObjectSchema()
+                .description("The unnamed sender's track record; moderators only")
+                .addProperties("memberSince", new StringSchema().format("date"))
+                .addProperties("helped", new IntegerSchema().format("int64"))
+                .required(List.of("memberSince", "helped")));
         schemas.put("OwnSightingApiResponse", caseResponseEnvelope("The sent sighting",
                 "#/components/schemas/OwnSightingResponse"));
         schemas.put("OwnSightingList", new ArraySchema()
@@ -229,6 +251,8 @@ public class OpenApiConfig {
                         .description("In the order sent; fetch each from the sighting photo path"))
                 .addProperties("createdAt", new StringSchema().format("date-time"))
                 .addProperties("checkedAt", new StringSchema().format("date-time").nullable(true))
+                .addProperties("reason", nullableRef("#/components/schemas/SightingReason"))
+                .addProperties("senderRecord", nullableRef("#/components/schemas/SenderRecordResponse"))
                 .required(List.of("id", "seenOn", "region", "area", "details", "verdict", "photoFileIds",
                         "createdAt")));
         schemas.put("SightingDetailApiResponse", caseResponseEnvelope("The sighting",
@@ -242,6 +266,9 @@ public class OpenApiConfig {
                         .description("UNCHECKED is refused"))
                 .addProperties("publicArea", new StringSchema().minLength(1).maxLength(60).nullable(true)
                         .description("Required for CREDIBLE, trimmed first; ignored for NOT_CREDIBLE"))
+                .addProperties("reason", new StringSchema().nullable(true)
+                        ._enum(List.of("SOMEONE_ELSE", "NOT_ENOUGH_DETAIL", "ALREADY_REPORTED"))
+                        .description("Optional for NOT_CREDIBLE and shown to the sender; ignored for CREDIBLE"))
                 .required(List.of("verdict")));
         schemas.put("DayCount", new ObjectSchema()
                 .addProperties("date", new StringSchema().format("date"))
@@ -552,7 +579,7 @@ public class OpenApiConfig {
                 .description("Ids only; load the case or comment for details.")
                 .addProperties("id", new IntegerSchema().format("int64"))
                 .addProperties("type", new StringSchema()._enum(List.of("NEW_COMMENT", "COMMENT_REPLY", "CASE_STATUS_CHANGED",
-                        "COMMENT_REMOVED", "NEW_SIGHTING", "SIGHTING_VERDICT_CHANGED")))
+                        "COMMENT_REMOVED", "NEW_SIGHTING", "SIGHTING_VERDICT_CHANGED", "SIGHTING_CHECKED")))
                 .addProperties("caseId", new IntegerSchema().format("int64"))
                 .addProperties("commentId", new JsonSchema().types(new LinkedHashSet<>(List.of("integer", "null")))
                         .format("int64").description("Set for NEW_COMMENT and COMMENT_REPLY only"))

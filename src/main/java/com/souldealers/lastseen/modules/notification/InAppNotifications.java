@@ -27,6 +27,9 @@ public interface InAppNotifications {
     /** Tells the case's reporter that a moderator changed the verdict they set on a sighting. */
     void notifySightingVerdictChanged(String eventId, long recipientId, long caseId);
 
+    /** Tells the sender of a sighting that it was checked. */
+    void notifySightingChecked(String eventId, long recipientId, long caseId);
+
     /** The user's notifications, newest first. */
     CursorResponse<InAppNotificationResponse> listOwn(Long userId, String cursor, int size);
 
