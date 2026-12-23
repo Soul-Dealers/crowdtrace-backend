@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import { DetailList } from '@/components/app/detail-list';
+import { EvidencePreview } from '@/components/app/evidence-preview';
 import { Field, FormMessage, NativeSelect, formValues } from '@/components/app/form';
 import { Pager } from '@/components/app/pager';
 import { RequireAuth } from '@/components/app/require-auth';
@@ -16,12 +17,22 @@ import { api, errorMessage, unwrap, type Schemas } from '@/lib/api/client';
 import { ADMIN_WAITING } from '@/lib/admin-waiting';
 import { useSession } from '@/lib/auth';
 import { VERIFICATION_TYPES, formatDate, humanize } from '@/lib/enums';
+import { fileLabel } from '@/lib/evidence';
 import { httpUrl } from '@/lib/links';
 
 type Request = Schemas['AdminVerificationRequestResponse'];
 
+async function evidenceLink(id: number, inline: boolean) {
+  return unwrap<Schemas['SignedFileUrl']>(
+    await api.GET('/api/v1/admin/verification-requests/{id}/evidence/url', {
+      params: { path: { id }, query: { inline } },
+    }),
+  ).url!;
+}
+
 function RequestDetail({ r, onClose }: { r: Request; onClose: () => void }) {
-  const link = httpUrl(r.evidenceReference);
+  const [previewing, setPreviewing] = useState(false);
+  const link = httpUrl(r.evidenceReference ?? undefined);
   return (
     <section
       aria-label={`Verification request from ${r.displayName}`}
@@ -34,7 +45,11 @@ function RequestDetail({ r, onClose }: { r: Request; onClose: () => void }) {
           ['Status', <StatusBadge key="status" status={r.status} />],
           [
             'Evidence',
-            link ? (
+            r.evidenceContentType ? (
+              <Button key="evidence" size="sm" variant="outline" onClick={() => setPreviewing(true)}>
+                Open {fileLabel(r.evidenceContentType)}
+              </Button>
+            ) : link ? (
               <a
                 key="evidence"
                 href={link}
@@ -58,6 +73,14 @@ function RequestDetail({ r, onClose }: { r: Request; onClose: () => void }) {
       <Button size="sm" variant="outline" onClick={onClose}>
         Close
       </Button>
+      {previewing && (
+        <EvidencePreview
+          title={`Evidence from ${r.displayName}`}
+          contentType={r.evidenceContentType!}
+          getLink={(inline) => evidenceLink(r.id!, inline)}
+          onClose={() => setPreviewing(false)}
+        />
+      )}
     </section>
   );
 }
@@ -172,9 +195,9 @@ function Verifications() {
                     <td className="text-text-secondary">{humanize(r.verificationType)}</td>
                     <td
                       className="max-w-56 truncate text-text-secondary"
-                      title={r.evidenceReference}
+                      title={r.evidenceReference ?? undefined}
                     >
-                      {r.evidenceReference}
+                      {r.evidenceReference ?? fileLabel(r.evidenceContentType!)}
                     </td>
                     <td>
                       <StatusBadge status={r.status} />

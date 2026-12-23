@@ -46,7 +46,7 @@ public class CaseFileUploadServiceImpl implements CaseFileUploadService {
             if (clientSha256.isPresent() && !clientSha256.get().equalsIgnoreCase(upload.checksumSha256())) {
                 throw new ValidationException("File checksum does not match uploaded content");
             }
-            if (purpose != CaseFilePurpose.PHOTO && purpose != CaseFilePurpose.SIGHTING_PHOTO) {
+            if (purpose == CaseFilePurpose.REPORT || type == DetectedType.PDF) {
                 return persist(uploaderId, purpose, type, upload);
             }
             // Photos, public or private, lose location, time and device metadata before they are ever stored.

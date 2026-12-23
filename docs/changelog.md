@@ -1,5 +1,12 @@
 ## Unreleased
 
+- Verification requests take an uploaded badge photo or certificate (PDF, JPEG or PNG, private) instead of typed text:
+  `evidenceFileId` replaces `evidenceReference` in `POST /api/v1/verification-requests`. Moderators open it through
+  `GET /api/v1/admin/verification-requests/{id}/evidence/url`, audited as `VERIFICATION.EVIDENCE_VIEWED`. Older
+  requests and direct grants keep written evidence, so `evidenceReference` can be null in responses. V42.
+
+- Files chosen on the case form and the verification form are listed and can be removed or added to before sending.
+
 - Case views: public case pages count how often they are opened (`POST /api/public/cases/{caseId}/views`, once per
   browser per day, 300 an hour per address) and show it like Twitter does. `viewCount` is added to the public case and
   its summaries. V40 adds `case_views`, which holds a total only, never who viewed. Not shown on deceased notices.

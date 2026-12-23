@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpMethod;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -48,8 +49,6 @@ class VerificationAuthorizationTest {
     private static final String QUEUE = "/api/v1/admin/verification-requests";
     private static final String GRANT = "/api/v1/admin/verification-grants";
     private static final String USERS = "/api/v1/auth/users";
-    private static final String SUBMIT_BODY = """
-            {"verificationType":"NGO","evidenceReference":"authorization fixture"}""";
     /**
      * Denied cells send a body that would validate, because {@code @PreAuthorize} is a
      * proxy around the controller method and therefore runs <em>after</em> argument
@@ -71,6 +70,9 @@ class VerificationAuthorizationTest {
 
     @Autowired
     private JwtService jwtService;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @MockitoBean
     private NotificationService notificationService;
@@ -148,10 +150,12 @@ class VerificationAuthorizationTest {
     @ParameterizedTest(name = "{0} may submit an application")
     @EnumSource(UserRoles.class)
     void allowsEveryAuthenticatedRoleToApply(UserRoles role) throws Exception {
+        User applicant = saveUser(role, UserStatus.ACTIVE);
         mockMvc.perform(request(HttpMethod.POST, SUBMIT)
-                        .header("Authorization", "Bearer " + tokenFor(saveUser(role, UserStatus.ACTIVE)))
+                        .header("Authorization", "Bearer " + tokenFor(applicant))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(SUBMIT_BODY))
+                        .content("{\"verificationType\":\"NGO\",\"evidenceFileId\":"
+                                + EvidenceUploads.pdf(jdbcTemplate, applicant.getId()) + "}"))
                 .andExpect(status().isCreated());
     }
 

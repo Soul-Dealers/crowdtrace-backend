@@ -21,6 +21,10 @@ public interface CaseFileAccessService {
     @RequiresModerator
     SignedFileUrl reviewerFileUrl(String actorEmail, Long caseId, Long fileId, boolean inline);
 
+    /** A verification applicant's evidence, for moderators. Records the grant in the audit log before returning. */
+    @RequiresModerator
+    SignedFileUrl verificationEvidenceUrl(String actorEmail, Long requestId, Long fileId, boolean inline);
+
     boolean signedAccessAvailable();
 
     /** Inline link for the reporter to a photo on their own case, public or not, or in its waiting edit. */

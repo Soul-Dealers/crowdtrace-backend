@@ -3,15 +3,17 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CaseFields, publicDetails } from '@/components/app/case-fields';
+import { FilePicker } from '@/components/app/file-picker';
 import { Field, FormMessage, formValues } from '@/components/app/form';
 import { RequireAuth } from '@/components/app/require-auth';
 import { Button } from '@/components/ui/button';
 import { WithRail } from '@/components/ct/app-shell';
 import { EmergencyCard } from '@/components/ct/emergency-card';
 import { Panel } from '@/components/ct/panel';
-import { api, errorMessage, uploadCaseFile, unwrap, type Schemas } from '@/lib/api/client';
+import { api, errorMessage, uploadOnce, unwrap, type Schemas } from '@/lib/api/client';
 
 const CONSENT_VERSION = process.env.NEXT_PUBLIC_CONSENT_VERSION ?? 'v1';
+const MAX_PHOTOS = 5;
 
 function ReportForm() {
   const router = useRouter();
@@ -25,15 +27,14 @@ function ReportForm() {
     const v = formValues(form);
     const reports = (form.elements.namedItem('reports') as HTMLInputElement).files!;
     const photos = (form.elements.namedItem('photos') as HTMLInputElement).files!;
-    if (photos.length > 5) return setError('You can attach at most 5 photos.');
 
     try {
       setStep('Uploading files…');
       const reportFileIds = await Promise.all(
-        [...reports].map((f) => uploadCaseFile(f, 'REPORT').then((r) => r.id!)),
+        [...reports].map((f) => uploadOnce(f, 'REPORT')),
       );
       const photoFileIds = await Promise.all(
-        [...photos].map((f) => uploadCaseFile(f, 'PHOTO').then((r) => r.id!)),
+        [...photos].map((f) => uploadOnce(f, 'PHOTO')),
       );
 
       setStep('Submitting case…');
@@ -89,24 +90,22 @@ function ReportForm() {
 
       <Section n={3} title="Documents and photos">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field
+          <FilePicker
             label="Police report"
             name="reports"
-            type="file"
             accept="application/pdf,image/jpeg"
-            multiple
+            max={Infinity}
             required
-            className="h-auto py-2"
+            disabled={!!step}
             hint="PDF or JPEG. Required; reviewers only."
           />
-          <Field
+          <FilePicker
             label="Photos"
             name="photos"
-            type="file"
-            accept="image/*"
-            multiple
-            className="h-auto py-2"
-            hint="Up to 5. Location and device data are removed."
+            accept="image/jpeg,image/png"
+            max={MAX_PHOTOS}
+            disabled={!!step}
+            hint={`Up to ${MAX_PHOTOS}. Location and device data are removed.`}
           />
         </div>
         <label className="mt-5 flex items-start gap-3 rounded-xl border border-border bg-muted p-3.5 text-sm text-text-secondary">

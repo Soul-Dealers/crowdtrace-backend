@@ -71,6 +71,19 @@ class SightingPhotoUploadTest extends CasePostgresTestSupport {
     }
 
     @Test
+    void verificationEvidenceIsPrivateTakesAPdfAndStripsPhotos() throws Exception {
+        mvc.perform(upload(jpegWithGps(), "VERIFICATION_EVIDENCE").header("Authorization", "Bearer " + token))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.visibility").value("PRIVATE"));
+        mvc.perform(upload("%PDF-1.7\n%%EOF\n".getBytes(StandardCharsets.US_ASCII), "VERIFICATION_EVIDENCE")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.contentType").value("application/pdf"));
+
+        assertThat(new String(STORED.getFirst(), StandardCharsets.ISO_8859_1)).doesNotContain(SECRET);
+    }
+
+    @Test
     void refusesAPdfAsASightingPhoto() throws Exception {
         mvc.perform(upload("%PDF-1.7\n%%EOF\n".getBytes(StandardCharsets.US_ASCII), "SIGHTING_PHOTO")
                         .header("Authorization", "Bearer " + token))

@@ -17,6 +17,8 @@ public enum AuditAction {
     VERIFICATION_GRANTED("VERIFICATION.GRANTED", AuditTargetType.VERIFICATION_REQUEST,
             required("userId", AuditValueType.ID,
                     "verificationType", AuditValueType.code(AuditVerificationType.class))),
+    /** A moderator opened the applicant's uploaded evidence. */
+    VERIFICATION_EVIDENCE_VIEWED("VERIFICATION.EVIDENCE_VIEWED", AuditTargetType.VERIFICATION_REQUEST, empty()),
     CASE_APPROVED("CASE.APPROVED", AuditTargetType.CASE,
             required("reviewId", AuditValueType.ID)),
     CASE_REJECTED("CASE.REJECTED", AuditTargetType.CASE,

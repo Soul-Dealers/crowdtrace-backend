@@ -31,9 +31,11 @@ public class VerificationRequestController {
     @ResponseStatus(HttpStatus.CREATED)
     @RequiresRegisteredUser
     @Operation(summary = "Submit verification request", tags = "Identity",
-            description = "Submits private evidence for administrator review.",
+            description = "Submits a badge photo or certificate for administrator review. Upload the file first "
+                    + "with purpose VERIFICATION_EVIDENCE; only moderators can open it.",
             responses = {@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201",
                     content = @Content(schema = @Schema(ref = "#/components/schemas/VerificationRequestApiResponse"))),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "The evidence file is unknown or not the caller's (code RESOURCE_NOT_FOUND)."),
                     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The caller already holds a badge or has a pending request (code CONFLICT).")})
     public ApiResponse<VerificationRequestResponse> submit(
             Authentication authentication, @Valid @RequestBody SubmitVerificationRequest request) {
