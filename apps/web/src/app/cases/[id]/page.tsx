@@ -12,10 +12,12 @@ import { CommentComposer, CommentList } from '@/components/ct/case-discussion-th
 import { Panel } from '@/components/ct/panel';
 import { Pill, type PillTone } from '@/components/ct/pill';
 import { SightingsBars } from '@/components/ct/sightings-bars';
+import { ViewCount } from '@/components/ct/view-count';
 import { api, errorMessage, unwrap, type Schemas } from '@/lib/api/client';
 import { useSession } from '@/lib/auth';
 import { useMyAvatarSeed, useTopLevelCommentCount } from '@/lib/case-comments';
 import { useFollowState, useToggleFollow } from '@/lib/case-follow';
+import { useRecordView } from '@/lib/case-views';
 import { caseKindLabel, daysSince, formatShortDate, humanRegion } from '@/lib/case-display';
 import { publicSightingLabel, usePublicSightings } from '@/lib/sightings';
 
@@ -126,6 +128,7 @@ export default function PublicCasePage() {
       unwrap<PublicCase>(await api.GET('/api/public/cases/{caseId}', { params: { path: { caseId: id } } })),
   });
   const loaded = query.isSuccess;
+  useRecordView(id, loaded);
   useEffect(() => {
     if (linked && loaded) discussionRef.current?.scrollIntoView({ block: 'start' });
   }, [linked, loaded]);
@@ -166,10 +169,11 @@ export default function PublicCasePage() {
           <p className="text-sm text-text-secondary">
             {c.age} years old · {c.gender === 'UNKNOWN' ? 'Gender not stated' : c.gender === 'FEMALE' ? 'Female' : 'Male'} · {humanRegion(c.region!)} Region
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Pill tone={status.tone}>{status.label}</Pill>
             {missing && <Pill>Day <b className="text-foreground">{daysSince(c.lastSeenDate!)}</b></Pill>}
             {c.age! < 18 && <Pill tone="danger">Under 18</Pill>}
+            {!deceased && <ViewCount count={c.viewCount} className="ml-1" />}
           </div>
           {c.closingStatement && (
             <p className="rounded-xl border border-border bg-panel p-3 text-sm">{c.closingStatement}</p>

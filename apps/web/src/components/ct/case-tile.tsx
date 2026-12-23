@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { caseKindLabel, daysSince, formatShortDate, humanRegion } from '@/lib/case-display';
 import { CasePhoto } from './case-photo';
+import { ViewCount } from './view-count';
 
 export type CaseTileData = {
   id: number;
@@ -10,6 +11,7 @@ export type CaseTileData = {
   lastSeenDate: string;
   caseStatus: 'MISSING' | 'FOUND_SAFE' | 'FOUND_DECEASED' | 'CLOSED';
   thumbnailPhotoId?: number | null;
+  viewCount?: number;
 };
 
 const OUTCOME: Record<Exclude<CaseTileData['caseStatus'], 'MISSING'>, { label: string; className: string }> = {
@@ -36,6 +38,7 @@ export function CaseTile({ item }: { item: CaseTileData }) {
         {item.age} · {humanRegion(item.region)}
         <span className="hidden sm:inline"> · Last seen {formatShortDate(item.lastSeenDate)}</span>
       </div>
+      {item.caseStatus !== 'FOUND_DECEASED' && <ViewCount count={item.viewCount} />}
     </Link>
   );
 }

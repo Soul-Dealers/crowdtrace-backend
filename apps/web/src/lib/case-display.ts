@@ -18,6 +18,17 @@ export function humanRegion(region: string): string {
   return region.toLowerCase().split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 }
 
+/** 0–999, then 1K, 1.2K, 12.3K, 123K, then 1M; rounds down, so 999,999 never reads as 1000K. */
+export function formatCount(count: number): string {
+  for (const [size, suffix] of [[1_000_000, 'M'], [1_000, 'K']] as const) {
+    if (count >= size) {
+      const tenths = Math.floor(count / (size / 10));
+      return `${tenths >= 1_000 ? Math.floor(tenths / 10) : tenths / 10}${suffix}`;
+    }
+  }
+  return String(count);
+}
+
 /** Ghana numbers read best in 3-3-4 groups: 024 561 7720. */
 export function formatPhone(phone: string): string {
   const digits = phone.replace(/\D/g, '');

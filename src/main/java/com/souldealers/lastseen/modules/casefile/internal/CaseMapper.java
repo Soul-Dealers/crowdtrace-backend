@@ -26,7 +26,7 @@ import java.util.List;
 final class CaseMapper {
     CaseMapper() {}
 
-    static PublicCaseResponse toPublic(CaseRecord c, List<Long> photoIds) {
+    static PublicCaseResponse toPublic(CaseRecord c, List<Long> photoIds, long viewCount) {
         boolean deceased = c.getCaseStatus() == CaseStatus.FOUND_DECEASED;
         return new PublicCaseResponse(c.getId(), c.getFullName(), c.getAge(), c.getGender(), c.getLastSeenDate(),
                 c.getRegion(), deceased ? null : c.getLastSeenLocation(),
@@ -34,14 +34,15 @@ final class CaseMapper {
                 deceased ? null : c.getCircumstances(), c.getCaseStatus(), c.getClosingStatement(),
                 deceased ? null : c.getPublicContactNumber(),
                 deceased ? List.of() : c.getAdditionalContactNumbers(), c.getApprovedAt(), c.getResolvedAt(),
-                deceased ? CasePresentation.DECEASED_NOTICE : CasePresentation.STANDARD, List.copyOf(photoIds));
+                deceased ? CasePresentation.DECEASED_NOTICE : CasePresentation.STANDARD, List.copyOf(photoIds), viewCount);
     }
 
-    static PublicCaseSummaryResponse toPublicSummary(CaseRecord c, Long thumbnailPhotoId) {
-        PublicCaseResponse publicCase = toPublic(c, List.of());
+    static PublicCaseSummaryResponse toPublicSummary(CaseRecord c, Long thumbnailPhotoId, long viewCount) {
+        PublicCaseResponse publicCase = toPublic(c, List.of(), viewCount);
         return new PublicCaseSummaryResponse(publicCase.id(), publicCase.fullName(), publicCase.age(),
                 publicCase.gender(), publicCase.region(), publicCase.lastSeenDate(), publicCase.caseStatus(),
-                publicCase.presentation(), publicCase.approvedAt(), publicCase.resolvedAt(), thumbnailPhotoId);
+                publicCase.presentation(), publicCase.approvedAt(), publicCase.resolvedAt(), thumbnailPhotoId,
+                publicCase.viewCount());
     }
 
     static ReporterCaseResponse toReporter(CaseRecord c, @Nullable CaseSensitiveDetails d) {
