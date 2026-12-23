@@ -13,9 +13,8 @@ the family or a moderator has checked it.
 - Sighting photos are private for good: only the family, moderators and super admins see them, even after the sighting
   is marked credible. They may show bystanders or where the person is staying.
 - A sighting is private when it arrives. Only the case's reporter (the family), moderators and super admins can read
-  it. The person who sent it sees only whether each of their sightings is **received** or **checked**, never the
-  verdict or the public area (Edem's call: a verdict tells a stranger something about the case that isn't public, and
-  "not credible" puts people off reporting).
+  it. The person who sent it sees the result in soft words, never the public area; see "Results for senders" below,
+  which replaced the first version's "received or checked only".
 - The family or a moderator marks each sighting **credible** or **not credible**. A new sighting is **unchecked**.
 - When marking it credible, the checker sets the **public area** label. It starts as the sender's area and can be
   edited, so a stranger's exact address never reaches the page.
@@ -27,6 +26,19 @@ the family or a moderator has checked it.
 - The family is told in the app when a new sighting arrives on their case.
 - Moderators have a queue of unchecked sightings across all cases, oldest first, so a slow or unreachable family does
   not leave sightings unchecked.
+
+## Results for senders (added 2026-12-23, Edem's call)
+
+- Senders see **Received**, then **This helped. Thank you.** or **Not a match**. The checker may pick one fixed reason,
+  shown instead of "Not a match": probably someone else, not enough detail to check, already reported.
+- No free text: a stressed family could reveal something private, and naming the wrong detail teaches a hoaxer.
+- While the family hides sighting areas, senders see only **Checked**, no reason; the case is left out of their
+  "helped" count, and only the first check is announced. Someone looking for a person who fled can't learn which area
+  was right.
+- Your Sightings (`/sightings`, `GET /api/user/sightings`) lists them across public cases, with how many helped.
+- No public score: it invites false sightings and punishes honest doubt. Moderators alone see an unnamed sender's
+  record ("Member since Dec 2026 · 3 sightings helped").
+- Known limit: purging a case's data deletes its sightings, so they leave these counts.
 
 ## Non-goals
 

@@ -273,6 +273,94 @@ class AdminSightingEndpointTest extends CasePostgresTestSupport {
     }
 
     @Test
+    void theSenderSeesTheResultAndTheReasonAndIsToldOnEachChange() throws Exception {
+        long sighting = sighting(liveCase, "Madina", "UNCHECKED", "2026-10-01 10:00:00");
+        mine().andExpect(jsonPath("$.data.sightings.content[0].sighting.state").value("RECEIVED"))
+                .andExpect(jsonPath("$.data.sightings.content[0].caseId").value(liveCase))
+                .andExpect(jsonPath("$.data.helped").value(0));
+
+        markWithReason(sighting, "SOMEONE_ELSE").andExpect(status().isOk());
+        mine().andExpect(jsonPath("$.data.sightings.content[0].sighting.state").value("NOT_A_MATCH"))
+                .andExpect(jsonPath("$.data.sightings.content[0].sighting.reason").value("SOMEONE_ELSE"));
+        assertThat(recipients("SIGHTING_CHECKED")).containsExactly(senderId);
+
+        // The same mark again is no news; a different reason is.
+        markWithReason(sighting, "SOMEONE_ELSE").andExpect(status().isOk());
+        assertThat(recipients("SIGHTING_CHECKED")).hasSize(1);
+        markWithReason(sighting, "ALREADY_REPORTED").andExpect(status().isOk());
+        assertThat(recipients("SIGHTING_CHECKED")).hasSize(2);
+
+        mark(moderatorEmail, sighting, "CREDIBLE", "Secret spot").andExpect(status().isOk());
+        String body = mine().andExpect(jsonPath("$.data.sightings.content[0].sighting.state").value("HELPED"))
+                .andExpect(jsonPath("$.data.sightings.content[0].sighting.reason").doesNotExist())
+                .andExpect(jsonPath("$.data.helped").value(1)).andReturn().getResponse().getContentAsString();
+        assertThat(body).doesNotContain("Secret spot");
+        assertThat(recipients("SIGHTING_CHECKED")).containsExactly(senderId, senderId, senderId);
+    }
+
+    @Test
+    void whileAreasAreHiddenNothingGivesTheResultAway() throws Exception {
+        jdbc.update("INSERT INTO case_sighting_settings (case_id, areas_hidden) VALUES (?, true)", liveCase);
+        long sighting = sighting(liveCase, "Madina", "UNCHECKED", "2026-10-01 10:00:00");
+        markWithReason(sighting, "SOMEONE_ELSE").andExpect(status().isOk());
+        mark(moderatorEmail, sighting, "CREDIBLE", "Madina").andExpect(status().isOk());
+
+        mine().andExpect(jsonPath("$.data.sightings.content[0].sighting.state").value("CHECKED"))
+                .andExpect(jsonPath("$.data.sightings.content[0].sighting.reason").doesNotExist())
+                .andExpect(jsonPath("$.data.helped").value(0));
+        mvc.perform(as(get("/api/user/cases/" + liveCase + "/sightings/mine"), senderEmail))
+                .andExpect(jsonPath("$.data[0].state").value("CHECKED"));
+        assertThat(recipients("SIGHTING_CHECKED")).containsExactly(senderId);
+    }
+
+    @Test
+    void ownSightingsPageThroughNewestFirstAndSkipTakenDownCases() throws Exception {
+        sighting(liveCase, "Oldest", "UNCHECKED", "2026-10-01 10:00:00");
+        sighting(takenDownCase(), "Gone", "UNCHECKED", "2026-10-02 10:00:00");
+        sighting(liveCase, "Newest", "UNCHECKED", "2026-10-03 10:00:00");
+
+        String first = mvc.perform(as(get("/api/user/sightings?size=2"), senderEmail)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sightings.content.length()").value(1))
+                .andExpect(jsonPath("$.data.sightings.content[0].sighting.area").value("Newest"))
+                .andExpect(jsonPath("$.data.sightings.hasNext").value(true)).andReturn().getResponse()
+                .getContentAsString();
+        String cursor = JSON.readTree(first).at("/data/sightings/nextCursor").asText();
+        mvc.perform(as(get("/api/user/sightings").param("size", "2").param("cursor", cursor), senderEmail))
+                .andExpect(jsonPath("$.data.sightings.content[0].sighting.area").value("Oldest"))
+                .andExpect(jsonPath("$.data.sightings.hasNext").value(false));
+        mvc.perform(as(get("/api/user/sightings?size=51"), senderEmail)).andExpect(status().isBadRequest());
+        mvc.perform(as(get("/api/user/sightings"), familyEmail))
+                .andExpect(jsonPath("$.data.sightings.content.length()").value(0));
+    }
+
+    @Test
+    void onlyModeratorsSeeTheSendersTrackRecord() throws Exception {
+        long sighting = sighting(liveCase, "Madina", "UNCHECKED", "2026-10-01 10:00:00");
+        mark(familyEmail, sighting, "CREDIBLE", "Madina").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.senderRecord").doesNotExist());
+
+        mvc.perform(as(get("/api/v1/admin/cases/" + liveCase + "/sightings"), moderatorEmail))
+                .andExpect(jsonPath("$.data[0].senderRecord.helped").value(1))
+                .andExpect(jsonPath("$.data[0].senderRecord.memberSince").isNotEmpty());
+        mvc.perform(as(get("/api/user/cases/" + liveCase + "/sightings"), familyEmail))
+                .andExpect(jsonPath("$.data[0].senderRecord").doesNotExist());
+    }
+
+    private ResultActions mine() throws Exception {
+        return mvc.perform(as(get("/api/user/sightings"), senderEmail)).andExpect(status().isOk());
+    }
+
+    private ResultActions markWithReason(long sightingId, String reason) throws Exception {
+        return mvc.perform(as(put("/api/user/cases/" + liveCase + "/sightings/" + sightingId + "/verdict"), familyEmail)
+                .content(JSON.writeValueAsString(Map.of("verdict", "NOT_CREDIBLE", "reason", reason))));
+    }
+
+    private java.util.List<Long> recipients(String type) {
+        return jdbc.queryForList("SELECT recipient_id FROM notifications WHERE type = ? AND case_id = ?", Long.class,
+                type, liveCase);
+    }
+
+    @Test
     void adminPhotoAccessIsAudited() throws Exception {
         long sighting = sighting(liveCase, "Madina", "UNCHECKED", "2026-10-01 10:00:00");
         long photo = photo(sighting);

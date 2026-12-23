@@ -1697,7 +1697,7 @@
             "type" : "boolean"
           },
           "type" : {
-            "enum" : [ "NEW_COMMENT", "COMMENT_REPLY", "CASE_STATUS_CHANGED", "COMMENT_REMOVED", "NEW_SIGHTING", "SIGHTING_VERDICT_CHANGED" ],
+            "enum" : [ "NEW_COMMENT", "COMMENT_REPLY", "CASE_STATUS_CHANGED", "COMMENT_REMOVED", "NEW_SIGHTING", "SIGHTING_VERDICT_CHANGED", "SIGHTING_CHECKED" ],
             "type" : "string"
           }
         },
@@ -1777,6 +1777,11 @@
             "minLength" : 1,
             "type" : [ "string", "null" ]
           },
+          "reason" : {
+            "description" : "Optional for NOT_CREDIBLE and shown to the sender; ignored for CREDIBLE",
+            "enum" : [ "SOMEONE_ELSE", "NOT_ENOUGH_DETAIL", "ALREADY_REPORTED", null ],
+            "type" : [ "string", "null" ]
+          },
           "verdict" : {
             "description" : "UNCHECKED is refused",
             "enum" : [ "CREDIBLE", "NOT_CREDIBLE" ],
@@ -1820,6 +1825,44 @@
           }
         },
         "required" : [ "commentId", "resolution", "resolvedReports" ]
+      },
+      "OwnCaseSightingCursorResponse" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OwnCaseSightingResponse"
+            },
+            "type" : "array"
+          },
+          "hasNext" : {
+            "type" : "boolean"
+          },
+          "nextCursor" : {
+            "type" : [ "string", "null" ]
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "content", "hasNext", "nextCursor", "size" ],
+        "type" : "object"
+      },
+      "OwnCaseSightingResponse" : {
+        "properties" : {
+          "caseFullName" : {
+            "type" : "string"
+          },
+          "caseId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sighting" : {
+            "$ref" : "#/components/schemas/OwnSightingResponse"
+          }
+        },
+        "required" : [ "caseFullName", "caseId", "sighting" ],
+        "type" : "object"
       },
       "OwnSightingApiResponse" : {
         "description" : "The sent sighting",
@@ -1880,16 +1923,57 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "reason" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SightingReason"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "seenOn" : {
             "format" : "date",
             "type" : "string"
           },
           "state" : {
-            "enum" : [ "RECEIVED", "CHECKED" ],
+            "description" : "CHECKED hides the result while the family hides sighting areas",
+            "enum" : [ "RECEIVED", "CHECKED", "HELPED", "NOT_A_MATCH" ],
             "type" : "string"
           }
         },
-        "required" : [ "area", "createdAt", "id", "seenOn", "state" ],
+        "required" : [ "area", "createdAt", "id", "reason", "seenOn", "state" ],
+        "type" : "object"
+      },
+      "OwnSightingsApiResponse" : {
+        "description" : "The caller's sightings across cases",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/OwnSightingsResponse"
+          },
+          "errors" : {
+            "type" : [ "object", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "errors", "message", "success" ],
+        "type" : "object"
+      },
+      "OwnSightingsResponse" : {
+        "properties" : {
+          "helped" : {
+            "description" : "Leaves out cases whose family hides sighting areas",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sightings" : {
+            "$ref" : "#/components/schemas/OwnCaseSightingCursorResponse"
+          }
+        },
+        "required" : [ "helped", "sightings" ],
         "type" : "object"
       },
       "PagedResponse" : {
@@ -2934,6 +3018,21 @@
         "required" : [ "content", "last", "page", "size", "totalElements", "totalPages" ],
         "type" : "object"
       },
+      "SenderRecordResponse" : {
+        "description" : "The unnamed sender's track record; moderators only",
+        "properties" : {
+          "helped" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "memberSince" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "helped", "memberSince" ],
+        "type" : "object"
+      },
       "SensitiveDetailsInput" : {
         "description" : "Private sensitive details, excluded from public responses.",
         "properties" : {
@@ -3075,6 +3174,13 @@
             "description" : "Set exactly when the verdict is CREDIBLE",
             "type" : [ "string", "null" ]
           },
+          "reason" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SightingReason"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "region" : {
             "enum" : [ "AHAFO", "ASHANTI", "BONO", "BONO_EAST", "CENTRAL", "EASTERN", "GREATER_ACCRA", "NORTH_EAST", "NORTHERN", "OTI", "SAVANNAH", "UPPER_EAST", "UPPER_WEST", "VOLTA", "WESTERN", "WESTERN_NORTH" ],
             "type" : "string"
@@ -3083,12 +3189,19 @@
             "format" : "date",
             "type" : "string"
           },
+          "senderRecord" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SenderRecordResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "verdict" : {
             "enum" : [ "UNCHECKED", "CREDIBLE", "NOT_CREDIBLE" ],
             "type" : "string"
           }
         },
-        "required" : [ "area", "checkedAt", "createdAt", "details", "id", "photoFileIds", "publicArea", "region", "seenOn", "verdict" ],
+        "required" : [ "area", "checkedAt", "createdAt", "details", "id", "photoFileIds", "publicArea", "reason", "region", "seenOn", "senderRecord", "verdict" ],
         "type" : "object"
       },
       "SightingQueueCursorResponse" : {
@@ -3165,6 +3278,11 @@
         },
         "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
+      },
+      "SightingReason" : {
+        "description" : "Why a sighting was not a match; absent or null when none was given",
+        "enum" : [ "SOMEONE_ELSE", "NOT_ENOUGH_DETAIL", "ALREADY_REPORTED" ],
+        "type" : "string"
       },
       "SightingSettingsApiResponse" : {
         "description" : "The sighting settings",
@@ -5288,7 +5406,7 @@
     },
     "/api/user/cases/{caseId}/sightings/mine" : {
       "get" : {
-        "description" : "The caller's own sightings of the case, newest first. The state is RECEIVED until the family or a moderator has checked it, then CHECKED; the verdict itself is never shown to the sender.",
+        "description" : "The caller's own sightings of the case, newest first. The state is RECEIVED until the family or a moderator has checked it, then HELPED or NOT_A_MATCH, or only CHECKED while the family hides sighting areas.",
         "operationId" : "mine",
         "parameters" : [ {
           "in" : "path",
@@ -6438,6 +6556,84 @@
         },
         "summary" : "Mark a notification read",
         "tags" : [ "Notifications" ]
+      }
+    },
+    "/api/user/sightings" : {
+      "get" : {
+        "description" : "The caller's sightings across cases, newest first, and how many helped. Cases that are no longer public are left out, so a page can be short or empty while hasNext is true; keep following nextCursor.",
+        "operationId" : "allMine",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Page size (1-50)",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OwnSightingsApiResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid size or cursor"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not signed in"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "summary" : "List own sightings",
+        "tags" : [ "Sightings" ]
       }
     },
     "/api/v1/admin/audit-events" : {

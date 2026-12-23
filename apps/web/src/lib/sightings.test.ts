@@ -4,7 +4,9 @@ import {
   formatDayMonth,
   invalidateAfterMark,
   initialPublicArea,
-  ownStateLabel,
+  ownResult,
+  helpedText,
+  senderRecordText,
   publicSightingLabel,
   sendErrorText,
   todayInAccra,
@@ -31,9 +33,21 @@ describe('sending', () => {
     expect(todayInAccra(new Date('2026-12-07T00:00:00Z'))).toBe('2026-12-07');
   });
 
-  it('tells the sender only whether a sighting was checked', () => {
-    expect(ownStateLabel('RECEIVED')).toBe('Received');
-    expect(ownStateLabel('CHECKED')).toBe('Checked');
+  it('tells the sender the result in soft words, with the reason when one was given', () => {
+    expect(ownResult({ state: 'RECEIVED' }).text).toBe('Received');
+    expect(ownResult({ state: 'HELPED' })).toEqual({ text: 'This helped. Thank you.', good: true });
+    expect(ownResult({ state: 'NOT_A_MATCH', reason: null }).text).toBe('Not a match');
+    expect(ownResult({ state: 'NOT_A_MATCH', reason: 'SOMEONE_ELSE' }).text).toBe('Probably someone else');
+  });
+
+  it('says only "Checked" when the family hides sighting areas', () => {
+    expect(ownResult({ state: 'CHECKED' })).toEqual({ text: 'Checked', good: false });
+  });
+
+  it('counts what helped', () => {
+    expect(helpedText(1)).toBe('1 of your sightings helped.');
+    expect(helpedText(3)).toBe('3 of your sightings helped.');
+    expect(senderRecordText({ memberSince: '2026-12-01', helped: 1 })).toBe('Member since Dec 2026 · 1 sighting helped');
   });
 
   it('explains the rate limit', () => {

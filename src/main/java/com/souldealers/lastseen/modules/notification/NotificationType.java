@@ -11,5 +11,7 @@ public enum NotificationType {
     /** A new private sighting was sent to the recipient's case. Names the case only. */
     NEW_SIGHTING,
     /** A moderator changed the verdict the recipient set on a sighting. Names the case only. */
-    SIGHTING_VERDICT_CHANGED
+    SIGHTING_VERDICT_CHANGED,
+    /** A sighting the recipient sent was checked. Names the case only, never the result. */
+    SIGHTING_CHECKED
 }

@@ -108,9 +108,8 @@ test('a sighting stays private until the family marks it credible', async ({ bro
 
   await sender.reload();
   const checked = sender.getByRole('list', { name: 'Your sightings' });
-  await expect(checked).toContainText('Checked');
+  await expect(checked).toContainText('This helped. Thank you.');
   await expect(checked).not.toContainText('Received');
-  await expect(checked).not.toContainText('Credible');
   await expect(checked).not.toContainText('Adum, Kumasi');
 });
 
@@ -130,12 +129,21 @@ test('a moderator overrules the family and the family is told', async ({ browser
   await family.goto(`/my/cases/${id}`);
   const item = sightingItem(family, area);
   await item.getByRole('button', { name: 'Not credible' }).click();
-  await expect(item.getByText('Marked not credible', { exact: true })).toBeVisible();
+  await item.getByLabel('Reason for the sender (optional)').selectOption('Probably someone else');
+  await item.getByRole('button', { name: 'Mark not credible' }).click();
+  await expect(item.getByText('Marked not credible · Probably someone else', { exact: true })).toBeVisible();
+
+  await sender.goto('/notifications');
+  await sender.getByRole('button', { name: `Your sighting of ${name} was checked` }).first().click();
+  await expect(sender).toHaveURL('/sightings');
+  await expect(sightingItem(sender, area)).toContainText('Probably someone else');
 
   await moderator.goto('/admin/sightings');
   await moderator.getByLabel('Case number').fill(String(id));
   await moderator.getByRole('button', { name: 'Open', exact: true }).click();
-  await expect(sightingItem(moderator, area).getByText('Marked not credible', { exact: true })).toBeVisible();
+  await expect(sightingItem(moderator, area).getByText(/^Marked not credible/)).toBeVisible();
+  await expect(sightingItem(moderator, area).getByText(/^Sender: Member since .* helped$/)).toBeVisible();
+  await expect(item.getByText(/Member since/)).toHaveCount(0);
   await markCredible(moderator, area, 'Kejetia, Kumasi');
 
   await family.goto('/notifications');
@@ -162,6 +170,10 @@ test('hidden areas show dates only', async ({ browser }) => {
   await family.reload();
   await expect(family.getByRole('switch', { name: 'Hide sighting areas on the public page' })).toBeChecked();
   await markCredible(family, area, 'Adum, Kumasi');
+
+  await sender.goto('/sightings');
+  await expect(sightingItem(sender, area)).toContainText('Checked');
+  await expect(sightingItem(sender, area)).not.toContainText('helped');
 
   const visitor = await guest(browser);
   await visitor.goto(`/cases/${id}`);
