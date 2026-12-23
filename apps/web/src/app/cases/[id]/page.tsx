@@ -53,8 +53,9 @@ function Profile({ c }: { c: PublicCase }) {
 }
 
 /** Guests are sent to log in; members toggle their follow or open the sighting form. */
-function FollowableContactCard({ caseId, phones, gender, onSaw }: {
+function FollowableContactCard({ caseId, name, phones, gender, onSaw }: {
   caseId: number;
+  name: string;
   phones: string[];
   gender: 'FEMALE' | 'MALE' | 'UNKNOWN';
   onSaw: () => void;
@@ -64,7 +65,7 @@ function FollowableContactCard({ caseId, phones, gender, onSaw }: {
   const following = useFollowState(caseId);
   const toggle = useToggleFollow(caseId);
   return (
-    <CaseContactCard phones={phones} gender={gender} sharePath={`/cases/${caseId}`} className="max-w-md"
+    <CaseContactCard name={name} phones={phones} gender={gender} sharePath={`/cases/${caseId}`} className="max-w-md"
       following={following} followBusy={toggle.isPending || (!!session && following === undefined)}
       onFollow={() => (session ? toggle.mutate(!following) : router.push('/login'))}
       onSaw={() => (session ? onSaw() : router.push('/login'))} />
@@ -161,7 +162,7 @@ export default function PublicCasePage() {
         <Link href="/cases" className="hover:text-foreground">Browse Cases</Link> / <span className="text-foreground">{c.fullName}</span>
       </nav>
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,340px)_1fr] md:gap-8">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,340px)_minmax(280px,1fr)] md:gap-8">
         <CaseGallery caseId={c.id!} photoIds={c.photoIds ?? []} alt={c.fullName!} />
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">{caseKindLabel(c.age!)} · Case {c.id}</p>
@@ -184,7 +185,7 @@ export default function PublicCasePage() {
             </p>
           )}
           {missing && c.publicContactNumber && (
-            <FollowableContactCard caseId={c.id!} phones={[c.publicContactNumber, ...(c.additionalContactNumbers ?? [])]}
+            <FollowableContactCard caseId={c.id!} name={c.fullName!} phones={[c.publicContactNumber, ...(c.additionalContactNumbers ?? [])]}
               gender={c.gender === 'FEMALE' || c.gender === 'MALE' ? c.gender : 'UNKNOWN'}
               onSaw={() => setReporting(true)} />
           )}
