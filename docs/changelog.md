@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Fixed: two sign-ins by one account in the same second shared a token, so logging out of one ended the other.
+
 - CI is split into `Backend` (test, build, verify, deploy) and `Frontend` (lint, typecheck, test, build, deploy). Pushes
   to `main` now also deploy the API to the shared server (`docs/runbooks/shared-host.md`).
 
