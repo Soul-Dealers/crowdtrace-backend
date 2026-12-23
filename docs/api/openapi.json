@@ -286,6 +286,48 @@
         "required" : [ "content", "hasNext", "nextCursor", "size" ],
         "type" : "object"
       },
+      "AdminUserDetailApiResponse" : {
+        "description" : "A user's details",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AdminUserDetailResponse"
+          },
+          "errors" : {
+            "type" : [ "object", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "errors", "message", "success" ],
+        "type" : "object"
+      },
+      "AdminUserDetailResponse" : {
+        "properties" : {
+          "avatarSeed" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "badgeType" : {
+            "description" : "The badge the user holds now",
+            "type" : [ "string", "null" ]
+          },
+          "user" : {
+            "$ref" : "#/components/schemas/AdminUserResponse"
+          },
+          "verificationRequests" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AdminVerificationRequestResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "avatarSeed", "badgeType", "user", "verificationRequests" ],
+        "type" : "object"
+      },
       "AdminUserListResponse" : {
         "description" : "Super Admin user cursor page",
         "properties" : {
@@ -10171,6 +10213,88 @@
           "bearerAuth" : [ ]
         } ],
         "summary" : "List users, newest first",
+        "tags" : [ "Administration" ]
+      }
+    },
+    "/api/v1/admin/users/{id}" : {
+      "get" : {
+        "description" : "The account, its badge and its verification requests, newest first.",
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserDetailApiResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown user (code RESOURCE_NOT_FOUND)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Get a user's details",
         "tags" : [ "Administration" ]
       }
     },

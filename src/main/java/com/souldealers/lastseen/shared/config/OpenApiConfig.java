@@ -331,6 +331,15 @@ public class OpenApiConfig {
                         "INACTIVE", "DEACTIVATED")))
                 .addProperties("createdAt", new StringSchema().format("date-time"))
                 .required(List.of("id", "displayName", "email", "role", "status", "createdAt")));
+        schemas.put("AdminUserDetailResponse", new ObjectSchema()
+                .addProperties("user", new Schema<>().$ref("#/components/schemas/AdminUserResponse"))
+                .addProperties("avatarSeed", new StringSchema().format("uuid"))
+                .addProperties("badgeType", nullableString().description("The badge the user holds now"))
+                .addProperties("verificationRequests", new ArraySchema().items(
+                        new Schema<>().$ref("#/components/schemas/AdminVerificationRequestResponse")))
+                .required(List.of("user", "avatarSeed", "badgeType", "verificationRequests")));
+        schemas.put("AdminUserDetailApiResponse", caseResponseEnvelope("A user's details",
+                "#/components/schemas/AdminUserDetailResponse"));
         schemas.put("AdminUserCursorResponse", cursorSchema("#/components/schemas/AdminUserResponse"));
         schemas.put("AdminUserListResponse", caseResponseEnvelope("Super Admin user cursor page",
                 "#/components/schemas/AdminUserCursorResponse"));

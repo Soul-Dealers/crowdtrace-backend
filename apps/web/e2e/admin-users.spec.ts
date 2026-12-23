@@ -55,3 +55,21 @@ test("moderators can't open the Users page", async ({ browser }) => {
   await moderator.goto('/admin/users');
   await expect(moderator.getByText('This page is for Super Admins only.')).toBeVisible();
 });
+
+test('clicking a user opens their details', async ({ browser }) => {
+  const admin = await signedIn(browser, users.admin);
+  await admin.goto('/admin/users');
+  await admin.getByLabel('Search users').fill(users.user);
+  const row = admin.getByRole('row').filter({ hasText: users.user });
+  // The link's click area covers the row, so click a point in the Role column rather than the cell itself.
+  const role = (await row.getByRole('cell', { name: 'Registered user' }).boundingBox())!;
+  await admin.mouse.click(role.x + role.width / 2, role.y + role.height / 2);
+
+  await admin.waitForURL(/\/admin\/users\/\d+$/);
+  await expect(admin.getByText(users.user)).toBeVisible();
+  await expect(admin.getByRole('button', { name: 'Deactivate' })).toBeVisible();
+  await expect(admin.getByText('Verification requests')).toBeVisible();
+
+  await admin.getByRole('link', { name: 'Cases they reported' }).click();
+  await admin.waitForURL(/\/admin\/cases\?reporterEmail=/);
+});

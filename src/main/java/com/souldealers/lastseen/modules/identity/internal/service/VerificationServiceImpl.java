@@ -85,7 +85,7 @@ public class VerificationServiceImpl implements VerificationService {
     @Transactional(readOnly = true)
     public PagedResponse<AdminVerificationRequestResponse> getQueue(VerificationStatus status, Pageable pageable) {
         return PagedResponse.from(requestRepository.findByStatusOrderByCreatedAtAsc(
-                status, pageable).map(this::toAdminResponse));
+                status, pageable).map(VerificationServiceImpl::toAdminResponse));
     }
 
     @Override
@@ -274,7 +274,7 @@ public class VerificationServiceImpl implements VerificationService {
                 request.getCreatedAt(), request.getReviewedAt());
     }
 
-    private AdminVerificationRequestResponse toAdminResponse(VerificationRequest request) {
+    static AdminVerificationRequestResponse toAdminResponse(VerificationRequest request) {
         return new AdminVerificationRequestResponse(request.getId(), request.getUser().getId(),
                 request.getUser().getDisplayName(), request.getVerificationType(), request.getEvidenceReference(),
                 request.getEvidenceContentType(), request.getStatus(), request.getReviewNotes(), request.getCreatedAt(), request.getReviewedAt(),
