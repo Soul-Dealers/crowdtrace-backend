@@ -84,7 +84,7 @@ export default function HomePage() {
       <CommunityRules />
     </>}>
       <Panel className="rounded-3xl">
-        <div className="p-5"><h1 className="text-3xl font-semibold">Missing in Ghana</h1></div>
+        <div className="p-5"><h1 className="text-3xl font-semibold">Have you seen them?</h1></div>
 
         {home.isError && <p className="p-5 text-sm text-destructive">{errorMessage(home.error)}</p>}
         {home.isPending && (
