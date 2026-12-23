@@ -65,7 +65,8 @@ class CaseSubmissionServiceTest extends CasePostgresTestSupport {
                 upload(reporter, CaseFilePurpose.REPORT));
         List<Long> photos = List.of(upload(reporter, CaseFilePurpose.PHOTO), upload(reporter, CaseFilePurpose.PHOTO));
         String name = "Ama " + UUID.randomUUID();
-        CaseSubmissionRequest request = validSubmission(reports).fullName(name).photoFileIds(photos).build();
+        CaseSubmissionRequest request = validSubmission(reports).fullName(name).photoFileIds(photos)
+                .additionalContactNumbers(List.of("0245617720", "0201234567")).build();
 
         CaseSubmissionResponse response = service.submit(reporter, request);
 
@@ -78,6 +79,7 @@ class CaseSubmissionServiceTest extends CasePostgresTestSupport {
                 CaseRecord::getPublicContactNumber).containsExactly(name, 24, Gender.FEMALE,
                 LocalDate.of(2026, 10, 1), GhanaRegion.GREATER_ACCRA, "Madina market", "Slim, short hair",
                 "Blue shirt", "Did not return home", "+233200000000");
+        assertThat(record.getAdditionalContactNumbers()).containsExactly("0245617720", "0201234567");
         assertThat(record.getReviewStatus()).isEqualTo(ReviewStatus.SUBMITTED);
         assertThat(record.getCaseStatus()).isNull();
         assertThat(record.isPriorityMinor()).isFalse();

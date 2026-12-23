@@ -17,7 +17,10 @@ public interface CaseQueryService {
     /** Whether the case is approved and so publicly visible. */
     boolean isPublicCase(Long caseId);
 
-    /** The case's reporter, for notifying them only; never put it in a public response. Empty for an unknown case. */
+    /**
+     * The case's reporter, for notifying them and for marking their own comments. Never put the id in a public
+     * response. Empty for an unknown case.
+     */
     Optional<Long> findReporterId(Long caseId);
 
     /**

@@ -39,6 +39,7 @@ class PublicCaseEndpointTest extends CasePostgresTestSupport {
     private static final Set<String> PUBLIC_FIELDS = Set.of("id", "fullName", "age", "gender", "region",
             "lastSeenDate", "caseStatus", "presentation", "approvedAt", "resolvedAt", "thumbnailPhotoId");
 
+    @Autowired private jakarta.persistence.EntityManager em;
     @Autowired private MockMvc mvc;
     @Autowired private JwtService jwt;
     @Autowired private UserRepository users;
@@ -105,7 +106,8 @@ class PublicCaseEndpointTest extends CasePostgresTestSupport {
                 .forEachRemaining(fields::add);
         assertThat(fields).containsExactlyInAnyOrder("id", "fullName", "age", "gender", "lastSeenDate", "region",
                 "lastSeenLocation", "physicalDescription", "clothing", "circumstances", "caseStatus",
-                "closingStatement", "publicContactNumber", "approvedAt", "resolvedAt", "presentation", "photoIds");
+                "closingStatement", "publicContactNumber", "additionalContactNumbers", "approvedAt",
+                "resolvedAt", "presentation", "photoIds");
     }
 
     /** The contract's public fields are exactly what is sent: none leaked, none documented but missing. */
@@ -132,14 +134,28 @@ class PublicCaseEndpointTest extends CasePostgresTestSupport {
     }
 
     @Test
+    void openCaseDetailListsTheExtraContactNumbersInOrder() throws Exception {
+        CaseRecord open = createCase("Esi Addo", ReviewStatus.APPROVED, CaseStatus.MISSING, 14);
+        jdbc.update("UPDATE cases SET additional_contact_numbers = '{0245617720,0201234567}' WHERE id = ?", open.getId());
+        em.clear(); // read the row back, not the cached entity
+
+        mvc.perform(get(PATH + "/" + open.getId()))
+                .andExpect(jsonPath("$.data.additionalContactNumbers")
+                        .value(org.hamcrest.Matchers.contains("0245617720", "0201234567")));
+    }
+
+    @Test
     void deceasedCaseDetailWithholdsSensitiveFields() throws Exception {
         CaseRecord deceased = createCase("Yaw Boateng", ReviewStatus.APPROVED, CaseStatus.FOUND_DECEASED, 15);
+        jdbc.update("UPDATE cases SET additional_contact_numbers = '{0245617720}' WHERE id = ?", deceased.getId());
+        em.clear(); // read the row back, not the cached entity
 
         mvc.perform(get(PATH + "/" + deceased.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.presentation").value("DECEASED_NOTICE"))
                 .andExpect(jsonPath("$.data.lastSeenLocation").value(org.hamcrest.Matchers.nullValue()))
-                .andExpect(jsonPath("$.data.publicContactNumber").value(org.hamcrest.Matchers.nullValue()));
+                .andExpect(jsonPath("$.data.publicContactNumber").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.data.additionalContactNumbers").isEmpty());
     }
 
     @Test

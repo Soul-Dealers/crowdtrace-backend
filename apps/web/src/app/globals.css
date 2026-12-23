@@ -481,3 +481,14 @@
     -webkit-appearance: none;
   }
 }
+
+/* DateField draws its own text and icon; the native ones show only while typing. */
+.date-field:not(:focus) {
+  color: transparent;
+}
+.date-field::-webkit-date-and-time-value {
+  text-align: left;
+}
+.date-field::-webkit-calendar-picker-indicator {
+  opacity: 0;
+}

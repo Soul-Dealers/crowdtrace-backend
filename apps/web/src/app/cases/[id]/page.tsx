@@ -51,9 +51,9 @@ function Profile({ c }: { c: PublicCase }) {
 }
 
 /** Guests are sent to log in; members toggle their follow or open the sighting form. */
-function FollowableContactCard({ caseId, phone, gender, onSaw }: {
+function FollowableContactCard({ caseId, phones, gender, onSaw }: {
   caseId: number;
-  phone: string;
+  phones: string[];
   gender: 'FEMALE' | 'MALE' | 'UNKNOWN';
   onSaw: () => void;
 }) {
@@ -62,7 +62,7 @@ function FollowableContactCard({ caseId, phone, gender, onSaw }: {
   const following = useFollowState(caseId);
   const toggle = useToggleFollow(caseId);
   return (
-    <CaseContactCard phone={phone} gender={gender} sharePath={`/cases/${caseId}`} className="max-w-md"
+    <CaseContactCard phones={phones} gender={gender} sharePath={`/cases/${caseId}`} className="max-w-md"
       following={following} followBusy={toggle.isPending || (!!session && following === undefined)}
       onFollow={() => (session ? toggle.mutate(!following) : router.push('/login'))}
       onSaw={() => (session ? onSaw() : router.push('/login'))} />
@@ -180,7 +180,7 @@ export default function PublicCasePage() {
             </p>
           )}
           {missing && c.publicContactNumber && (
-            <FollowableContactCard caseId={c.id!} phone={c.publicContactNumber}
+            <FollowableContactCard caseId={c.id!} phones={[c.publicContactNumber, ...(c.additionalContactNumbers ?? [])]}
               gender={c.gender === 'FEMALE' || c.gender === 'MALE' ? c.gender : 'UNKNOWN'}
               onSaw={() => setReporting(true)} />
           )}

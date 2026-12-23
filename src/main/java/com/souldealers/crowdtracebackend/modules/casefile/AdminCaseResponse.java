@@ -12,7 +12,7 @@ public record AdminCaseResponse(
         Long id, Long reporterId, String reporterAccountEmail,
         String fullName, int age, Gender gender, LocalDate lastSeenDate, GhanaRegion region,
         String lastSeenLocation, String physicalDescription, String clothing, String circumstances,
-        String publicContactNumber, ReviewStatus reviewStatus, CaseStatus caseStatus,
+        String publicContactNumber, List<String> additionalContactNumbers, ReviewStatus reviewStatus, CaseStatus caseStatus,
         String closingStatement, boolean priorityMinor, boolean duplicateFlag, Long version,
         LocalDateTime submittedAt, LocalDateTime approvedAt, LocalDateTime resolvedAt, LocalDateTime closedAt,
         SensitiveDetailsResponse sensitiveDetails, List<CaseFileMetadataResponse> files,

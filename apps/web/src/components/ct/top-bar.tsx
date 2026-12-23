@@ -1,12 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { Bell, Megaphone, Menu, Search } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { api } from '@/lib/api/client';
-import { clearSession, useSession } from '@/lib/auth';
+import { useSession } from '@/lib/auth';
+import { useLogout } from '@/lib/use-logout';
 import { useUnreadCount } from '@/lib/notifications';
 import { BrandMark } from './brand-mark';
 
@@ -57,32 +56,26 @@ function NotificationBell() {
   );
 }
 
+/** Below lg the name and Log out live in the menu drawer; a phone's header has no room for them. */
 function Account() {
   const session = useSession();
-  const router = useRouter();
-  const qc = useQueryClient();
+  const logout = useLogout();
   if (!session) {
     return (
       <>
-        <Link href="/login" className="hidden px-2 text-sm text-text-secondary hover:text-foreground sm:block">Sign In</Link>
-        <Link href="/signup" className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90">Join</Link>
+        <Link href="/login" className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground sm:bg-transparent sm:px-2 sm:font-normal sm:text-text-secondary sm:hover:text-foreground">Sign In</Link>
+        <Link href="/signup" className="hidden rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 sm:block">Join</Link>
       </>
     );
-  }
-  async function logout() {
-    await api.POST('/api/v1/auth/logout').catch(() => undefined);
-    clearSession();
-    qc.clear(); // don't leak the previous account's cached data to the next login
-    router.push('/');
   }
   return (
     <>
       <NotificationBell />
-      <Link href="/account" className="max-w-40 truncate px-2 text-sm text-text-secondary hover:text-foreground">
+      <Link href="/account" className="hidden max-w-40 truncate px-2 text-sm text-text-secondary hover:text-foreground lg:block">
         {session.displayName}
       </Link>
       <button type="button" onClick={logout}
-        className="rounded-lg border border-border px-3 py-1.5 text-sm text-text-secondary hover:text-foreground">
+        className="hidden rounded-lg border border-border px-3 py-1.5 text-sm text-text-secondary hover:text-foreground lg:block">
         Log out
       </button>
     </>

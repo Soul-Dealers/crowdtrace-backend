@@ -35,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CommentEndpointTest extends CasePostgresTestSupport {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String[] COMMENT_FIELDS =
-            {"id", "parentCommentId", "author", "body", "createdAt", "replyCount", "deleted", "removed"};
+            {"id", "parentCommentId", "author", "caseAuthor", "body", "createdAt", "replyCount", "deleted", "removed"};
 
     @Autowired private MockMvc mvc;
     @Autowired private JwtService jwt;
@@ -68,6 +68,24 @@ class CommentEndpointTest extends CasePostgresTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.topLevel").value(3));
         mvc.perform(get(listPath(caseWith(ReviewStatus.SUBMITTED)) + "/count")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void onlyTheReportersOwnLiveCommentsAreMarkedAsTheAuthors() throws Exception {
+        long root = insert(liveCase, "a stranger's tip", 1, false);
+        reply(root, "the reporter answers", 2);
+        long deleted = reply(root, "the reporter regrets this", 3);
+        jdbc.update("UPDATE cases SET reporter_id = ? WHERE id = ?", authorId, liveCase);
+        jdbc.update("UPDATE comments SET author_id = ? WHERE id = ?", user(email("stranger")), root);
+        jdbc.update("UPDATE comments SET body = '[deleted]', deleted_at = ? WHERE id = ?", at(12), deleted);
+
+        mvc.perform(get(listPath(liveCase)))
+                .andExpect(jsonPath("$.data.content[0].caseAuthor").value(false));
+        mvc.perform(get(listPath(liveCase)).param("parentCommentId", String.valueOf(root)))
+                .andExpect(jsonPath("$.data.content[?(@.deleted == false)].caseAuthor").value(true))
+                .andExpect(jsonPath("$.data.content[?(@.deleted == true)].caseAuthor").value(false));
+        mvc.perform(as(post(postPath(liveCase)), authorEmail).content(body("Posted by the reporter")))
+                .andExpect(jsonPath("$.data.caseAuthor").value(true));
     }
 
     @Test

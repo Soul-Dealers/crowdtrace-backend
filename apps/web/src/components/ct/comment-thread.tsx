@@ -11,6 +11,8 @@ export type CaseComment = {
   /** The author's public avatar seed; it stays the same when they rename. */
   avatarSeed: string;
   role?: 'FAMILY' | 'EXPERT';
+  /** Reported this case. */
+  caseAuthor?: boolean;
   /** The author's verification badge from the API: POLICE, NGO or SUBJECT_MATTER_EXPERT. */
   badge?: string;
   pinned?: boolean;
@@ -29,11 +31,12 @@ const BADGES: Record<string, { label: string; icon: React.ReactNode }> = {
 };
 
 /** Name, role and badge pills, and age: shared with the live discussion thread. */
-export function CommentHeader({ comment }: { comment: Pick<CaseComment, 'author' | 'role' | 'badge' | 'pinned' | 'ago'> }) {
+export function CommentHeader({ comment }: { comment: Pick<CaseComment, 'author' | 'caseAuthor' | 'role' | 'badge' | 'pinned' | 'ago'> }) {
   const badge = comment.badge ? BADGES[comment.badge] : undefined;
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className="text-base font-medium">{comment.author}</span>
+      {comment.caseAuthor && <Pill tone="brand">Author</Pill>}
       {comment.role === 'FAMILY' && <Pill tone="brand" icon={<House />}>Family</Pill>}
       {comment.role === 'EXPERT' && <Pill tone="expert" icon={<Lightbulb />}>Expert</Pill>}
       {badge && <Pill tone="expert" icon={badge.icon}>{badge.label}</Pill>}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { DateField } from '@/components/app/date-field';
 import { Field, FormMessage, NativeSelect, formValues } from '@/components/app/form';
 import { Pill } from '@/components/ct/pill';
 import { Button } from '@/components/ui/button';
@@ -69,7 +70,7 @@ function SightingForm({ caseId, lastSeenDate, onSent, onCancel }: {
       </div>
       <FormMessage error={error} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Date seen" name="seenOn" type="date" required min={lastSeenDate.slice(0, 10)} max={today}
+        <DateField label="Date seen" name="seenOn" required min={lastSeenDate.slice(0, 10)} max={today}
           defaultValue={today} />
         <NativeSelect label="Region" name="region" options={REGIONS} format={humanize} placeholder="Select" required />
       </div>

@@ -22,6 +22,7 @@ import org.springframework.validation.annotation.Validated;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -49,7 +50,10 @@ public class CaseSubmissionServiceImpl implements CaseSubmissionService {
                 .lastSeenDate(request.lastSeenDate()).region(request.region())
                 .lastSeenLocation(request.lastSeenLocation()).physicalDescription(request.physicalDescription())
                 .clothing(request.clothing()).circumstances(request.circumstances())
-                .publicContactNumber(request.publicContactNumber()).reviewStatus(ReviewStatus.SUBMITTED)
+                .publicContactNumber(request.publicContactNumber())
+                .additionalContactNumbers(request.additionalContactNumbers() == null
+                        ? List.of() : List.copyOf(request.additionalContactNumbers()))
+                .reviewStatus(ReviewStatus.SUBMITTED)
                 .caseStatus(null).priorityMinor(request.age() < 18).duplicateFlag(false).submittedAt(now).build());
 
         CaseSubmissionRequest.SensitiveDetailsInput sensitive = request.sensitiveDetails();

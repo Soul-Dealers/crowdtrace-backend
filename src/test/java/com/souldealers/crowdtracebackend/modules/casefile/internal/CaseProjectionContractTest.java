@@ -19,7 +19,7 @@ class CaseProjectionContractTest {
         assertThat(json.propertyNames()).containsExactlyInAnyOrder(
                 "id", "fullName", "age", "gender", "lastSeenDate", "region", "lastSeenLocation",
                 "physicalDescription", "clothing", "circumstances", "caseStatus", "closingStatement",
-                "publicContactNumber", "approvedAt", "resolvedAt", "presentation", "photoIds");
+                "publicContactNumber", "additionalContactNumbers", "approvedAt", "resolvedAt", "presentation", "photoIds");
         assertThat(json.get("photoIds").toString()).isEqualTo("[7,9]");
         assertThat(json.get("fullName").asText()).isEqualTo("Kofi Mensah");
         assertThat(json.get("lastSeenDate").asText()).isEqualTo("2026-09-30");
@@ -58,7 +58,7 @@ class CaseProjectionContractTest {
         JsonNode json = mapper.readTree(mapper.writeValueAsString(CaseMapper.toReporter(fullCase(), fullDetails())));
         assertThat(json.propertyNames()).containsExactlyInAnyOrder(
                 "id", "fullName", "age", "gender", "lastSeenDate", "region", "lastSeenLocation",
-                "physicalDescription", "clothing", "circumstances", "publicContactNumber", "reviewStatus",
+                "physicalDescription", "clothing", "circumstances", "publicContactNumber", "additionalContactNumbers", "reviewStatus",
                 "caseStatus", "closingStatement", "submittedAt", "approvedAt", "sensitiveDetails", "version",
                 "resolvedAt", "closedAt");
         assertThat(json.get("sensitiveDetails").propertyNames()).containsExactlyInAnyOrder(
