@@ -12,12 +12,38 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Limit;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 public interface SightingRepository extends JpaRepository<Sighting, Long> {
 
     List<Sighting> findBySubmittedByAndCaseIdOrderByCreatedAtDescIdDesc(long submittedBy, long caseId);
+
+    @Query("SELECT s FROM Sighting s WHERE s.submittedBy = :userId ORDER BY s.createdAt DESC, s.id DESC")
+    List<Sighting> findOwnFirst(@Param("userId") long userId, Limit limit);
+
+    @Query("SELECT s FROM Sighting s WHERE s.submittedBy = :userId AND (s.createdAt < :createdAt "
+            + "OR (s.createdAt = :createdAt AND s.id < :id)) ORDER BY s.createdAt DESC, s.id DESC")
+    List<Sighting> findOwnAfter(@Param("userId") long userId, @Param("createdAt") LocalDateTime createdAt,
+                                @Param("id") long id, Limit limit);
+
+    /** What the sender may be told: leaves out cases that hide sighting areas, and marks on one's own sighting. */
+    @Query("SELECT count(s) FROM Sighting s WHERE s.submittedBy = :userId AND s.checkedBy <> s.submittedBy AND s.verdict = "
+            + "com.souldealers.lastseen.modules.community.SightingVerdict.CREDIBLE AND NOT EXISTS (SELECT 1 FROM "
+            + "CaseSightingSettings c WHERE c.caseId = s.caseId AND c.areasHidden = true)")
+    long countHelpedForSender(@Param("userId") long userId);
+
+    /** For moderators: every credible sighting of each sender, except ones they marked themselves. */
+    @Query("SELECT s.submittedBy AS userId, count(s) AS total FROM Sighting s WHERE s.submittedBy IN :userIds "
+            + "AND s.checkedBy <> s.submittedBy AND s.verdict = "
+            + "com.souldealers.lastseen.modules.community.SightingVerdict.CREDIBLE GROUP BY s.submittedBy")
+    List<HelpedTotal> countHelped(@Param("userIds") Collection<Long> userIds);
+
+    interface HelpedTotal {
+        long getUserId();
+        long getTotal();
+    }
 
     @Modifying
     @Query(value = "INSERT INTO sighting_photos (sighting_id, file_id, position) VALUES (:sightingId, :fileId, :position)",

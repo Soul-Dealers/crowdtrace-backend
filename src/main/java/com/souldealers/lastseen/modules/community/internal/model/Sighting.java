@@ -1,6 +1,7 @@
 package com.souldealers.lastseen.modules.community.internal.model;
 
 import com.souldealers.lastseen.modules.casefile.GhanaRegion;
+import com.souldealers.lastseen.modules.community.SightingReason;
 import com.souldealers.lastseen.modules.community.SightingVerdict;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -47,6 +48,10 @@ public class Sighting {
     @Column(name = "verdict", nullable = false, length = 16)
     private SightingVerdict verdict;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "reason", length = 32)
+    private SightingReason reason;
+
     @Column(name = "public_area", length = 60)
     private String publicArea;
 
@@ -75,10 +80,12 @@ public class Sighting {
         return sighting;
     }
 
-    /** The latest mark wins. publicArea is required for CREDIBLE and must be null for NOT_CREDIBLE. */
-    public void markChecked(SightingVerdict verdict, String publicArea, long checkerId, LocalDateTime now) {
+    /** The latest mark wins. publicArea is required for CREDIBLE and must be null for NOT_CREDIBLE; reason is the reverse and optional. */
+    public void markChecked(SightingVerdict verdict, String publicArea, SightingReason reason, long checkerId,
+                            LocalDateTime now) {
         this.verdict = verdict;
         this.publicArea = publicArea;
+        this.reason = reason;
         this.checkedBy = checkerId;
         this.checkedAt = now;
     }

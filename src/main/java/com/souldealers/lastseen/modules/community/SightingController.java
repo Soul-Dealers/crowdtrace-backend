@@ -8,6 +8,7 @@ import com.souldealers.lastseen.shared.ApiResponse;
 import com.souldealers.lastseen.shared.ValidationException;
 import com.souldealers.lastseen.shared.ratelimit.RateLimitDecision;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -98,8 +100,8 @@ public class SightingController {
     @RequiresRegisteredUser
     @GetMapping("/api/user/cases/{caseId}/sightings/mine")
     @Operation(summary = "List own sightings of a case", description = "The caller's own sightings of the case, "
-            + "newest first. The state is RECEIVED until the family or a moderator has checked it, then CHECKED; "
-            + "the verdict itself is never shown to the sender.")
+            + "newest first. The state is RECEIVED until the family or a moderator has checked it, then HELPED or "
+            + "NOT_A_MATCH, or only CHECKED while the family hides sighting areas.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "OK",
                     content = @Content(schema = @Schema(ref = "#/components/schemas/OwnSightingListApiResponse"))),
@@ -108,6 +110,26 @@ public class SightingController {
     public ApiResponse<List<OwnSightingResponse>> mine(@AuthenticationPrincipal SecurityUser principal,
                                                        @PathVariable Long caseId) {
         return ApiResponse.success(sightingService.listOwn(principal.userId(), caseId), "Sightings retrieved successfully");
+    }
+
+    @RequiresRegisteredUser
+    @GetMapping("/api/user/sightings")
+    @Operation(summary = "List own sightings", description = "The caller's sightings across cases, newest first, and "
+            + "how many helped. Cases that are no longer public are left out, so a page can be short or empty while "
+            + "hasNext is true; keep following nextCursor.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "OK",
+                    content = @Content(schema = @Schema(ref = "#/components/schemas/OwnSightingsApiResponse"))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid size "
+                    + "or cursor", content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(ref = PROBLEM))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not signed in",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))})
+    public ApiResponse<OwnSightingsResponse> allMine(@AuthenticationPrincipal SecurityUser principal,
+            @RequestParam(required = false) String cursor,
+            @Parameter(description = "Page size (1-50)") @RequestParam(defaultValue = "20") int size) {
+        return ApiResponse.success(sightingService.listAllOwn(principal.userId(), cursor, size),
+                "Sightings retrieved successfully");
     }
 
     private static final String NOT_THE_FAMILY = "No such approved case, sighting or photo, or the caller is not the "

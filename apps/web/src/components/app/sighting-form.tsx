@@ -15,11 +15,12 @@ import {
   MAX_DETAILS,
   MAX_SIGHTING_PHOTOS,
   formatDayMonth,
-  ownStateLabel,
   todayInAccra,
   useMySightings,
   useSubmitSighting,
   type SightingInput,
+  ownResult,
+  type OwnSighting,
 } from '@/lib/sightings';
 import { cn } from '@/lib/utils';
 
@@ -91,6 +92,12 @@ function SightingForm({ caseId, lastSeenDate, onSent, onCancel }: {
   );
 }
 
+/** Your own sighting's result, in soft words. */
+export function SightingResult({ sighting }: { sighting: OwnSighting }) {
+  const result = ownResult(sighting);
+  return <Pill tone={result.good ? 'success' : 'neutral'}>{result.text}</Pill>;
+}
+
 function MySightings({ caseId }: { caseId: number }) {
   const mine = useMySightings(caseId).data ?? [];
   if (mine.length === 0) return null;
@@ -101,7 +108,7 @@ function MySightings({ caseId }: { caseId: number }) {
         {mine.map((s) => (
           <li key={s.id} className="flex items-center justify-between gap-3 py-2 text-sm">
             <span className="min-w-0 truncate text-text-secondary">{formatDayMonth(s.seenOn)} · {s.area}</span>
-            <Pill tone={s.state === 'CHECKED' ? 'success' : 'neutral'}>{ownStateLabel(s.state)}</Pill>
+            <SightingResult sighting={s} />
           </li>
         ))}
       </ul>
