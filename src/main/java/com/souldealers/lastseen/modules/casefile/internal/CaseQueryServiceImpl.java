@@ -16,6 +16,9 @@ import com.souldealers.lastseen.modules.casefile.ModerationCaseRef;
 import com.souldealers.lastseen.modules.casefile.CaseStatus;
 import com.souldealers.lastseen.modules.casefile.ReviewStatus;
 import com.souldealers.lastseen.modules.casefile.SightingCaseView;
+import com.souldealers.lastseen.modules.casefile.CaseEditStatus;
+import com.souldealers.lastseen.modules.casefile.internal.edit.CaseEditMapper;
+import com.souldealers.lastseen.modules.casefile.internal.repository.CaseEditRepository;
 import com.souldealers.lastseen.modules.casefile.internal.model.CaseRecord;
 import com.souldealers.lastseen.modules.casefile.internal.repository.CaseConsentRepository;
 import com.souldealers.lastseen.modules.casefile.internal.repository.CaseDuplicateMatchRepository;
@@ -61,6 +64,7 @@ public class CaseQueryServiceImpl implements CaseQueryService {
     private final CaseDuplicateMatchRepository matchRepository;
     private final UserService userService;
     private final CaseFeatureRepository featureRepository;
+    private final CaseEditRepository editRepository;
     private final Clock clock;
 
     @Override
@@ -166,7 +170,10 @@ public class CaseQueryServiceImpl implements CaseQueryService {
     public ReporterCaseResponse getOwnCase(Long caseId, Long reporterId) {
         CaseRecord c = caseRepository.findByIdAndReporterId(caseId, reporterId)
                 .orElseThrow(() -> new NotFoundException(CASE_NOT_FOUND));
-        return CaseMapper.toReporter(c, sensitiveRepository.findById(caseId).orElse(null));
+        return CaseMapper.toReporter(c, sensitiveRepository.findById(caseId).orElse(null),
+                fileRepository.findPublicPhotoIds(caseId), editRepository.findFirstByCaseIdOrderByIdDesc(caseId)
+                        .filter(edit -> edit.getStatus() != CaseEditStatus.APPROVED)
+                        .map(CaseEditMapper::toResponse).orElse(null));
     }
 
     @Override

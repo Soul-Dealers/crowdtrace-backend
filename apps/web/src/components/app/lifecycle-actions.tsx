@@ -5,17 +5,16 @@ import { useState } from 'react';
 import { FormMessage, NativeSelect, formValues } from '@/components/app/form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { api, errorMessage, uploadCaseFile } from '@/lib/api/client';
+import { api, errorMessage } from '@/lib/api/client';
 import { CASE_STATUSES, humanize } from '@/lib/enums';
 
 type Status = (typeof CASE_STATUSES)[number];
 
 /**
  * Post-approval case actions. Reporters and admins share status/closing-statement endpoints
- * under different prefixes; only admins can take down / restore, only reporters add photos.
+ * under different prefixes; only admins can take down / restore.
  */
 export function LifecycleActions({
   caseId,
@@ -78,21 +77,6 @@ export function LifecycleActions({
     );
   }
 
-  function addPhotos(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const files = (e.currentTarget.elements.namedItem('photos') as HTMLInputElement).files;
-    if (!files?.length) return;
-    run(async () => {
-      const ids = await Promise.all(
-        [...files].map((f) => uploadCaseFile(f, 'PHOTO').then((r) => r.id!)),
-      );
-      return api.POST('/api/user/cases/{id}/photos', {
-        ...path,
-        body: { expectedCaseVersion: version, photoFileIds: ids },
-      });
-    }, 'Photos added.');
-  }
-
   function takedown(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const { reason } = formValues(e.currentTarget);
@@ -138,13 +122,6 @@ export function LifecycleActions({
           <Textarea id="closingStatement" name="closingStatement" required />
           <Button className="justify-self-start">Save statement</Button>
         </form>
-        {as === 'reporter' && (
-          <form onSubmit={addPhotos} className="grid gap-2">
-            <Label htmlFor="photos">Add photos (JPEG/PNG, max 5)</Label>
-            <Input id="photos" name="photos" type="file" accept="image/*" multiple />
-            <Button className="justify-self-start">Upload photos</Button>
-          </form>
-        )}
         {as === 'admin' &&
           (takenDown ? (
             <Button variant="outline" className="justify-self-start" onClick={restore}>

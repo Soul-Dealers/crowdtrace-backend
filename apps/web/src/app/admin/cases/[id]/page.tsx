@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { DetailList } from '@/components/app/detail-list';
 import { FeatureControls } from '@/components/app/feature-controls';
+import { EditChanges } from '@/components/app/edit-changes';
 import { EvidencePreview } from '@/components/app/evidence-preview';
 import { FormMessage } from '@/components/app/form';
 import { LifecycleActions } from '@/components/app/lifecycle-actions';
@@ -20,6 +21,7 @@ import { Pill } from '@/components/ct/pill';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api, errorMessage, unwrap, type Schemas } from '@/lib/api/client';
+import { ADMIN_WAITING } from '@/lib/admin-waiting';
 import { isSuperAdmin, useSession } from '@/lib/auth';
 import { formatDate, humanize } from '@/lib/enums';
 
@@ -87,7 +89,27 @@ function AdminCaseView({ id }: { id: number }) {
             body: { expectedCaseVersion: c.version, reviewNotes },
           });
     if (error) return setError(errorMessage(error));
+    refresh();
+  }
+
+  function refresh() {
     qc.invalidateQueries({ queryKey });
+    qc.invalidateQueries({ queryKey: ['review-queue'] });
+    qc.invalidateQueries({ queryKey: ADMIN_WAITING });
+  }
+
+  async function decideEdit(decision: 'approve' | 'reject', form: HTMLFormElement) {
+    setError(null);
+    const edit = d.pendingEdit!;
+    const note = String(new FormData(form).get('editNote') ?? '').trim();
+    if (decision === 'reject' && !note) return setError('Say why, so the family can fix it.');
+    const { error } = await api.POST(`/api/v1/admin/review/cases/{id}/edits/{editId}/${decision}`, {
+      params: { path: { id, editId: edit.id! } },
+      body: { expectedEditVersion: edit.version!, note: note || undefined },
+    });
+    // Someone may have replaced or decided it meanwhile, so load it again either way.
+    if (error) setError(errorMessage(error));
+    refresh();
   }
 
   /**
@@ -195,6 +217,26 @@ function AdminCaseView({ id }: { id: number }) {
         }
       >
         <div className="space-y-5">
+          {d.pendingEdit && c.reviewStatus === 'APPROVED' && (
+            <Panel title="Changes to review" meta={`Sent ${formatDate(d.pendingEdit.submittedAt)}`}
+              className="border-warning/40">
+              <EditChanges caseId={c.id} current={c} edit={d.pendingEdit} as="moderator"
+                currentPhotos={(d.evidence ?? []).filter((e) => e.file?.purpose === 'PHOTO').map((e) => e.file!.id!)} />
+              <form className="grid gap-3 border-t border-border p-4" onSubmit={(e) => e.preventDefault()}>
+                <Label htmlFor="editNote">Reason (required to reject, shown to the family)</Label>
+                <Textarea id="editNote" name="editNote" maxLength={2000} />
+                <div className="flex gap-2">
+                  <Button type="button" onClick={(e) => decideEdit('approve', e.currentTarget.form!)}>
+                    Accept changes
+                  </Button>
+                  <Button type="button" variant="destructive"
+                    onClick={(e) => decideEdit('reject', e.currentTarget.form!)}>
+                    Reject changes
+                  </Button>
+                </div>
+              </form>
+            </Panel>
+          )}
           <Panel
             title="Public details"
             meta="Shown on the case page once approved"

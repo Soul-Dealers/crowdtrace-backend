@@ -1,26 +1,6 @@
 {
   "components" : {
     "schemas" : {
-      "AddCasePhotosRequest" : {
-        "properties" : {
-          "expectedCaseVersion" : {
-            "format" : "int64",
-            "minimum" : 0,
-            "type" : "integer"
-          },
-          "photoFileIds" : {
-            "items" : {
-              "format" : "int64",
-              "type" : "integer"
-            },
-            "maxItems" : 5,
-            "minItems" : 0,
-            "type" : "array"
-          }
-        },
-        "required" : [ "expectedCaseVersion", "photoFileIds" ],
-        "type" : "object"
-      },
       "AdminAuditEventCursorResponse" : {
         "properties" : {
           "content" : {
@@ -531,6 +511,166 @@
         "required" : [ "data", "errors", "message", "success" ],
         "type" : "object"
       },
+      "CaseEditListResponse" : {
+        "description" : "Waiting case edits",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/CaseEditPageResponse"
+          },
+          "errors" : {
+            "type" : [ "object", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "data", "errors", "message", "success" ],
+        "type" : "object"
+      },
+      "CaseEditPageResponse" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CaseEditSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalElements" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "content", "last", "page", "size", "totalElements", "totalPages" ],
+        "type" : "object"
+      },
+      "CaseEditResponse" : {
+        "description" : "A reporter's change to their approved case. Never shown publicly until accepted.",
+        "properties" : {
+          "additionalContactNumbers" : {
+            "items" : {
+              "maxLength" : 32,
+              "minLength" : 1,
+              "type" : "string"
+            },
+            "maxItems" : 2,
+            "type" : "array"
+          },
+          "age" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "circumstances" : {
+            "type" : "string"
+          },
+          "clothing" : {
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "gender" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lastSeenDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lastSeenLocation" : {
+            "type" : "string"
+          },
+          "note" : {
+            "description" : "Why it was not accepted",
+            "type" : [ "string", "null" ]
+          },
+          "photoIds" : {
+            "description" : "Every photo the case should have, new uploads included.",
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "physicalDescription" : {
+            "type" : "string"
+          },
+          "publicContactNumber" : {
+            "type" : "string"
+          },
+          "region" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "APPROVED", "REJECTED" ],
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : "string"
+          },
+          "version" : {
+            "description" : "Send as expectedEditVersion when deciding.",
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "additionalContactNumbers", "age", "circumstances", "clothing", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "note", "photoIds", "physicalDescription", "publicContactNumber", "region", "status", "submittedAt", "version" ],
+        "type" : "object"
+      },
+      "CaseEditSummaryResponse" : {
+        "properties" : {
+          "age" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "caseId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "fullName" : {
+            "description" : "The approved name.",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "region" : {
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
+            "format" : "local-date-time",
+            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
+            "type" : "string"
+          }
+        },
+        "required" : [ "age", "caseId", "fullName", "id", "region", "submittedAt" ],
+        "type" : "object"
+      },
       "CaseFeatureApiResponse" : {
         "description" : "The case's current feature",
         "properties" : {
@@ -708,51 +848,6 @@
           }
         },
         "required" : [ "caseId", "caseStatus", "caseVersion", "closedAt", "closingStatement", "occurredAt", "resolvedAt", "reviewStatus" ],
-        "type" : "object"
-      },
-      "CasePhotosAddedApiResponse" : {
-        "description" : "Photos added to a live case",
-        "properties" : {
-          "data" : {
-            "$ref" : "#/components/schemas/CasePhotosAddedResponse"
-          },
-          "errors" : {
-            "type" : [ "object", "null" ]
-          },
-          "message" : {
-            "type" : "string"
-          },
-          "success" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "data", "errors", "message", "success" ],
-        "type" : "object"
-      },
-      "CasePhotosAddedResponse" : {
-        "properties" : {
-          "addedAt" : {
-            "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
-            "format" : "local-date-time",
-            "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
-            "type" : "string"
-          },
-          "caseId" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
-          "caseVersion" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
-          "photos" : {
-            "items" : {
-              "$ref" : "#/components/schemas/CaseFileMetadataResponse"
-            },
-            "type" : "array"
-          }
-        },
-        "required" : [ "addedAt", "caseId", "caseVersion", "photos" ],
         "type" : "object"
       },
       "CaseReviewDecisionApiResponse" : {
@@ -1427,6 +1522,22 @@
         "required" : [ "count", "date" ],
         "type" : "object"
       },
+      "DecideCaseEditRequest" : {
+        "properties" : {
+          "expectedEditVersion" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "note" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "expectedEditVersion" ],
+        "type" : "object"
+      },
       "DuplicateMatchResponse" : {
         "properties" : {
           "algorithmVersion" : {
@@ -1463,6 +1574,81 @@
           }
         },
         "required" : [ "algorithmVersion", "confidence", "dayDifference", "detectedAt", "matchedCaseId", "nameSimilarity", "reasons" ],
+        "type" : "object"
+      },
+      "EditCaseRequest" : {
+        "properties" : {
+          "additionalContactNumbers" : {
+            "items" : {
+              "maxLength" : 32,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 2,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "age" : {
+            "format" : "int32",
+            "maximum" : 130,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "circumstances" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "clothing" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "expectedCaseVersion" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "fullName" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "gender" : {
+            "enum" : [ "MALE", "FEMALE", "UNKNOWN" ],
+            "type" : "string"
+          },
+          "lastSeenDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lastSeenLocation" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "photoFileIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 5,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "physicalDescription" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "publicContactNumber" : {
+            "maxLength" : 32,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "region" : {
+            "enum" : [ "AHAFO", "ASHANTI", "BONO", "BONO_EAST", "CENTRAL", "EASTERN", "GREATER_ACCRA", "NORTH_EAST", "NORTHERN", "OTI", "SAVANNAH", "UPPER_EAST", "UPPER_WEST", "VOLTA", "WESTERN", "WESTERN_NORTH" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "age", "circumstances", "clothing", "expectedCaseVersion", "fullName", "gender", "lastSeenDate", "lastSeenLocation", "photoFileIds", "physicalDescription", "publicContactNumber", "region" ],
         "type" : "object"
       },
       "FeatureCaseRequest" : {
@@ -1697,7 +1883,7 @@
             "type" : "boolean"
           },
           "type" : {
-            "enum" : [ "NEW_COMMENT", "COMMENT_REPLY", "CASE_STATUS_CHANGED", "COMMENT_REMOVED", "NEW_SIGHTING", "SIGHTING_VERDICT_CHANGED", "SIGHTING_CHECKED" ],
+            "enum" : [ "NEW_COMMENT", "COMMENT_REPLY", "CASE_STATUS_CHANGED", "COMMENT_REMOVED", "NEW_SIGHTING", "SIGHTING_VERDICT_CHANGED", "SIGHTING_CHECKED", "CASE_EDIT_APPROVED", "CASE_EDIT_REJECTED" ],
             "type" : "string"
           }
         },
@@ -2573,6 +2759,14 @@
           "clothing" : {
             "type" : [ "string", "null" ]
           },
+          "edit" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/CaseEditResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The latest change to the approved case, while it waits or if it was not accepted; otherwise null."
+          },
           "fullName" : {
             "type" : "string"
           },
@@ -2589,6 +2783,14 @@
           },
           "lastSeenLocation" : {
             "type" : [ "string", "null" ]
+          },
+          "photoIds" : {
+            "description" : "Photos on the case, oldest first.",
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
           },
           "physicalDescription" : {
             "type" : [ "string", "null" ]
@@ -2626,7 +2828,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "additionalContactNumbers", "age", "approvedAt", "caseStatus", "circumstances", "closedAt", "closingStatement", "clothing", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "physicalDescription", "publicContactNumber", "region", "resolvedAt", "reviewStatus", "sensitiveDetails", "submittedAt", "version" ],
+        "required" : [ "additionalContactNumbers", "age", "approvedAt", "caseStatus", "circumstances", "closedAt", "closingStatement", "clothing", "edit", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "photoIds", "physicalDescription", "publicContactNumber", "region", "resolvedAt", "reviewStatus", "sensitiveDetails", "submittedAt", "version" ],
         "type" : "object"
       },
       "ReporterCaseSummaryResponse" : {
@@ -2955,6 +3157,13 @@
             },
             "type" : "array"
           },
+          "pendingEdit" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/CaseEditResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "reviewHistory" : {
             "items" : {
               "$ref" : "#/components/schemas/CaseReviewHistoryResponse"
@@ -2962,7 +3171,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "caseDetails", "duplicateMatches", "evidence", "reviewHistory" ],
+        "required" : [ "caseDetails", "duplicateMatches", "evidence", "pendingEdit", "reviewHistory" ],
         "type" : "object"
       },
       "ReviewEvidenceResponse" : {
@@ -5559,7 +5768,7 @@
     "/api/user/cases/{caseId}/sightings/{sightingId}/photos/{fileId}/url" : {
       "get" : {
         "description" : "Returns a signed inline link to a photo of that sighting, valid for one minute. Sighting photos are private and never served on the public photo path. Responses are not cacheable.",
-        "operationId" : "photoUrl_1",
+        "operationId" : "photoUrl_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "caseId",
@@ -5974,10 +6183,10 @@
         "tags" : [ "Case Submission" ]
       }
     },
-    "/api/user/cases/{id}/photos" : {
-      "post" : {
-        "description" : "Adds owned, unattached photo uploads to an approved reporter-owned case. The expected case version is checked under the case lock.",
-        "operationId" : "addPhotos",
+    "/api/user/cases/{id}/details" : {
+      "put" : {
+        "description" : "Replaces the public details and photos. Send every value and every photo to keep. Before approval the change applies at once. On an approved case it waits for a moderator as edit, and the public keeps seeing the approved version; saving again replaces the waiting edit, and saving the approved values withdraws it.",
+        "operationId" : "edit",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5991,7 +6200,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/AddCasePhotosRequest"
+                "$ref" : "#/components/schemas/EditCaseRequest"
               }
             }
           },
@@ -6002,11 +6211,11 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/CasePhotosAddedApiResponse"
+                  "$ref" : "#/components/schemas/ReporterCaseApiResponse"
                 }
               }
             },
-            "description" : "Photos added"
+            "description" : "Saved, or waiting for a moderator"
           },
           "400" : {
             "content" : {
@@ -6016,7 +6225,7 @@
                 }
               }
             },
-            "description" : "Invalid request"
+            "description" : "Invalid request, or nothing changed"
           },
           "401" : {
             "content" : {
@@ -6046,7 +6255,7 @@
                 }
               }
             },
-            "description" : "Unknown or foreign case or unavailable upload"
+            "description" : "Unknown or foreign case, or unavailable upload"
           },
           "409" : {
             "content" : {
@@ -6056,7 +6265,7 @@
                 }
               }
             },
-            "description" : "Case state, version or attachment conflict"
+            "description" : "Stale version, or a rejected or taken-down case"
           },
           "415" : {
             "content" : {
@@ -6082,7 +6291,107 @@
         "security" : [ {
           "bearerAuth" : [ ]
         } ],
-        "summary" : "Add photos to a case",
+        "summary" : "Edit a case",
+        "tags" : [ "Case Submission" ]
+      }
+    },
+    "/api/user/cases/{id}/photos/{fileId}/url" : {
+      "get" : {
+        "description" : "Returns a signed inline link, valid for five minutes, to a photo on the case or in its waiting edit, before or after approval.",
+        "operationId" : "photoUrl_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "fileId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignedFileUrlApiResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Registered-user role required"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not a photo of the caller's case"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          },
+          "503" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "File storage cannot issue links"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Get a link to a photo of your own case",
         "tags" : [ "Case Submission" ]
       }
     },
@@ -9025,7 +9334,7 @@
     "/api/v1/admin/review/cases/{id}/approve" : {
       "post" : {
         "description" : "Publishes the case's public projection. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.",
-        "operationId" : "approve_1",
+        "operationId" : "approve_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -9131,6 +9440,232 @@
           "bearerAuth" : [ ]
         } ],
         "summary" : "Approve a case",
+        "tags" : [ "Administration" ]
+      }
+    },
+    "/api/v1/admin/review/cases/{id}/edits/{editId}/approve" : {
+      "post" : {
+        "description" : "Publishes the proposed details and photos. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or own case, 404 unknown case, 409 the edit changed or was already decided.",
+        "operationId" : "approve_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "editId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecideCaseEditRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Decided"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Moderator role required, or own case"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown case"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The edit changed, was already decided, or the case is not live"
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Accept a case edit",
+        "tags" : [ "Administration" ]
+      }
+    },
+    "/api/v1/admin/review/cases/{id}/edits/{editId}/reject" : {
+      "post" : {
+        "description" : "Keeps the approved version public. The note is required and shown to the reporter. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or own case, 404 unknown case, 409 the edit changed or was already decided.",
+        "operationId" : "reject_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "editId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecideCaseEditRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Decided"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Moderator role required, or own case"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown case"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The edit changed, was already decided, or the case is not live"
+          },
+          "415" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE)."
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Turn down a case edit",
         "tags" : [ "Administration" ]
       }
     },
@@ -9351,6 +9886,101 @@
           "bearerAuth" : [ ]
         } ],
         "summary" : "Reject a case",
+        "tags" : [ "Administration" ]
+      }
+    },
+    "/api/v1/admin/review/edits" : {
+      "get" : {
+        "description" : "Changes to approved cases, oldest first.",
+        "operationId" : "waiting",
+        "parameters" : [ {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CaseEditListResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Moderator role required"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "List waiting case edits",
         "tags" : [ "Administration" ]
       }
     },

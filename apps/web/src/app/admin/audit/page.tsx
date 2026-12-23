@@ -25,6 +25,7 @@ import {
 import { errorMessage } from '@/lib/api/client';
 import { useUrlFilters } from '@/lib/url-filters';
 import { humanize } from '@/lib/enums';
+import { cn } from '@/lib/utils';
 
 /** API timestamps are UTC without a zone; show them in the reader's local time. */
 function formatWhen(value: string) {
@@ -194,7 +195,7 @@ function Target({ row }: { row: AuditRow }) {
   const label = `${humanize(row.targetType)} #${row.targetId}`;
   const href = targetHref(row, row.targetEmail ?? undefined);
   return href ? (
-    <Link href={href} className="hover:underline">
+    <Link href={href} className={cn(TABLE.rowControl, 'hover:underline')}>
       {label}
     </Link>
   ) : (
@@ -285,7 +286,7 @@ function AuditLog() {
             <tbody>
               {rows.map((row) => (
                 <Fragment key={row.id}>
-                  <tr className={TABLE.row}>
+                  <tr className={cn(TABLE.row, TABLE.clickableRow)}>
                     <td className="whitespace-nowrap text-text-secondary">
                       {formatWhen(row.occurredAt)}
                     </td>
@@ -296,7 +297,7 @@ function AuditLog() {
                     <td className="font-medium">
                       {row.action}
                       {row.correctedBy && (
-                        <Link href={`/admin/audit?id=${row.correctedBy}`} className="ml-2">
+                        <Link href={`/admin/audit?id=${row.correctedBy}`} className={cn(TABLE.rowControl, 'ml-2')}>
                           <Pill tone="warning">Corrected</Pill>
                         </Link>
                       )}
@@ -308,6 +309,7 @@ function AuditLog() {
                       <Button
                         size="sm"
                         variant="ghost"
+                        className={TABLE.rowTarget}
                         aria-expanded={open === row.id}
                         onClick={() => setOpen(open === row.id ? undefined : row.id)}
                       >

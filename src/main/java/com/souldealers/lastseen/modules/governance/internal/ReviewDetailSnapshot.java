@@ -1,5 +1,6 @@
 package com.souldealers.lastseen.modules.governance.internal;
 
+import com.souldealers.lastseen.modules.casefile.CaseEditService;
 import com.souldealers.lastseen.modules.casefile.AdminCaseResponse;
 import com.souldealers.lastseen.modules.casefile.CaseFileAccessService;
 import com.souldealers.lastseen.modules.casefile.CaseQueryService;
@@ -24,6 +25,7 @@ import java.util.List;
 @RequiredArgsConstructor
 class ReviewDetailSnapshot {
     private final CaseQueryService caseQueries;
+    private final CaseEditService caseEdits;
     private final CaseFileAccessService fileAccess;
     private final CaseReviewRepository reviewRepository;
     private final EntityManager entityManager;
@@ -50,7 +52,8 @@ class ReviewDetailSnapshot {
                 .stream().map(ReviewDetailSnapshot::toHistory).toList();
         boolean accessAvailable = fileAccess.signedAccessAvailable();
         return new ReviewCaseDetailResponse(caseDetails, caseDetails.files().stream()
-                .map(file -> new ReviewEvidenceResponse(file, accessAvailable)).toList(), matches, history);
+                .map(file -> new ReviewEvidenceResponse(file, accessAvailable)).toList(), matches, history,
+                caseEdits.findPending(caseId));
     }
 
     private static CaseReviewHistoryResponse toHistory(CaseReview review) {

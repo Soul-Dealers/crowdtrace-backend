@@ -11,7 +11,9 @@ import { PageHeader, TABLE } from '@/components/ct/page-header';
 import { Panel } from '@/components/ct/panel';
 import { Segmented } from '@/components/ct/segmented';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { api, errorMessage, unwrap, type Schemas } from '@/lib/api/client';
+import { ADMIN_WAITING } from '@/lib/admin-waiting';
 import { useSession } from '@/lib/auth';
 import { VERIFICATION_TYPES, formatDate, humanize } from '@/lib/enums';
 import { httpUrl } from '@/lib/links';
@@ -110,6 +112,7 @@ function Verifications() {
     });
     if (error) return setError(errorMessage(error));
     qc.invalidateQueries({ queryKey: ['admin-verifications'] });
+    qc.invalidateQueries({ queryKey: ADMIN_WAITING });
   }
 
   async function grant(e: React.FormEvent<HTMLFormElement>) {
@@ -164,7 +167,7 @@ function Verifications() {
             <tbody>
               {rows.map((r) => (
                 <Fragment key={r.id}>
-                  <tr className={TABLE.row}>
+                  <tr className={cn(TABLE.row, TABLE.clickableRow)}>
                     <td className="font-medium">{r.displayName}</td>
                     <td className="text-text-secondary">{humanize(r.verificationType)}</td>
                     <td
@@ -182,6 +185,7 @@ function Verifications() {
                         <Button
                           size="sm"
                           variant="ghost"
+                          className={TABLE.rowTarget}
                           aria-expanded={openId === r.id}
                           onClick={() => setOpenId(openId === r.id ? undefined : r.id)}
                         >
@@ -189,10 +193,11 @@ function Verifications() {
                         </Button>
                         {r.status === 'PENDING' && (
                           <>
-                            <Button size="sm" onClick={() => decide(r, 'approve')}>
+                            <Button size="sm" className={TABLE.rowControl} onClick={() => decide(r, 'approve')}>
                               Approve
                             </Button>
-                            <Button size="sm" variant="outline" onClick={() => decide(r, 'reject')}>
+                            <Button size="sm" variant="outline" className={TABLE.rowControl}
+                              onClick={() => decide(r, 'reject')}>
                               Reject
                             </Button>
                           </>
@@ -202,7 +207,7 @@ function Verifications() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="text-destructive"
+                            className={cn(TABLE.rowControl, 'text-destructive')}
                             onClick={() => decide(r, 'revoke')}
                           >
                             Revoke

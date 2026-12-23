@@ -1,10 +1,7 @@
 package com.souldealers.lastseen.modules.casefile.internal;
 
 import com.souldealers.lastseen.modules.casefile.CaseFileAttachmentService;
-import com.souldealers.lastseen.modules.casefile.CaseFileMetadataResponse;
-import com.souldealers.lastseen.modules.casefile.CasePhotoAttachmentResult;
 import com.souldealers.lastseen.modules.casefile.CaseFilePurpose;
-import com.souldealers.lastseen.modules.casefile.ReviewStatus;
 import com.souldealers.lastseen.modules.casefile.internal.files.CaseFileProperties;
 import com.souldealers.lastseen.modules.casefile.internal.model.CaseFile;
 import com.souldealers.lastseen.modules.casefile.internal.model.CaseRecord;
@@ -23,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.Clock;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -60,28 +56,6 @@ public class CaseFileAttachmentServiceImpl implements CaseFileAttachmentService 
         CaseRecord record = caseRepository.findOwnedByIdForUpdate(caseId, reporterId)
                 .orElseThrow(() -> new NotFoundException(CASE_NOT_FOUND));
         attach(record, reporterId, fileIds, reportFileIds);
-    }
-
-    @Override
-    public CasePhotoAttachmentResult attachLivePhotos(Long caseId, Long reporterId, long expectedCaseVersion,
-                                                       List<Long> photoIds) {
-        validateFileIds(photoIds);
-        CaseRecord record = caseRepository.findOwnedByIdForUpdate(caseId, reporterId)
-                .orElseThrow(() -> new NotFoundException(CASE_NOT_FOUND));
-        if (record.getReviewStatus() != ReviewStatus.APPROVED) {
-            throw new ConflictException("Only an approved case can receive photos");
-        }
-        if (record.getVersion() != expectedCaseVersion) {
-            throw new ConflictException("Case has changed since it was opened");
-        }
-        List<CaseFile> attached = attach(record, reporterId, photoIds, Set.of());
-        LocalDateTime attachedAt = attached.getFirst().getAttachedAt();
-        entityManager.flush();
-        HashMap<Long, CaseFile> byId = new HashMap<>();
-        attached.forEach(file -> byId.put(file.getId(), file));
-        List<CaseFileMetadataResponse> metadata = photoIds.stream().map(byId::get)
-                .map(CaseMapper::toFileMetadata).toList();
-        return new CasePhotoAttachmentResult(record.getVersion(), metadata, attachedAt);
     }
 
     private List<CaseFile> attach(CaseRecord record, Long reporterId, List<Long> fileIds, Set<Long> reportFileIds) {

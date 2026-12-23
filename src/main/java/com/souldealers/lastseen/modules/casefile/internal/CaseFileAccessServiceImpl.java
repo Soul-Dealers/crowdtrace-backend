@@ -5,6 +5,8 @@ import com.souldealers.lastseen.modules.casefile.CaseFilePurpose;
 import com.souldealers.lastseen.modules.casefile.FileVisibility;
 import com.souldealers.lastseen.modules.casefile.ReviewStatus;
 import com.souldealers.lastseen.modules.casefile.SignedFileUrl;
+import com.souldealers.lastseen.modules.casefile.CaseEditStatus;
+import com.souldealers.lastseen.modules.casefile.internal.repository.CaseEditRepository;
 import com.souldealers.lastseen.modules.casefile.internal.files.StorageKey;
 import com.souldealers.lastseen.modules.casefile.internal.model.CaseFile;
 import com.souldealers.lastseen.modules.casefile.internal.repository.CaseFileRepository;
@@ -28,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Optional;
 
 @Service
 public class CaseFileAccessServiceImpl implements CaseFileAccessService {
@@ -39,15 +42,18 @@ public class CaseFileAccessServiceImpl implements CaseFileAccessService {
 
     private final CaseFileRepository files;
     private final CaseRecordRepository cases;
+    private final CaseEditRepository edits;
     private final ActorLookup actorLookup;
     private final AuditRecorder auditRecorder;
     private final Clock clock;
     private final SignedFileAccess signer;
 
-    public CaseFileAccessServiceImpl(CaseFileRepository files, CaseRecordRepository cases, ActorLookup actorLookup,
+    public CaseFileAccessServiceImpl(CaseFileRepository files, CaseRecordRepository cases,
+            CaseEditRepository edits, ActorLookup actorLookup,
             AuditRecorder auditRecorder, Clock clock, ObjectProvider<SignedFileAccess> signer) {
         this.files = files;
         this.cases = cases;
+        this.edits = edits;
         this.actorLookup = actorLookup;
         this.auditRecorder = auditRecorder;
         this.clock = clock;
@@ -72,11 +78,32 @@ public class CaseFileAccessServiceImpl implements CaseFileAccessService {
     public SignedFileUrl reviewerFileUrl(String actorEmail, Long caseId, Long fileId, boolean inline) {
         ActorView actor = actorLookup.byEmail(actorEmail);
         CaseFile file = files.findByIdAndCaseIdAndDeletedAtIsNull(fileId, caseId)
+                .or(() -> proposedPhoto(caseId, fileId))
                 .orElseThrow(() -> new NotFoundException(FILE_NOT_FOUND));
         SignedFileUrl url = sign(file, REVIEWER_TTL, inline);
         auditRecorder.record(auditActor(actor), AuditAction.CASE_FILE_PRIVATE_ACCESS_GRANTED, file.getId(),
                 AuditMetadata.of(AuditAction.CASE_FILE_PRIVATE_ACCESS_GRANTED).put("caseId", caseId).build());
         return url;
+    }
+
+    /** A new photo in the case's waiting edit; it is not attached to the case until the edit is accepted. */
+    private Optional<CaseFile> proposedPhoto(Long caseId, Long fileId) {
+        return edits.findByCaseIdAndStatus(caseId, CaseEditStatus.PENDING)
+                .filter(edit -> edit.getPhotoIds().contains(fileId))
+                .flatMap(edit -> files.findById(fileId))
+                .filter(file -> file.getCaseId() == null && file.getDeletedAt() == null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SignedFileUrl ownPhotoUrl(String reporterEmail, Long caseId, Long fileId) {
+        Long reporterId = actorLookup.byEmail(reporterEmail).userId();
+        CaseFile file = cases.findByIdAndReporterId(caseId, reporterId)
+                .flatMap(own -> files.findByIdAndCaseIdAndDeletedAtIsNull(fileId, caseId)
+                        .or(() -> proposedPhoto(caseId, fileId)))
+                .filter(found -> found.getPurpose() == CaseFilePurpose.PHOTO)
+                .orElseThrow(() -> new NotFoundException(FILE_NOT_FOUND));
+        return sign(file, PUBLIC_TTL, true);
     }
 
     /** Inline link for the family reading a sighting photo; same lifetime as a reviewer link. */

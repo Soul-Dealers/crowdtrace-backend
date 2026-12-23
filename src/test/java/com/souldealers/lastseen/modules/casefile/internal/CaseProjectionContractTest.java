@@ -56,12 +56,12 @@ class CaseProjectionContractTest {
 
     @Test
     void reporterJsonHasTheirDetailsButNoReviewFlags() {
-        JsonNode json = mapper.readTree(mapper.writeValueAsString(CaseMapper.toReporter(fullCase(), fullDetails())));
+        JsonNode json = mapper.readTree(mapper.writeValueAsString(CaseMapper.toReporter(fullCase(), fullDetails(), List.of(), null)));
         assertThat(json.propertyNames()).containsExactlyInAnyOrder(
                 "id", "fullName", "age", "gender", "lastSeenDate", "region", "lastSeenLocation",
                 "physicalDescription", "clothing", "circumstances", "publicContactNumber", "additionalContactNumbers", "reviewStatus",
                 "caseStatus", "closingStatement", "submittedAt", "approvedAt", "sensitiveDetails", "version",
-                "resolvedAt", "closedAt");
+                "resolvedAt", "closedAt", "photoIds", "edit");
         assertThat(json.get("sensitiveDetails").propertyNames()).containsExactlyInAnyOrder(
                 "reporterRelationship", "medicalConditions", "knownAssociates", "vehicleInfo", "socialMediaHandles");
         assertThat(json.get("sensitiveDetails").get("medicalConditions").asText()).isEqualTo(MEDICAL);
@@ -77,7 +77,7 @@ class CaseProjectionContractTest {
 
     @Test
     void reporterMapsACaseWhoseSensitiveDetailsWerePurged() {
-        assertThat(CaseMapper.toReporter(fullCase(), null).sensitiveDetails()).isNull();
+        assertThat(CaseMapper.toReporter(fullCase(), null, List.of(), null).sensitiveDetails()).isNull();
     }
 
     @Test
@@ -128,7 +128,7 @@ class CaseProjectionContractTest {
 
     @Test
     void mapsACaseWhoseSensitiveDetailsWerePurged() {
-        assertThat(CaseMapper.toReporter(fullCase(), null).sensitiveDetails()).isNull();
+        assertThat(CaseMapper.toReporter(fullCase(), null, List.of(), null).sensitiveDetails()).isNull();
         var admin = CaseMapper.toAdmin(fullCase(), null, null, List.of(), List.of(), null);
         assertThat(admin.sensitiveDetails()).isNull();
         assertThat(admin.reporterAccountEmail()).isNull();
