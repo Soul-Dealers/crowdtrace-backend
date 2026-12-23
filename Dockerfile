@@ -2,12 +2,11 @@ FROM maven:3.9-eclipse-temurin-21 AS builder
 
 WORKDIR /build
 
-COPY pom.xml .
-# Maven Central sometimes refuses GitHub's runners, which failed the whole build.
-RUN for i in 1 2 3 4; do mvn -B dependency:go-offline && exit 0; sleep $((i * 10)); done; exit 1
+COPY pom.xml ops/maven-mirror.xml ./
+RUN mvn -B -s maven-mirror.xml dependency:go-offline
 
 COPY src ./src
-RUN mvn -B package -DskipTests
+RUN mvn -B -s maven-mirror.xml package -DskipTests
 
 FROM eclipse-temurin:21-jre
 

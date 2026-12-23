@@ -1,0 +1,11 @@
+<!-- Google's copy of Maven Central. Maven Central answers GitHub's shared runners with 429 (too many requests) at
+     random, which failed whole builds. Used by CI and the Docker build; laptops are unaffected. -->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+  <mirrors>
+    <mirror>
+      <id>google-maven-central</id>
+      <mirrorOf>central</mirrorOf>
+      <url>https://maven-central.storage-download.googleapis.com/maven2</url>
+    </mirror>
+  </mirrors>
+</settings>
