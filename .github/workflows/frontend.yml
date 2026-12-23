@@ -57,7 +57,7 @@ jobs:
   # Vercel: main is the live site, dev a preview.
   deploy:
     name: 'Frontend: deploy'
-    if: github.event_name != 'pull_request' && (github.ref_name == 'main' || github.ref_name == 'dev')
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
     needs: [lint, typecheck, test, build]
     runs-on: ubuntu-latest
     environment: ${{ github.ref_name == 'main' && 'production' || 'dev' }}
