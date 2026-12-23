@@ -24,6 +24,7 @@ import { api, errorMessage, unwrap, type Schemas } from '@/lib/api/client';
 import { ADMIN_WAITING } from '@/lib/admin-waiting';
 import { isSuperAdmin, useSession } from '@/lib/auth';
 import { formatDate, humanize } from '@/lib/enums';
+import { openSignedFile } from '@/lib/evidence';
 
 /** `caseDetails` is AdminCaseResponse on the backend but untyped (`object`) in the OpenAPI spec. */
 interface AdminCase {
@@ -116,24 +117,16 @@ function AdminCaseView({ id }: { id: number }) {
    * Opens the tab first so the popup isn't blocked after the await; the signed link lasts one minute.
    * Resolves to the error shown, if any, so the preview can repeat it above its backdrop.
    */
-  async function openFile(fileId: number): Promise<string | null> {
-    setError(null);
-    const tab = window.open('', '_blank');
-    if (tab) tab.opener = null;
-    try {
-      const { url } = unwrap<Schemas['SignedFileUrl']>(
-        await api.GET('/api/v1/admin/review/cases/{id}/files/{fileId}/url', {
-          params: { path: { id, fileId } },
-        }),
-      );
-      if (tab) tab.location.href = url;
-      else window.location.assign(url);
-      return null;
-    } catch (err) {
-      tab?.close();
-      setError((err as Error).message);
-      return (err as Error).message;
-    }
+  async function fileLink(fileId: number, inline: boolean) {
+    return unwrap<Schemas['SignedFileUrl']>(
+      await api.GET('/api/v1/admin/review/cases/{id}/files/{fileId}/url', {
+        params: { path: { id, fileId }, query: { inline } },
+      }),
+    ).url!;
+  }
+
+  async function download(fileId: number) {
+    setError(await openSignedFile(() => fileLink(fileId, false)));
   }
 
   return (
@@ -302,7 +295,7 @@ function AdminCaseView({ id }: { id: number }) {
                       <Button size="sm" onClick={() => setPreviewing(e.file)}>
                         <Eye aria-hidden /> Preview
                       </Button>
-                      <Button size="sm" variant="outline" onClick={() => openFile(e.file!.id!)}>
+                      <Button size="sm" variant="outline" onClick={() => download(e.file!.id!)}>
                         <Download aria-hidden /> Download
                       </Button>
                     </span>
@@ -315,9 +308,9 @@ function AdminCaseView({ id }: { id: number }) {
           )}
           {previewing && (
             <EvidencePreview
-              caseId={id}
-              file={previewing}
-              onDownload={() => openFile(previewing.id!)}
+              title={humanize(previewing.purpose)}
+              contentType={previewing.contentType}
+              getLink={(inline) => fileLink(previewing.id!, inline)}
               onClose={() => setPreviewing(undefined)}
             />
           )}

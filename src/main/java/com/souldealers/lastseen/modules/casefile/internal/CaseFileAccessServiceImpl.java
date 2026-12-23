@@ -86,6 +86,21 @@ public class CaseFileAccessServiceImpl implements CaseFileAccessService {
         return url;
     }
 
+    @Override
+    @Transactional
+    @AuditedOperation(AuditAction.VERIFICATION_EVIDENCE_VIEWED)
+    public SignedFileUrl verificationEvidenceUrl(String actorEmail, Long requestId, Long fileId, boolean inline) {
+        ActorView actor = actorLookup.byEmail(actorEmail);
+        CaseFile file = files.findById(fileId)
+                .filter(found -> found.getPurpose() == CaseFilePurpose.VERIFICATION_EVIDENCE
+                        && found.getDeletedAt() == null)
+                .orElseThrow(() -> new NotFoundException(FILE_NOT_FOUND));
+        SignedFileUrl url = sign(file, REVIEWER_TTL, inline);
+        auditRecorder.record(auditActor(actor), AuditAction.VERIFICATION_EVIDENCE_VIEWED, requestId,
+                AuditMetadata.none(AuditAction.VERIFICATION_EVIDENCE_VIEWED));
+        return url;
+    }
+
     /** A new photo in the case's waiting edit; it is not attached to the case until the edit is accepted. */
     private Optional<CaseFile> proposedPhoto(Long caseId, Long fileId) {
         return edits.findByCaseIdAndStatus(caseId, CaseEditStatus.PENDING)

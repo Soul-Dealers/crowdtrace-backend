@@ -103,7 +103,7 @@ function EditForm({ c }: { c: Schemas['ReporterCaseResponse'] }) {
             <li>
               <label className="grid aspect-square cursor-pointer place-content-center justify-items-center gap-1.5 rounded-xl border border-dashed border-white/20 text-sm text-text-secondary focus-within:ring-2 focus-within:ring-ring hover:border-white/40 hover:text-foreground">
                 <ImagePlus className="size-5" aria-hidden /> Add photo
-                <input type="file" accept="image/*" multiple className="sr-only" onChange={addPhotos} />
+                <input type="file" accept="image/jpeg,image/png" multiple className="sr-only" onChange={addPhotos} />
               </label>
             </li>
           )}

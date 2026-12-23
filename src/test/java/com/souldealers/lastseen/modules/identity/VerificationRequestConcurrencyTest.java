@@ -86,10 +86,11 @@ class VerificationRequestConcurrencyTest {
     @Test
     void admitsOnlyOneOfManyConcurrentSubmissions() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
+        long evidence = EvidenceUploads.pdf(jdbcTemplate, applicant.getId());
 
         List<Outcome> outcomes = runConcurrently(times(CONCURRENCY, () ->
                 verificationService.submit(applicant.getEmail(),
-                        new SubmitVerificationRequest(VerificationType.NGO, "concurrent evidence"))));
+                        new SubmitVerificationRequest(VerificationType.NGO, evidence))));
 
         assertSingleWinner(outcomes, applicant);
     }
@@ -98,13 +99,14 @@ class VerificationRequestConcurrencyTest {
     @Test
     void admitsOnlyOneOfManyConcurrentSubmissionsOfDifferentTypes() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
+        long evidence = EvidenceUploads.pdf(jdbcTemplate, applicant.getId());
         VerificationType[] types = VerificationType.values();
 
         List<Callable<Object>> work = new ArrayList<>();
         for (int i = 0; i < CONCURRENCY; i++) {
             VerificationType type = types[i % types.length];
             work.add(() -> verificationService.submit(applicant.getEmail(),
-                    new SubmitVerificationRequest(type, "concurrent evidence")));
+                    new SubmitVerificationRequest(type, evidence)));
         }
 
         assertSingleWinner(runConcurrently(work), applicant);
@@ -127,12 +129,13 @@ class VerificationRequestConcurrencyTest {
     @Test
     void admitsOnlyOneWhenGrantsRaceSubmissions() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
+        long evidence = EvidenceUploads.pdf(jdbcTemplate, applicant.getId());
         User superAdmin = saveUser(UserRoles.SUPER_ADMIN);
 
         List<Callable<Object>> work = new ArrayList<>();
         for (int i = 0; i < CONCURRENCY / 2; i++) {
             work.add(() -> verificationService.submit(applicant.getEmail(),
-                    new SubmitVerificationRequest(VerificationType.SUBJECT_MATTER_EXPERT, "racing submit")));
+                    new SubmitVerificationRequest(VerificationType.SUBJECT_MATTER_EXPERT, evidence)));
             work.add(() -> verificationService.grant(superAdmin.getEmail(),
                     new GrantVerificationRequest(applicant.getEmail(), VerificationType.SUBJECT_MATTER_EXPERT,
                             "racing grant", null)));

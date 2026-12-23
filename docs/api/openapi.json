@@ -413,8 +413,13 @@
           "displayName" : {
             "type" : "string"
           },
+          "evidenceContentType" : {
+            "description" : "Type of the uploaded evidence file; null when the evidence is written.",
+            "type" : [ "string", "null" ]
+          },
           "evidenceReference" : {
-            "type" : "string"
+            "description" : "Written evidence, on older requests and direct grants.",
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "format" : "int64",
@@ -449,7 +454,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "displayName", "evidenceReference", "id", "reviewNotes", "reviewedAt", "revocationNotes", "revokedAt", "status", "userId", "verificationType" ],
+        "required" : [ "createdAt", "displayName", "evidenceContentType", "evidenceReference", "id", "reviewNotes", "reviewedAt", "revocationNotes", "revokedAt", "status", "userId", "verificationType" ],
         "type" : "object"
       },
       "ApiResponse" : {
@@ -731,7 +736,7 @@
             "type" : "integer"
           },
           "purpose" : {
-            "enum" : [ "REPORT", "PHOTO", "SIGHTING_PHOTO" ],
+            "enum" : [ "REPORT", "PHOTO", "SIGHTING_PHOTO", "VERIFICATION_EVIDENCE" ],
             "type" : "string"
           },
           "sizeBytes" : {
@@ -753,14 +758,14 @@
         "type" : "object"
       },
       "CaseFileUploadRequest" : {
-        "description" : "Upload one file before submission. Reports accept PDF, JPEG or PNG; photos and sighting photos accept JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB.",
+        "description" : "Upload one file before submission. Reports and verification evidence accept PDF, JPEG or PNG and stay private; photos and sighting photos accept JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB.",
         "properties" : {
           "file" : {
             "format" : "binary",
             "type" : "string"
           },
           "purpose" : {
-            "enum" : [ "REPORT", "PHOTO", "SIGHTING_PHOTO" ],
+            "enum" : [ "REPORT", "PHOTO", "SIGHTING_PHOTO", "VERIFICATION_EVIDENCE" ],
             "type" : "string"
           },
           "sha256" : {
@@ -3631,17 +3636,16 @@
       },
       "SubmitVerificationRequest" : {
         "properties" : {
-          "evidenceReference" : {
-            "maxLength" : 1024,
-            "minLength" : 0,
-            "type" : "string"
+          "evidenceFileId" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "verificationType" : {
             "enum" : [ "POLICE", "NGO", "SUBJECT_MATTER_EXPERT" ],
             "type" : "string"
           }
         },
-        "required" : [ "evidenceReference", "verificationType" ],
+        "required" : [ "evidenceFileId", "verificationType" ],
         "type" : "object"
       },
       "TakeDownCaseRequest" : {
@@ -3878,8 +3882,13 @@
             "pattern" : "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?$",
             "type" : "string"
           },
+          "evidenceContentType" : {
+            "description" : "Type of the uploaded evidence file; null when the evidence is written.",
+            "type" : [ "string", "null" ]
+          },
           "evidenceReference" : {
-            "type" : "string"
+            "description" : "Written evidence, on older requests and direct grants.",
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "format" : "int64",
@@ -3898,7 +3907,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "evidenceReference", "id", "reviewedAt", "status", "verificationType" ],
+        "required" : [ "createdAt", "evidenceContentType", "evidenceReference", "id", "reviewedAt", "status", "verificationType" ],
         "type" : "object"
       },
       "VerifyOtpDto" : {
@@ -10687,6 +10696,106 @@
         "tags" : [ "Administration" ]
       }
     },
+    "/api/v1/admin/verification-requests/{id}/evidence/url" : {
+      "get" : {
+        "description" : "Returns a signed URL for the applicant's uploaded file, valid for one minute. Downloads as an attachment unless inline=true, which signs the link for in-app preview. Each link issued is recorded in the audit log. Responses are not cacheable.",
+        "operationId" : "evidenceUrl",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "inline",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignedFileUrlApiResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Moderator role required"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unknown request, or it has no uploaded evidence"
+          },
+          "500" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR)."
+          },
+          "503" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "File storage cannot issue download links"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Get a download link for verification evidence",
+        "tags" : [ "Administration" ]
+      }
+    },
     "/api/v1/admin/verification-requests/{id}/reject" : {
       "post" : {
         "description" : "Rejects a PENDING request. The optional body carries internal reviewNotes (at most 2000 characters).",
@@ -11662,7 +11771,7 @@
     },
     "/api/v1/verification-requests" : {
       "post" : {
-        "description" : "Submits private evidence for administrator review.",
+        "description" : "Submits a badge photo or certificate for administrator review. Upload the file first with purpose VERIFICATION_EVIDENCE; only moderators can open it.",
         "operationId" : "submit_1",
         "requestBody" : {
           "content" : {
@@ -11714,6 +11823,16 @@
               }
             },
             "description" : "The caller's role may not use this operation (code FORBIDDEN)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The evidence file is unknown or not the caller's (code RESOURCE_NOT_FOUND)."
           },
           "409" : {
             "content" : {

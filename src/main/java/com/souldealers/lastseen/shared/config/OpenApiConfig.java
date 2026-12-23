@@ -828,11 +828,12 @@ public class OpenApiConfig {
 
     private Schema caseFileUploadRequestSchema() {
         return new ObjectSchema()
-                .description("Upload one file before submission. Reports accept PDF, JPEG or PNG; photos and sighting photos accept "
-                        + "JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB.")
+                .description("Upload one file before submission. Reports and verification evidence accept PDF, JPEG or PNG and "
+                        + "stay private; photos and sighting photos accept JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB.")
                 .required(List.of("file", "purpose"))
                 .addProperties("file", new StringSchema().format("binary"))
-                .addProperties("purpose", new StringSchema()._enum(List.of("REPORT", "PHOTO", "SIGHTING_PHOTO")))
+                .addProperties("purpose", new StringSchema()._enum(List.of("REPORT", "PHOTO", "SIGHTING_PHOTO",
+                        "VERIFICATION_EVIDENCE")))
                 .addProperties("sha256", new StringSchema()
                         .description("Optional SHA-256 checksum checked against the uploaded content."));
     }
@@ -842,7 +843,8 @@ public class OpenApiConfig {
                 .description("Safe file metadata; storage keys and checksums are never returned.")
                 .required(List.of("id", "purpose", "visibility", "contentType", "sizeBytes", "uploadedAt"))
                 .addProperties("id", new IntegerSchema().format("int64"))
-                .addProperties("purpose", new StringSchema()._enum(List.of("REPORT", "PHOTO", "SIGHTING_PHOTO")))
+                .addProperties("purpose", new StringSchema()._enum(List.of("REPORT", "PHOTO", "SIGHTING_PHOTO",
+                        "VERIFICATION_EVIDENCE")))
                 .addProperties("visibility", new StringSchema()._enum(List.of("PRIVATE", "PUBLIC")))
                 .addProperties("contentType", new StringSchema())
                 .addProperties("sizeBytes", new IntegerSchema().format("int64"))
@@ -1025,7 +1027,10 @@ public class OpenApiConfig {
         return new ObjectSchema()
                 .addProperties("id", new IntegerSchema().format("int64"))
                 .addProperties("verificationType", new StringSchema())
-                .addProperties("evidenceReference", new StringSchema())
+                .addProperties("evidenceReference", nullableString()
+                        .description("Written evidence, on older requests and direct grants."))
+                .addProperties("evidenceContentType", nullableString()
+                        .description("Type of the uploaded evidence file; null when the evidence is written."))
                 .addProperties("status", new StringSchema())
                 .addProperties("createdAt", new StringSchema().format("date-time"))
                 .addProperties("reviewedAt", new StringSchema().format("date-time").nullable(true));
@@ -1037,7 +1042,10 @@ public class OpenApiConfig {
                 .addProperties("userId", new IntegerSchema().format("int64"))
                 .addProperties("displayName", new StringSchema())
                 .addProperties("verificationType", new StringSchema())
-                .addProperties("evidenceReference", new StringSchema())
+                .addProperties("evidenceReference", nullableString()
+                        .description("Written evidence, on older requests and direct grants."))
+                .addProperties("evidenceContentType", nullableString()
+                        .description("Type of the uploaded evidence file; null when the evidence is written."))
                 .addProperties("status", new StringSchema())
                 .addProperties("reviewNotes", new StringSchema().nullable(true))
                 .addProperties("createdAt", new StringSchema().format("date-time"))

@@ -1,10 +1,10 @@
 package com.souldealers.lastseen.modules.identity;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Positive;
 
+/** @param evidenceFileId the caller's own file uploaded with purpose VERIFICATION_EVIDENCE */
 public record SubmitVerificationRequest(
         @NotNull VerificationType verificationType,
-        @NotBlank @Size(max = 1024) String evidenceReference) {
+        @NotNull @Positive Long evidenceFileId) {
 }

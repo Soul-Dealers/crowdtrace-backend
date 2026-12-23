@@ -8,6 +8,7 @@ public record AdminVerificationRequestResponse(
         String displayName,
         VerificationType verificationType,
         String evidenceReference,
+        String evidenceContentType,
         VerificationStatus status,
         String reviewNotes,
         LocalDateTime createdAt,

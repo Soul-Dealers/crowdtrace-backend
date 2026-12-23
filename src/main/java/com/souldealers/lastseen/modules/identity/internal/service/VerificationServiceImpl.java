@@ -4,6 +4,7 @@ import com.souldealers.lastseen.modules.identity.AdminVerificationRequestRespons
 import com.souldealers.lastseen.modules.identity.GrantVerificationRequest;
 import com.souldealers.lastseen.modules.identity.SubmitVerificationRequest;
 import com.souldealers.lastseen.modules.identity.VerificationDecisionRequest;
+import com.souldealers.lastseen.modules.identity.VerificationEvidenceFiles;
 import com.souldealers.lastseen.modules.identity.VerificationRequestResponse;
 import com.souldealers.lastseen.modules.identity.VerificationService;
 import com.souldealers.lastseen.modules.identity.VerificationStatus;
@@ -49,6 +50,7 @@ public class VerificationServiceImpl implements VerificationService {
 
     private final VerificationRequestRepository requestRepository;
     private final UserRepository userRepository;
+    private final VerificationEvidenceFiles evidenceFiles;
     private final AuditRecorder auditRecorder;
     private final Clock clock;
 
@@ -60,10 +62,12 @@ public class VerificationServiceImpl implements VerificationService {
             throw new ConflictException(SLOT_TAKEN_MESSAGE);
         }
 
+        String contentType = evidenceFiles.requireOwnUpload(user.getId(), request.evidenceFileId());
         VerificationRequest saved = saveActiveRequest(VerificationRequest.builder()
                 .user(user)
                 .verificationType(request.verificationType())
-                .evidenceReference(request.evidenceReference())
+                .evidenceFileId(request.evidenceFileId())
+                .evidenceContentType(contentType)
                 .status(VerificationStatus.PENDING)
                 .build(), SLOT_TAKEN_MESSAGE);
         return toOwnResponse(saved);
@@ -82,6 +86,13 @@ public class VerificationServiceImpl implements VerificationService {
     public PagedResponse<AdminVerificationRequestResponse> getQueue(VerificationStatus status, Pageable pageable) {
         return PagedResponse.from(requestRepository.findByStatusOrderByCreatedAtAsc(
                 status, pageable).map(this::toAdminResponse));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long evidenceFileId(Long requestId) {
+        return requestRepository.findById(requestId).map(VerificationRequest::getEvidenceFileId)
+                .orElseThrow(() -> new NotFoundException("Verification evidence not found"));
     }
 
     @Override
@@ -259,13 +270,14 @@ public class VerificationServiceImpl implements VerificationService {
 
     private VerificationRequestResponse toOwnResponse(VerificationRequest request) {
         return new VerificationRequestResponse(request.getId(), request.getVerificationType(),
-                request.getEvidenceReference(), request.getStatus(), request.getCreatedAt(), request.getReviewedAt());
+                request.getEvidenceReference(), request.getEvidenceContentType(), request.getStatus(),
+                request.getCreatedAt(), request.getReviewedAt());
     }
 
     private AdminVerificationRequestResponse toAdminResponse(VerificationRequest request) {
         return new AdminVerificationRequestResponse(request.getId(), request.getUser().getId(),
                 request.getUser().getDisplayName(), request.getVerificationType(), request.getEvidenceReference(),
-                request.getStatus(), request.getReviewNotes(), request.getCreatedAt(), request.getReviewedAt(),
+                request.getEvidenceContentType(), request.getStatus(), request.getReviewNotes(), request.getCreatedAt(), request.getReviewedAt(),
                 request.getRevokedAt(), request.getRevocationNotes());
     }
 }

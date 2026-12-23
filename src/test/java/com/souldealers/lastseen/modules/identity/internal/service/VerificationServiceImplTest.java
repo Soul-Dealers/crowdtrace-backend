@@ -4,6 +4,7 @@ import com.souldealers.lastseen.modules.identity.GrantVerificationRequest;
 import com.souldealers.lastseen.modules.identity.SubmitVerificationRequest;
 import com.souldealers.lastseen.modules.identity.UserRoles;
 import com.souldealers.lastseen.modules.identity.UserStatus;
+import com.souldealers.lastseen.modules.identity.VerificationEvidenceFiles;
 import com.souldealers.lastseen.modules.identity.VerificationStatus;
 import com.souldealers.lastseen.modules.identity.VerificationType;
 import com.souldealers.lastseen.modules.identity.internal.model.User;
@@ -59,6 +60,9 @@ class VerificationServiceImplTest {
     private UserRepository userRepository;
 
     @Mock
+    private VerificationEvidenceFiles evidenceFiles;
+
+    @Mock
     private AuditRecorder auditRecorder;
 
     @Spy
@@ -72,7 +76,7 @@ class VerificationServiceImplTest {
         when(userRepository.findByEmail(ACTOR)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> verificationService.submit(ACTOR,
-                new SubmitVerificationRequest(VerificationType.NGO, "evidence")))
+                new SubmitVerificationRequest(VerificationType.NGO, 7L)))
                 .isInstanceOf(NotFoundException.class);
 
         verify(requestRepository, never()).saveAndFlush(any());
@@ -84,7 +88,7 @@ class VerificationServiceImplTest {
         when(requestRepository.existsByUserIdAndStatusIn(eq(1L), any())).thenReturn(true);
 
         assertThatThrownBy(() -> verificationService.submit(ACTOR,
-                new SubmitVerificationRequest(VerificationType.NGO, "evidence")))
+                new SubmitVerificationRequest(VerificationType.NGO, 7L)))
                 .isInstanceOf(ConflictException.class);
 
         verify(requestRepository, never()).saveAndFlush(any());
@@ -239,7 +243,7 @@ class VerificationServiceImplTest {
                 "duplicate key value violates unique constraint \"uq_verification_requests_active_user\""));
 
         assertThatThrownBy(() -> verificationService.submit(ACTOR,
-                new SubmitVerificationRequest(VerificationType.NGO, "evidence")))
+                new SubmitVerificationRequest(VerificationType.NGO, 7L)))
                 .isInstanceOf(ConflictException.class);
     }
 
@@ -255,7 +259,7 @@ class VerificationServiceImplTest {
                 "null value in column \"evidence_reference\" violates not-null constraint"));
 
         assertThatThrownBy(() -> verificationService.submit(ACTOR,
-                new SubmitVerificationRequest(VerificationType.NGO, "evidence")))
+                new SubmitVerificationRequest(VerificationType.NGO, 7L)))
                 .isInstanceOf(DataIntegrityViolationException.class)
                 .isNotInstanceOf(ConflictException.class);
     }

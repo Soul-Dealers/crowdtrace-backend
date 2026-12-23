@@ -61,6 +61,19 @@ export interface LoginResponse {
   token: string;
 }
 
+const uploaded = new WeakMap<File, Promise<number>>();
+
+/** Uploads a chosen file once, so sending the form again after an error reuses it instead of storing a copy. */
+export function uploadOnce(file: File, purpose: Schemas['CaseFileUploadRequest']['purpose']): Promise<number> {
+  let id = uploaded.get(file);
+  if (!id) {
+    id = uploadCaseFile(file, purpose).then((saved) => saved.id!);
+    uploaded.set(file, id);
+    id.catch(() => uploaded.delete(file));
+  }
+  return id;
+}
+
 export async function uploadCaseFile(file: File, purpose: Schemas['CaseFileUploadRequest']['purpose']) {
   const body = new FormData();
   body.append('file', file);

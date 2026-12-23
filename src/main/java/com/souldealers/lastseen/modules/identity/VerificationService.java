@@ -12,6 +12,10 @@ public interface VerificationService {
 
     PagedResponse<AdminVerificationRequestResponse> getQueue(VerificationStatus status, Pageable pageable);
 
+    /** The uploaded evidence of a request; not found when the request has written evidence only. */
+    @RequiresModerator
+    long evidenceFileId(Long requestId);
+
     AdminVerificationRequestResponse approve(String actorEmail, Long requestId,
                                              VerificationDecisionRequest decision);
 

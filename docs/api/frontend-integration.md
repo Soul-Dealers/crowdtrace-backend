@@ -138,15 +138,17 @@ Case states:
 ## Files
 
 1. Upload each file first with `POST /api/user/case-files` (`multipart/form-data`: `file`, `purpose`, optional
-   `sha256`). `purpose` is `REPORT` (a private police or incident report: PDF, JPEG or PNG) or `PHOTO` (a public
-   photo: JPEG or PNG). The limit is 10 MB per file and 20 uploads a day per user.
+   `sha256`). `purpose` is `REPORT` (a private police or incident report: PDF, JPEG or PNG) `PHOTO` (a public
+   photo: JPEG or PNG), `SIGHTING_PHOTO` (private: JPEG or PNG) or `VERIFICATION_EVIDENCE` (a private badge photo or
+   certificate: PDF, JPEG or PNG, sent as `evidenceFileId` with `POST /api/v1/verification-requests`). The limit is 10 MB per file and 20 uploads a day per user.
 2. Send the returned file ids when you submit the case (`POST /api/user/cases`) or add photos to it.
 
 To show a public photo, use `GET /api/public/cases/{caseId}/photos/{fileId}` directly as the `<img src>`. It
 redirects to a short-lived signed URL, so don't cache the redirect target. Location, time and device data are
 removed from photos at upload.
 
-Moderators open private evidence through `GET /api/v1/admin/review/cases/{id}/files/{fileId}/url`. It returns
+Moderators open private evidence through `GET /api/v1/admin/review/cases/{id}/files/{fileId}/url`, and verification
+evidence through `GET /api/v1/admin/verification-requests/{id}/evidence/url`. Both return
 `{ url, expiresAt }`. Anyone holding that URL can download the file until `expiresAt`, so don't store or share it.
 
 ## Public and private fields

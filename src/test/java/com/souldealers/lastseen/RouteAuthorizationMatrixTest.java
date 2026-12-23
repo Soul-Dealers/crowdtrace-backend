@@ -126,6 +126,7 @@ class RouteAuthorizationMatrixTest {
             entry("POST /api/v1/admin/moderation/comments/{commentId}/remove", Access.MODERATOR),
             entry("POST /api/v1/admin/moderation/comments/{commentId}/keep", Access.MODERATOR),
             entry("GET /api/v1/admin/verification-requests", Access.MODERATOR),
+            entry("GET /api/v1/admin/verification-requests/{id}/evidence/url", Access.MODERATOR),
             entry("POST /api/v1/admin/verification-requests/{id}/approve", Access.MODERATOR),
             entry("POST /api/v1/admin/verification-requests/{id}/reject", Access.MODERATOR),
             // Super Admins: account administration and verification grants/revocations.

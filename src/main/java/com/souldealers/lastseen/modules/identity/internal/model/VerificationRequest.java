@@ -49,9 +49,18 @@ public class VerificationRequest {
     @Column(name = "verification_type", nullable = false, length = 32)
     private VerificationType verificationType;
 
-    @Column(name = "evidence_reference", nullable = false, length = 1024)
+    /** Written evidence: older requests and direct grants. Every other request has a file instead. */
+    @Column(name = "evidence_reference", length = 1024)
     @JsonIgnore
     private String evidenceReference;
+
+    @Column(name = "evidence_file_id", updatable = false)
+    @JsonIgnore
+    private Long evidenceFileId;
+
+    @Column(name = "evidence_content_type", length = 100, updatable = false)
+    @JsonIgnore
+    private String evidenceContentType;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)

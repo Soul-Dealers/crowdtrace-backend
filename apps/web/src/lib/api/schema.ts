@@ -1312,6 +1312,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/verification-requests/{id}/evidence/url': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a download link for verification evidence
+     * @description Returns a signed URL for the applicant's uploaded file, valid for one minute. Downloads as an attachment unless inline=true, which signs the link for in-app preview. Each link issued is recorded in the audit log. Responses are not cacheable.
+     */
+    get: operations['evidenceUrl'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/verification-requests/{id}/reject': {
     parameters: {
       query?: never;
@@ -1563,7 +1583,7 @@ export interface paths {
     put?: never;
     /**
      * Submit verification request
-     * @description Submits private evidence for administrator review.
+     * @description Submits a badge photo or certificate for administrator review. Upload the file first with purpose VERIFICATION_EVIDENCE; only moderators can open it.
      */
     post: operations['submit_1'];
     delete?: never;
@@ -1779,7 +1799,10 @@ export interface components {
        */
       createdAt: string;
       displayName: string;
-      evidenceReference: string;
+      /** @description Type of the uploaded evidence file; null when the evidence is written. */
+      evidenceContentType: string | null;
+      /** @description Written evidence, on older requests and direct grants. */
+      evidenceReference: string | null;
       /** Format: int64 */
       id: number;
       reviewNotes: string | null;
@@ -1920,7 +1943,7 @@ export interface components {
       /** Format: int64 */
       id: number;
       /** @enum {string} */
-      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO';
+      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO' | 'VERIFICATION_EVIDENCE';
       /** Format: int64 */
       sizeBytes: number;
       /**
@@ -1931,12 +1954,12 @@ export interface components {
       /** @enum {string} */
       visibility: 'PRIVATE' | 'PUBLIC';
     };
-    /** @description Upload one file before submission. Reports accept PDF, JPEG or PNG; photos and sighting photos accept JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB. */
+    /** @description Upload one file before submission. Reports and verification evidence accept PDF, JPEG or PNG and stay private; photos and sighting photos accept JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB. */
     CaseFileUploadRequest: {
       /** Format: binary */
       file: string;
       /** @enum {string} */
-      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO';
+      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO' | 'VERIFICATION_EVIDENCE';
       /** @description Optional SHA-256 checksum checked against the uploaded content. */
       sha256?: string;
     };
@@ -3231,7 +3254,8 @@ export interface components {
       seenOn: string;
     };
     SubmitVerificationRequest: {
-      evidenceReference: string;
+      /** Format: int64 */
+      evidenceFileId: number;
       /** @enum {string} */
       verificationType: 'POLICE' | 'NGO' | 'SUBJECT_MATTER_EXPERT';
     };
@@ -3326,7 +3350,10 @@ export interface components {
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
       createdAt: string;
-      evidenceReference: string;
+      /** @description Type of the uploaded evidence file; null when the evidence is written. */
+      evidenceContentType: string | null;
+      /** @description Written evidence, on older requests and direct grants. */
+      evidenceReference: string | null;
       /** Format: int64 */
       id: number;
       /**
@@ -8450,6 +8477,84 @@ export interface operations {
       };
     };
   };
+  evidenceUrl: {
+    parameters: {
+      query?: {
+        inline?: boolean;
+      };
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignedFileUrlApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown request, or it has no uploaded evidence */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description File storage cannot issue download links */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
   reject: {
     parameters: {
       query?: never;
@@ -9259,6 +9364,15 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The evidence file is unknown or not the caller's (code RESOURCE_NOT_FOUND). */
+      404: {
         headers: {
           [name: string]: unknown;
         };

@@ -92,7 +92,7 @@ class VerificationWorkflowTest {
     void showsAnApplicantOnlyTheirOwnRequests() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
         User bystander = saveUser(UserRoles.REGISTERED_USER);
-        long requestId = submit(applicant, VerificationType.NGO, "applicant evidence");
+        long requestId = submit(applicant, VerificationType.NGO);
 
         mockMvc.perform(get(OWN).header("Authorization", bearer(applicant)))
                 .andExpect(status().isOk())
@@ -106,11 +106,11 @@ class VerificationWorkflowTest {
     @Test
     void refusesASecondApplicationWhileOneIsPending() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
-        submit(applicant, VerificationType.NGO, "first application");
+        submit(applicant, VerificationType.NGO);
 
         mockMvc.perform(post(SUBMIT).header("Authorization", bearer(applicant))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(submitBody(VerificationType.NGO, "second application")))
+                        .content(submitBody(VerificationType.NGO, applicant)))
                 .andExpect(status().isConflict());
     }
 
@@ -121,7 +121,7 @@ class VerificationWorkflowTest {
 
         mockMvc.perform(post(SUBMIT).header("Authorization", bearer(applicant))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(submitBody(VerificationType.POLICE, "already badged")))
+                        .content(submitBody(VerificationType.POLICE, applicant)))
                 .andExpect(status().isConflict());
     }
 
@@ -132,7 +132,7 @@ class VerificationWorkflowTest {
 
         mockMvc.perform(post(SUBMIT).header("Authorization", bearer(applicant))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(submitBody(VerificationType.POLICE, "re-application")))
+                        .content(submitBody(VerificationType.POLICE, applicant)))
                 .andExpect(status().isCreated());
     }
 
@@ -142,30 +142,30 @@ class VerificationWorkflowTest {
     @Test
     void refusesABadgeHolderApplyingForADifferentType() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
-        long requestId = submit(applicant, VerificationType.POLICE, "first badge");
+        long requestId = submit(applicant, VerificationType.POLICE);
         decide(saveUser(UserRoles.MODERATOR), requestId, "approve", null);
 
         mockMvc.perform(post(SUBMIT).header("Authorization", bearer(applicant))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(submitBody(VerificationType.NGO, "second badge")))
+                        .content(submitBody(VerificationType.NGO, applicant)))
                 .andExpect(status().isConflict());
     }
 
     @Test
     void refusesAPendingApplicantApplyingForADifferentType() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
-        submit(applicant, VerificationType.POLICE, "first application");
+        submit(applicant, VerificationType.POLICE);
 
         mockMvc.perform(post(SUBMIT).header("Authorization", bearer(applicant))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(submitBody(VerificationType.NGO, "second application")))
+                        .content(submitBody(VerificationType.NGO, applicant)))
                 .andExpect(status().isConflict());
     }
 
     @Test
     void refusesAGrantOfADifferentTypeToABadgeHolder() throws Exception {
         User holder = saveUser(UserRoles.REGISTERED_USER);
-        decide(saveUser(UserRoles.MODERATOR), submit(holder, VerificationType.POLICE, "held"), "approve", null);
+        decide(saveUser(UserRoles.MODERATOR), submit(holder, VerificationType.POLICE), "approve", null);
 
         mockMvc.perform(post(GRANT)
                         .header("Authorization", bearer(saveUser(UserRoles.SUPER_ADMIN)))
@@ -183,11 +183,11 @@ class VerificationWorkflowTest {
     void letsAUserApplyAgainAfterRevocationOfTheirBadge() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
         User moderator = saveUser(UserRoles.MODERATOR);
-        long policeId = submit(applicant, VerificationType.POLICE, "first badge");
+        long policeId = submit(applicant, VerificationType.POLICE);
         decide(moderator, policeId, "approve", null);
         decide(saveUser(UserRoles.SUPER_ADMIN), policeId, "revoke", null);
 
-        long ngoId = submit(applicant, VerificationType.NGO, "second chance");
+        long ngoId = submit(applicant, VerificationType.NGO);
         decide(moderator, ngoId, "approve", null);
 
         assertThat(badgeColumn(applicant)).isEqualTo("NGO");
@@ -196,9 +196,9 @@ class VerificationWorkflowTest {
     @Test
     void letsAUserApplyAgainAfterARejection() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
-        decide(saveUser(UserRoles.MODERATOR), submit(applicant, VerificationType.POLICE, "refused"), "reject", null);
+        decide(saveUser(UserRoles.MODERATOR), submit(applicant, VerificationType.POLICE), "reject", null);
 
-        submit(applicant, VerificationType.NGO, "second chance");
+        submit(applicant, VerificationType.NGO);
     }
 
     // --- users.badge_type is written with the decision ----------------------
@@ -206,7 +206,7 @@ class VerificationWorkflowTest {
     @Test
     void listsApprovedRequestsSeparatelySoTheyCanBeRevoked() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
-        long requestId = submit(applicant, VerificationType.NGO, "approved listing");
+        long requestId = submit(applicant, VerificationType.NGO);
         decide(saveUser(UserRoles.MODERATOR), requestId, "approve", null);
         User moderator = saveUser(UserRoles.MODERATOR);
         String match = "$.data.content[?(@.id == %d)]".formatted(requestId);
@@ -224,7 +224,7 @@ class VerificationWorkflowTest {
     @Test
     void setsTheStoredBadgeWhenARequestIsApprovedAndClearsItWhenRevoked() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
-        long requestId = submit(applicant, VerificationType.SUBJECT_MATTER_EXPERT, "stored badge");
+        long requestId = submit(applicant, VerificationType.SUBJECT_MATTER_EXPERT);
         assertThat(badgeColumn(applicant)).isNull();
 
         decide(saveUser(UserRoles.MODERATOR), requestId, "approve", null);
@@ -258,7 +258,7 @@ class VerificationWorkflowTest {
     @Test
     void leavesTheStoredBadgeUntouchedWhenARequestIsRejected() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
-        long requestId = submit(applicant, VerificationType.POLICE, "to be refused");
+        long requestId = submit(applicant, VerificationType.POLICE);
         jdbcTemplate.update("UPDATE users SET badge_type = 'NGO' WHERE id = ?", applicant.getId());
 
         decide(saveUser(UserRoles.MODERATOR), requestId, "reject", null);
@@ -283,7 +283,7 @@ class VerificationWorkflowTest {
     @Test
     void keepsReviewerDetailOutOfTheApplicantsOwnView() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
-        long requestId = submit(applicant, VerificationType.NGO, "projection evidence");
+        long requestId = submit(applicant, VerificationType.NGO);
         decide(saveUser(UserRoles.MODERATOR), requestId, "approve", "internal reviewer note");
 
         mockMvc.perform(get(OWN).header("Authorization", bearer(applicant)))
@@ -299,7 +299,7 @@ class VerificationWorkflowTest {
     @Test
     void showsAdministratorsThePseudonymAndNeverTheEmail() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
-        long requestId = submit(applicant, VerificationType.NGO, "queue evidence");
+        long requestId = submit(applicant, VerificationType.NGO);
 
         MvcResult result = mockMvc.perform(get(QUEUE)
                         .header("Authorization", bearer(saveUser(UserRoles.MODERATOR))))
@@ -315,7 +315,7 @@ class VerificationWorkflowTest {
     @Test
     void keepsTheEmailOutOfADecisionResponse() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
-        long requestId = submit(applicant, VerificationType.NGO, "decision evidence");
+        long requestId = submit(applicant, VerificationType.NGO);
 
         mockMvc.perform(post(decisionPath(requestId, "approve"))
                         .header("Authorization", bearer(saveUser(UserRoles.MODERATOR)))
@@ -371,7 +371,7 @@ class VerificationWorkflowTest {
     @Test
     void refusesAModeratorDecidingTheirOwnApplication() throws Exception {
         User moderator = saveUser(UserRoles.MODERATOR);
-        long requestId = submit(moderator, VerificationType.NGO, "self decision");
+        long requestId = submit(moderator, VerificationType.NGO);
 
         mockMvc.perform(post(decisionPath(requestId, "approve"))
                         .header("Authorization", bearer(moderator))
@@ -398,7 +398,7 @@ class VerificationWorkflowTest {
     void recordsTheDecidingAdministratorOnTheRow() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
         User moderator = saveUser(UserRoles.MODERATOR);
-        long requestId = submit(applicant, VerificationType.NGO, "audit evidence");
+        long requestId = submit(applicant, VerificationType.NGO);
         LocalDateTime before = LocalDateTime.now();
 
         decide(moderator, requestId, "approve", "Credential confirmed against the issuing body.");
@@ -415,7 +415,7 @@ class VerificationWorkflowTest {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
         User moderator = saveUser(UserRoles.MODERATOR);
         User superAdmin = saveUser(UserRoles.SUPER_ADMIN);
-        long requestId = submit(applicant, VerificationType.POLICE, "revocation evidence");
+        long requestId = submit(applicant, VerificationType.POLICE);
         JsonNode approvalResponse = decide(moderator, requestId, "approve", "ok");
         LocalDateTime approvedAt = reviewedAt(auditRow(requestId));
 
@@ -490,7 +490,7 @@ class VerificationWorkflowTest {
     @Test
     void refusesAGrantThatDuplicatesAPendingApplication() throws Exception {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
-        submit(applicant, VerificationType.NGO, "pending application");
+        submit(applicant, VerificationType.NGO);
 
         mockMvc.perform(post(GRANT)
                         .header("Authorization", bearer(saveUser(UserRoles.SUPER_ADMIN)))
@@ -510,7 +510,7 @@ class VerificationWorkflowTest {
         User moderator = saveUser(UserRoles.MODERATOR);
         User superAdmin = saveUser(UserRoles.SUPER_ADMIN);
 
-        long policeId = submit(applicant, VerificationType.POLICE, "police evidence");
+        long policeId = submit(applicant, VerificationType.POLICE);
         assertThat(userService.getPublicProfile(applicant.getId()).verified()).isFalse();
 
         decide(moderator, policeId, "approve", null);
@@ -523,7 +523,7 @@ class VerificationWorkflowTest {
         assertThat(afterRevocation.verified()).isFalse();
         assertThat(afterRevocation.badgeType()).isNull();
 
-        long ngoId = submit(applicant, VerificationType.NGO, "ngo evidence");
+        long ngoId = submit(applicant, VerificationType.NGO);
         decide(moderator, ngoId, "approve", null);
         assertThat(userService.getPublicProfile(applicant.getId()).badgeType()).isEqualTo(VerificationType.NGO);
     }
@@ -533,7 +533,7 @@ class VerificationWorkflowTest {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
         User moderator = saveUser(UserRoles.MODERATOR);
         User superAdmin = saveUser(UserRoles.SUPER_ADMIN);
-        long requestId = submit(applicant, VerificationType.POLICE, "own profile evidence");
+        long requestId = submit(applicant, VerificationType.POLICE);
 
         mockMvc.perform(get(ME).header("Authorization", bearer(applicant)))
                 .andExpect(status().isOk())
@@ -562,10 +562,9 @@ class VerificationWorkflowTest {
         User applicant = saveUser(UserRoles.REGISTERED_USER);
         User moderator = saveUser(UserRoles.MODERATOR);
         User superAdmin = saveUser(UserRoles.SUPER_ADMIN);
-        String evidence = "classified-evidence-" + UUID.randomUUID();
         int mark = output.getOut().length();
 
-        long requestId = submit(applicant, VerificationType.POLICE, evidence);
+        long requestId = submit(applicant, VerificationType.POLICE);
         decide(moderator, requestId, "approve", "sensitive reviewer reasoning");
         decide(superAdmin, requestId, "revoke", "sensitive revocation reasoning");
 
@@ -573,7 +572,6 @@ class VerificationWorkflowTest {
         assertThat(logged)
                 .contains("audit_recorded")
                 .doesNotContain("verification_decision")
-                .doesNotContain(evidence)
                 .doesNotContain(applicant.getEmail())
                 .doesNotContain("sensitive reviewer reasoning")
                 .doesNotContain("sensitive revocation reasoning");
@@ -581,11 +579,11 @@ class VerificationWorkflowTest {
 
     // --- Helpers ------------------------------------------------------------
 
-    private long submit(User actor, VerificationType type, String evidence) throws Exception {
+    private long submit(User actor, VerificationType type) throws Exception {
         MvcResult result = mockMvc.perform(post(SUBMIT)
                         .header("Authorization", bearer(actor))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(submitBody(type, evidence)))
+                        .content(submitBody(type, actor)))
                 .andExpect(status().isCreated())
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString())
@@ -636,9 +634,10 @@ class VerificationWorkflowTest {
                 requestId);
     }
 
-    private static String submitBody(VerificationType type, String evidence) {
+    private String submitBody(VerificationType type, User uploader) {
         return """
-                {"verificationType":"%s","evidenceReference":"%s"}""".formatted(type, evidence);
+                {"verificationType":"%s","evidenceFileId":%d}""".formatted(type,
+                EvidenceUploads.pdf(jdbcTemplate, uploader.getId()));
     }
 
     private static String decisionPath(long id, String action) {

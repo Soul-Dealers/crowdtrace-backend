@@ -5,7 +5,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -24,14 +25,12 @@ class VerificationDtoValidationTest {
         mockMvc = MockMvcBuilders.standaloneSetup(new ValidationController()).build();
     }
 
-    @Test
-    void rejectsEvidenceReferenceLongerThanDatabaseColumn() throws Exception {
-        String evidence = "x".repeat(1025);
-
-        mockMvc.perform(post("/verification-validation")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"verificationType\":\"POLICE\",\"evidenceReference\":\""
-                                + evidence + "\"}"))
+    @ParameterizedTest
+    @ValueSource(strings = {"{\"verificationType\":\"POLICE\"}",
+            "{\"verificationType\":\"POLICE\",\"evidenceReference\":\"my badge number\"}",
+            "{\"verificationType\":\"POLICE\",\"evidenceFileId\":0}"})
+    void requiresAnUploadedFile(String body) throws Exception {
+        mockMvc.perform(post("/verification-validation").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest());
     }
 
