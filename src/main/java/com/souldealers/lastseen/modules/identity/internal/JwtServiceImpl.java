@@ -29,7 +29,8 @@ public class JwtServiceImpl implements JwtService {
     @Value("${secret-key}")
     private String secret;
 
-    @Value("${jwt.access-token-expiry:900}")
+    /** Seconds. 30 days, so people stay signed in; logout, password reset and deactivation still end it at once. */
+    @Value("${jwt.access-token-expiry:2592000}")
     private long tokenExpirationTime;
     @Override
     public String extractEmail(String jwtToken) {

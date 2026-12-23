@@ -37,7 +37,7 @@ a token whose role is too low, it returns `403`.
 3. `POST /api/v1/auth/login` returns `data.token`, a JWT, with the user's `role` and `displayName`.
 4. Send `Authorization: Bearer <token>` on every call that needs a signed-in user.
 
-There is no refresh token (ADR-002). A token expires after a short time (15 minutes in development). It also stops
+There is no refresh token (ADR-002). A token expires after 30 days. It also stops
 working after `POST /api/v1/auth/logout`, after a password reset and when the account's status changes. Treat any
 `401` on a signed-in call as "session over": clear the token and send the user to sign in. `GET /api/v1/auth/me`
 returns the current user.

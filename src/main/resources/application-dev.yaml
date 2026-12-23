@@ -34,7 +34,6 @@ server:
   port: 8080
 
 jwt:
-  access-token-expiry: 900
   refresh-token-expiry: 86400
   remember-me-expiry: 2592000
   public-key: classpath:certs/public.pem
