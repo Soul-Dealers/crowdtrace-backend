@@ -1263,7 +1263,7 @@ export interface paths {
     put?: never;
     /**
      * Login
-     * @description Exchanges credentials for a short-lived access token
+     * @description Exchanges credentials for an access token that lasts 30 days
      */
     post: operations['login'];
     delete?: never;
@@ -2270,7 +2270,7 @@ export interface components {
       email: string;
       password: string;
     };
-    /** @description Identity and short-lived bearer token returned by a successful login. */
+    /** @description Identity and 30-day bearer token returned by a successful login. */
     LoginResponse: {
       displayName: string;
       /** Format: email */

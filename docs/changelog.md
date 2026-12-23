@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Signing in now lasts 30 days instead of 15 minutes (ADR-002 amended). Logging out, a password reset or a
+  deactivated account still ends it at once.
+
 - Sighting results: senders now see whether a sighting helped, with an optional fixed reason when it did not, and are
   notified when it is checked. New `GET /api/user/sightings` and the Your Sightings page. While the family hides
   sighting areas, senders see only "Checked". Moderators see an unnamed sender's track record. V39 adds

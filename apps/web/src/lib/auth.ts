@@ -29,7 +29,7 @@ function emit() {
   listeners.forEach((l) => l());
 }
 
-/** The backend issues a 15-minute JWT and has no refresh endpoint, so the session lives in localStorage. */
+/** The backend issues a 30-day JWT and has no refresh endpoint, so the session lives in localStorage. */
 export function saveSession(session: Session) {
   localStorage.setItem(KEY, JSON.stringify(session));
   emit();
