@@ -70,7 +70,7 @@ export function CaseContactCard({ phones, gender, sharePath, following, followBu
           )}
           <button type="button" onClick={onFollow} disabled={!onFollow || followBusy} aria-pressed={following ?? false}
             title={following ? 'Stop following this case' : 'Get notified about new tips and status changes'}
-            className="hidden items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-black disabled:opacity-60 sm:inline-flex">
+            className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-black disabled:opacity-60">
             {following ? <>Following <Check /></> : <>Follow <Plus /></>}
           </button>
           {phones.length === 1 && (
@@ -91,7 +91,7 @@ export function CaseContactCard({ phones, gender, sharePath, following, followBu
           )}
         </div>
         <p className="text-xs text-[#e9b9a1]/80">
-          {phones.length > 1 ? 'These numbers belong' : 'This number belongs'} to the family or a contact they chose. {phones.length > 1 ? 'They are' : 'It is'} not the family’s private account.
+          {phones.length > 1 ? 'These numbers belong' : 'This number belongs'} to the family or a contact they chose.
         </p>
       </div>
     </section>

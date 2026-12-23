@@ -128,7 +128,7 @@ function Account() {
 export default function AccountPage() {
   return (
     <div className="max-w-3xl space-y-5">
-      <PageHeader title="Account" description="Your profile and verification badge." />
+      <PageHeader title="Account" />
       <RequireAuth>
         <Account />
       </RequireAuth>

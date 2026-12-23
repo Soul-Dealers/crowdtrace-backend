@@ -177,7 +177,7 @@ function Users() {
 export default function AdminUsersPage() {
   return (
     <div className="space-y-5">
-      <PageHeader title="Users" description="Promote moderators and deactivate accounts." />
+      <PageHeader title="Users" />
       <RequireAuth superAdmin>
         <Suspense>
           <Users />

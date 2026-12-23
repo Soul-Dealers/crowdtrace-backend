@@ -344,7 +344,7 @@ function AuditLog() {
 export default function AdminAuditPage() {
   return (
     <div className="space-y-5">
-      <PageHeader title="Audit Log" description="Every recorded action, newest first. Read-only." />
+      <PageHeader title="Audit Log" />
       <RequireAuth superAdmin>
         <Suspense>
           <AuditLog />

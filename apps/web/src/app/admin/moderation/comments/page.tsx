@@ -244,7 +244,7 @@ export default function CommentModerationPage() {
     <div className="space-y-5">
       <PageHeader
         title="Reported comments"
-        description="Comments with open reports, oldest report first. Removing one tells its reporters."
+        description="Removing a comment tells the people who reported it."
       />
       <RequireAuth admin>
         <Queue />

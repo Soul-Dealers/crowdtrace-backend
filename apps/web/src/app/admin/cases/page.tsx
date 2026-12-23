@@ -431,7 +431,7 @@ function AllCases() {
 export default function AdminCasesPage() {
   return (
     <div className="space-y-5">
-      <PageHeader title="All Cases" description="Find any case, in any state." />
+      <PageHeader title="All Cases" />
       <RequireAuth admin>
         <Suspense>
           <AllCases />

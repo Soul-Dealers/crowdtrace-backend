@@ -252,7 +252,6 @@ export default function AdminVerificationsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Verifications"
-        description="Badge requests from police, NGOs and subject-matter experts."
       />
       <RequireAuth admin>
         <Verifications />

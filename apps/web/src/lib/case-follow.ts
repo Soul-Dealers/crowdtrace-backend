@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, errorMessage, unwrap, type Schemas } from '@/lib/api/client';
 import { useSession } from '@/lib/auth';
 
@@ -16,6 +16,21 @@ export function useFollowState(caseId: number) {
       ).following,
   });
   return session ? state.data : undefined;
+}
+
+/** The signed-in user's followed cases, most recently followed first. */
+export function useFollowedCases() {
+  const session = useSession();
+  return useInfiniteQuery({
+    // Per account, so switching accounts in another tab never shows the previous one's list.
+    queryKey: ['follows', session?.email],
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) =>
+      unwrap<Schemas['FollowedCaseCursorResponse']>(
+        await api.GET('/api/user/follows', { params: { query: { cursor: pageParam, size: 20 } } }),
+      ),
+    getNextPageParam: (last) => (last.hasNext ? (last.nextCursor ?? undefined) : undefined),
+  });
 }
 
 /** Follows or unfollows; both are idempotent on the server, so a double click is harmless. */
