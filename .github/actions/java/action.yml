@@ -1,10 +1,12 @@
 name: Java
-description: Java 21 and Maven, with Maven's downloads cached
+description: Java 21 and Maven, with Maven's downloads cached and taken from Google's copy of Maven Central
 runs:
   using: composite
   steps:
     - uses: actions/setup-java@v4
       with: { distribution: temurin, java-version: 21, cache: maven }
-    # Maven Central sometimes refuses GitHub's runners; without this, one refused download fails the whole job.
+    # See ops/maven-mirror.xml. The first line is for the project's dependencies, the second for Maven itself.
     - shell: bash
-      run: for i in 1 2 3 4; do ./mvnw -v && exit 0; sleep $((i * 10)); done; exit 1
+      run: |
+        echo "MAVEN_ARGS=-s $GITHUB_WORKSPACE/ops/maven-mirror.xml" >> "$GITHUB_ENV"
+        echo "MVNW_REPOURL=https://maven-central.storage-download.googleapis.com/maven2" >> "$GITHUB_ENV"
