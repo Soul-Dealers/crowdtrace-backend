@@ -1,11 +1,11 @@
-# CrowdTrace
+# LastSeen
 
 Spring Boot 4.1 / Java 21 modulith (`src/`) and a Next.js 16 app (`apps/web`, pnpm). Docs and decisions live in
 `docs/`; review rules in `REVIEW.md`.
 
 ## Commands
 - Backend tests: `./mvnw test` (real PostgreSQL via embedded binaries, no Docker). Fast subset: `-Dgroups=fast`.
-- Run the backend with seeded data, no Docker: `./mvnw spring-boot:test-run -Dspring-boot.run.main-class=com.souldealers.crowdtracebackend.TestCrowdtraceBackendApplication`
+- Run the backend with seeded data, no Docker: `./mvnw spring-boot:test-run -Dspring-boot.run.main-class=com.souldealers.lastseen.TestLastSeenApplication`
   (users in `db/dev-seed/R__dev_seed.sql`, password `Password123!`).
 - Web: `pnpm web`, `pnpm typecheck`, `pnpm lint`, `pnpm --filter web test` (unit/property),
   `pnpm --filter web test:e2e` (Playwright boots a fresh backend on :18080 and web on :3100, clear of the

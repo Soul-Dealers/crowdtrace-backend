@@ -1,6 +1,6 @@
 spring:
   application:
-    name: crowdtrace-backend
+    name: lastseen
 
   datasource:
     url: ${SPRING_DATASOURCE_URL}
@@ -66,7 +66,7 @@ aws:
 # Logging
 logging:
   level:
-    com.souldealers.crowdtracebackend: DEBUG
+    com.souldealers.lastseen: DEBUG
     org.springframework.security: INFO
     org.flywaydb: DEBUG
 

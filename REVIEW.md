@@ -31,7 +31,7 @@ file a GitHub issue instead of changing the code.
   insert-only repository and an immutable entity; corrections are new rows that reference the original. Flag any
   update, delete or "fix-up" path. (cc9b06bc)
 - **Modules talk through their public API.** No imports from another module's `internal` package;
-  `CrowdtraceModulesTest` must pass. Cross-module side effects go through events.
+  `LastSeenModulesTest` must pass. Cross-module side effects go through events.
 - **Migrations are append-only.** Never edit a merged `V*.sql`; add a new version. Each migration that adds
   PostgreSQL-specific SQL needs a test on real PostgreSQL (`TestPostgres`), because the default test profile is H2.
 - **Time is UTC.** Inject the `Clock`; DB defaults use `CURRENT_TIMESTAMP AT TIME ZONE 'UTC'`. (c19f24bc, d78f9dd1)

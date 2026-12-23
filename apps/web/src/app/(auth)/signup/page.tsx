@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { AuthCard } from '@/components/app/auth-card';
 import { Field, FormMessage, formValues } from '@/components/app/form';
+import { PasswordField } from '@/components/app/password-field';
 import { Button } from '@/components/ui/button';
 import { api, errorMessage } from '@/lib/api/client';
 
@@ -39,13 +40,7 @@ export default function SignupPage() {
         <FormMessage error={error} />
         <Field label="Display name" name="displayName" required />
         <Field label="Email" name="email" type="email" required autoComplete="email" />
-        <Field
-          label="Password"
-          name="password"
-          type="password"
-          required
-          autoComplete="new-password"
-        />
+        <PasswordField label="Password" name="password" required autoComplete="new-password" />
         <Button disabled={pending}>{pending ? 'Creating…' : 'Sign up'}</Button>
       </form>
     </AuthCard>

@@ -18,7 +18,7 @@ scoped reporter email notifications.
 - **Labels:** `epic:community`, `type:feature`, `priority:p0`
 - **Depends on:** CT-009, CT-022
 - **Issue:** Add comments and implement authenticated create plus public paginated read endpoints.
-  Responses show display name and verified badge only; comments belong to exactly one available case.
+  Responses show display name, verified badge and whether the author reported the case, nothing else; comments belong to exactly one available case.
 - **Acceptance criteria:** Guests cannot post; authenticated users can post on live cases; removed or
   unavailable-case comments are hidden; email and private account fields never appear.
 - **Tests:** Comment authorization, case-status, projection, pagination, and ownership association tests.

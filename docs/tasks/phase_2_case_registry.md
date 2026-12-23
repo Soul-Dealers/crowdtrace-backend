@@ -70,7 +70,7 @@ consent while preserving a strict public/admin data boundary.
   repeats); code-point Levenshtein similarity ≥ 0.90 and last-seen dates within 7 days by default.
   A single-token name requires an exact normalized match; missing dates produce no match.
   `submitted_at` is never a matching date. Thresholds are startup-validated under
-  `crowdtrace.duplicates` (`date-window-days`: 0–32767, `name-threshold-permille`: 0–1000).
+  `lastseen.duplicates` (`date-window-days`: 0–32767, `name-threshold-permille`: 0–1000).
 - **Metadata:** Directional match rows store ids, integer scores, fixed reason codes and algorithm
   version `v1`, without name snapshots. Confidence is a ranking aid, not a probability:
   `roundHalfUp(100 × (0.8 × N + 0.2 × (1 − days/(window + 1))))`.

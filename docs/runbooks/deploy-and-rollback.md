@@ -1,7 +1,7 @@
 # Deploy and roll back
 
 All commands run on the server from the repo root. `ops/production/compose.sh` tags the app image with the checked-out commit,
-so every deployed version stays on the server as `crowdtrace-app:<commit>` and can be started again.
+so every deployed version stays on the server as `lastseen-app:<commit>` and can be started again.
 
 ## Deploy
 

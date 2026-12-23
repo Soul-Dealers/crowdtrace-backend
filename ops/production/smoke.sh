@@ -8,13 +8,13 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 
-export COMPOSE_PROJECT_NAME=crowdtrace-prod-smoke ENV_FILE=/dev/null APP_IMAGE_TAG=smoke
+export COMPOSE_PROJECT_NAME=lastseen-prod-smoke ENV_FILE=/dev/null APP_IMAGE_TAG=smoke
 export SPRING_DATASOURCE_USERNAME=smoke SPRING_DATASOURCE_PASSWORD=smoke-db-password
 export JWT_SECRET=$(openssl rand -base64 48) OTP_HMAC_SECRET=$(openssl rand -base64 48)
 export RATE_LIMIT_HMAC_SECRET=$(openssl rand -base64 48)
 export RESEND_API_KEY=re_smoke_not_a_key RESEND_FROM_EMAIL=noreply@example.com
-export CROWDTRACE_WEB_BASE_URL=https://web.example.com CORS_ALLOWED_ORIGINS=https://web.example.com
-export CROWDTRACE_STORAGE_S3_BUCKET=smoke-case-files CROWDTRACE_STORAGE_S3_REGION=us-east-1
+export LASTSEEN_WEB_BASE_URL=https://web.example.com CORS_ALLOWED_ORIGINS=https://web.example.com
+export LASTSEEN_STORAGE_S3_BUCKET=smoke-case-files LASTSEEN_STORAGE_S3_REGION=us-east-1
 export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test
 export API_DOMAIN=localhost
 export BACKUP_S3_BUCKET=smoke-backups BACKUP_S3_REGION=us-east-1
@@ -32,8 +32,8 @@ services:
     environment: { SERVICES: s3 }
   app:
     environment:
-      CROWDTRACE_STORAGE_S3_ENDPOINT: http://localstack:4566
-      CROWDTRACE_STORAGE_S3_PATH_STYLE_ACCESS: "true"
+      LASTSEEN_STORAGE_S3_ENDPOINT: http://localstack:4566
+      LASTSEEN_STORAGE_S3_PATH_STYLE_ACCESS: "true"
   backup:
     environment: { AWS_ENDPOINT_URL: http://localstack:4566 }
   caddy:
@@ -48,7 +48,7 @@ trap cleanup EXIT
 fail() { echo "SMOKE FAIL: $*" >&2; compose logs --tail 40 app caddy backup >&2 || true; exit 1; }
 ok() { echo "ok: $*"; }
 api() { curl -sk --path-as-is -o /dev/null -w '%{http_code}' "https://localhost:18443$1" "${@:2}"; }
-psql_q() { compose exec -T postgres psql -U smoke -d crowdtrace -tAc "$1"; }
+psql_q() { compose exec -T postgres psql -U smoke -d lastseen -tAc "$1"; }
 wait_for() { # wait_for <seconds> <description> <command...>
   local deadline=$((SECONDS + $1)) what=$2; shift 2
   until "$@" >/dev/null 2>&1; do (( SECONDS < deadline )) || fail "timed out waiting for $what"; sleep 5; done
@@ -81,10 +81,10 @@ published=$(docker ps --filter "label=com.docker.compose.project=$COMPOSE_PROJEC
 [ "$published" = "caddy " ] || fail "services publishing ports: $published (only caddy may)"
 ok "only Caddy publishes ports"
 
-prom_up() { compose exec -T prometheus wget -qO- 'http://localhost:9090/api/v1/query?query=up%7Bjob%3D%22crowdtrace%22%7D' \
+prom_up() { compose exec -T prometheus wget -qO- 'http://localhost:9090/api/v1/query?query=up%7Bjob%3D%22lastseen%22%7D' \
   | jq -e '.data.result[0].value[1] == "1"'; }
 wait_for 120 "Prometheus scrapes the app" prom_up
-s3_up() { compose exec -T prometheus wget -qO- 'http://localhost:9090/api/v1/query?query=crowdtrace_dependency_up%7Bdependency%3D%22s3%22%7D' \
+s3_up() { compose exec -T prometheus wget -qO- 'http://localhost:9090/api/v1/query?query=lastseen_dependency_up%7Bdependency%3D%22s3%22%7D' \
   | jq -e '.data.result[0].value[1] == "1"'; }
 wait_for 120 "case files use S3 and it is reachable" s3_up
 

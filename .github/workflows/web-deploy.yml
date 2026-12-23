@@ -63,7 +63,7 @@ jobs:
         id: deploy
         run: echo "url=$(vercel deploy --prebuilt $PROD_FLAG --token=${{ secrets.VERCEL_TOKEN }})" >> "$GITHUB_OUTPUT"
 
-      # Optional stable URL for dev, e.g. crowdtrace-dev.vercel.app (set repo variable VERCEL_DEV_DOMAIN).
+      # Optional stable URL for dev, e.g. lastseen-dev.vercel.app (set repo variable VERCEL_DEV_DOMAIN).
       - name: Alias dev deployment
         if: github.ref_name == 'dev' && vars.VERCEL_DEV_DOMAIN != ''
         run: vercel alias set ${{ steps.deploy.outputs.url }} ${{ vars.VERCEL_DEV_DOMAIN }} --token=${{ secrets.VERCEL_TOKEN }}

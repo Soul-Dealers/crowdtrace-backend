@@ -1,6 +1,6 @@
 #!/bin/sh
 # Replaces the database with a dump from the backups bucket. The app must be stopped (ops/production/restore.sh
-# does that). Usage: restore-db.sh <object key, e.g. nightly/crowdtrace-20261203T023000Z.dump>
+# does that). Usage: restore-db.sh <object key, e.g. nightly/lastseen-20261203T023000Z.dump>
 set -eu
 key=${1:?usage: restore-db.sh <object key>}
 file=$(mktemp)

@@ -73,7 +73,7 @@ function ReporterCase({ id }: { id: number }) {
           ['Description', c.physicalDescription],
           ['Clothing', c.clothing],
           ['Circumstances', c.circumstances],
-          ['Contact', c.publicContactNumber],
+          ['Contact', [c.publicContactNumber, ...(c.additionalContactNumbers ?? [])].join(', ')],
           ['Closing statement', c.closingStatement],
         ]}
       />

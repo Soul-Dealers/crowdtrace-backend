@@ -941,7 +941,7 @@ export interface paths {
     };
     /**
      * Preview what the next retention run would clean
-     * @description Cases whose sensitive data is due for deletion now, with the reason, the date the window started, whether sensitive details exist and how many live report files they have. A snapshot: a later run uses later cutoffs and skips cases reopened or restored in between. mode is the configured crowdtrace.retention.mode.
+     * @description Cases whose sensitive data is due for deletion now, with the reason, the date the window started, whether sensitive details exist and how many live report files they have. A snapshot: a later run uses later cutoffs and skips cases reopened or restored in between. mode is the configured lastseen.retention.mode.
      */
     get: operations['preview'];
     put?: never;
@@ -1684,7 +1684,7 @@ export interface components {
       userId: number;
       verificationType: string;
     };
-    /** @description Standard successful CrowdTrace response envelope. */
+    /** @description Standard successful LastSeen response envelope. */
     ApiResponse: {
       data?: components['schemas']['PagedResponse'];
       errors?: Record<string, never> | null;
@@ -1863,6 +1863,7 @@ export interface components {
     };
     /** @description Public case details, private sensitive details, explicit consent and owned upload ids. File ids must be distinct across both slots and match the slot's REPORT or PHOTO purpose. */
     CaseSubmissionRequest: {
+      additionalContactNumbers?: string[];
       /**
        * Format: int32
        * @description Age at disappearance. Cases under 18 receive minor priority at submission.
@@ -2045,6 +2046,8 @@ export interface components {
       author: components['schemas']['PublicUserResponse'] | null;
       /** @description Null when the comment was removed or its author deleted it */
       body: string | null;
+      /** @description The comment's author reported this case; false once removed or deleted */
+      caseAuthor: boolean;
       /**
        * Format: local-date-time
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
@@ -2073,7 +2076,7 @@ export interface components {
       accepted: true;
       /** @enum {string} */
       source: 'WEB' | 'MOBILE' | 'API';
-      /** @description Must match crowdtrace.consent.sensitive-data-version; an outdated version returns 400. */
+      /** @description Must match lastseen.consent.sensitive-data-version; an outdated version returns 400. */
       version: string;
     };
     ContentReportView: {
@@ -2354,7 +2357,7 @@ export interface components {
       title: string;
       /**
        * Format: uri
-       * @description urn:crowdtrace:problem:<code in kebab case>
+       * @description urn:lastseen:problem:<code in kebab case>
        */
       type: string;
     };
@@ -2380,6 +2383,7 @@ export interface components {
       success: boolean;
     };
     PublicCaseResponse: {
+      additionalContactNumbers: string[];
       /** Format: int32 */
       age: number;
       /**
@@ -2541,6 +2545,7 @@ export interface components {
       totalPages: number;
     };
     ReporterCaseResponse: {
+      additionalContactNumbers: string[];
       /** Format: int32 */
       age: number;
       /**
@@ -2672,6 +2677,7 @@ export interface components {
     ReviewCaseDetailResponse: {
       /** @description Admin projection. Files are listed once, as evidence; there is no files property. */
       caseDetails: {
+        additionalContactNumbers: string[];
         /** Format: int32 */
         age: number;
         /**

@@ -285,6 +285,7 @@ function LiveComment({
               <CommentHeader
                 comment={{
                   author: c.author!.displayName,
+                  caseAuthor: c.caseAuthor,
                   badge: c.author!.badgeType ?? undefined,
                   ago: timeAgo(c.createdAt),
                 }}

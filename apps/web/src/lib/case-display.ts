@@ -25,6 +25,11 @@ export function formatPhone(phone: string): string {
   return local.length === 10 ? `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}` : phone;
 }
 
+/** What a Ghana phone field keeps of its input: digits only, +233 as a leading 0, never more than 10. */
+export function phoneDigits(input: string): string {
+  return input.replace(/\D/g, '').replace(/^233/, '0').slice(0, 10);
+}
+
 /** "just now", "5 min ago", "3 h ago", "2 d ago", then a short date. API timestamps are UTC without a zone. */
 export function timeAgo(isoDateTime: string, now: Date = new Date()): string {
   const zoned = /[zZ]|[+-]\d\d:?\d\d$/.test(isoDateTime) ? isoDateTime : `${isoDateTime}Z`;

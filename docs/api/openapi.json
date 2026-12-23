@@ -473,7 +473,7 @@
         "type" : "object"
       },
       "ApiResponse" : {
-        "description" : "Standard successful CrowdTrace response envelope.",
+        "description" : "Standard successful LastSeen response envelope.",
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/PagedResponse"
@@ -862,6 +862,15 @@
       "CaseSubmissionRequest" : {
         "description" : "Public case details, private sensitive details, explicit consent and owned upload ids. File ids must be distinct across both slots and match the slot's REPORT or PHOTO purpose.",
         "properties" : {
+          "additionalContactNumbers" : {
+            "items" : {
+              "maxLength" : 32,
+              "minLength" : 1,
+              "type" : "string"
+            },
+            "maxItems" : 2,
+            "type" : "array"
+          },
           "age" : {
             "description" : "Age at disappearance. Cases under 18 receive minor priority at submission.",
             "format" : "int32",
@@ -1287,6 +1296,10 @@
             "description" : "Null when the comment was removed or its author deleted it",
             "type" : [ "string", "null" ]
           },
+          "caseAuthor" : {
+            "description" : "The comment's author reported this case; false once removed or deleted",
+            "type" : "boolean"
+          },
           "createdAt" : {
             "description" : "UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).",
             "format" : "local-date-time",
@@ -1316,7 +1329,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "author", "body", "createdAt", "deleted", "id", "parentCommentId", "removed", "replyCount" ],
+        "required" : [ "author", "body", "caseAuthor", "createdAt", "deleted", "id", "parentCommentId", "removed", "replyCount" ],
         "type" : "object"
       },
       "ConsentInput" : {
@@ -1331,7 +1344,7 @@
             "type" : "string"
           },
           "version" : {
-            "description" : "Must match crowdtrace.consent.sensitive-data-version; an outdated version returns 400.",
+            "description" : "Must match lastseen.consent.sensitive-data-version; an outdated version returns 400.",
             "maxLength" : 32,
             "minLength" : 1,
             "type" : "string"
@@ -1983,7 +1996,7 @@
             "type" : "string"
           },
           "type" : {
-            "description" : "urn:crowdtrace:problem:<code in kebab case>",
+            "description" : "urn:lastseen:problem:<code in kebab case>",
             "format" : "uri",
             "type" : "string"
           }
@@ -2053,6 +2066,15 @@
       },
       "PublicCaseResponse" : {
         "properties" : {
+          "additionalContactNumbers" : {
+            "items" : {
+              "maxLength" : 32,
+              "minLength" : 1,
+              "type" : "string"
+            },
+            "maxItems" : 2,
+            "type" : "array"
+          },
           "age" : {
             "format" : "int32",
             "type" : "integer"
@@ -2120,7 +2142,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "age", "approvedAt", "caseStatus", "circumstances", "closingStatement", "clothing", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "photoIds", "physicalDescription", "presentation", "publicContactNumber", "region", "resolvedAt" ],
+        "required" : [ "additionalContactNumbers", "age", "approvedAt", "caseStatus", "circumstances", "closingStatement", "clothing", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "photoIds", "physicalDescription", "presentation", "publicContactNumber", "region", "resolvedAt" ],
         "type" : "object"
       },
       "PublicCaseSummaryResponse" : {
@@ -2420,6 +2442,15 @@
       },
       "ReporterCaseResponse" : {
         "properties" : {
+          "additionalContactNumbers" : {
+            "items" : {
+              "maxLength" : 32,
+              "minLength" : 1,
+              "type" : "string"
+            },
+            "maxItems" : 2,
+            "type" : "array"
+          },
           "age" : {
             "format" : "int32",
             "type" : "integer"
@@ -2501,7 +2532,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "age", "approvedAt", "caseStatus", "circumstances", "closedAt", "closingStatement", "clothing", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "physicalDescription", "publicContactNumber", "region", "resolvedAt", "reviewStatus", "sensitiveDetails", "submittedAt", "version" ],
+        "required" : [ "additionalContactNumbers", "age", "approvedAt", "caseStatus", "circumstances", "closedAt", "closingStatement", "clothing", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "physicalDescription", "publicContactNumber", "region", "resolvedAt", "reviewStatus", "sensitiveDetails", "submittedAt", "version" ],
         "type" : "object"
       },
       "ReporterCaseSummaryResponse" : {
@@ -2688,6 +2719,15 @@
           "caseDetails" : {
             "description" : "Admin projection. Files are listed once, as evidence; there is no files property.",
             "properties" : {
+              "additionalContactNumbers" : {
+                "items" : {
+                  "maxLength" : 32,
+                  "minLength" : 1,
+                  "type" : "string"
+                },
+                "maxItems" : 2,
+                "type" : "array"
+              },
               "age" : {
                 "format" : "int32",
                 "type" : "integer"
@@ -2806,7 +2846,7 @@
                 "type" : "integer"
               }
             },
-            "required" : [ "age", "approvedAt", "caseStatus", "circumstances", "closedAt", "closingStatement", "clothing", "consents", "duplicateFlag", "feature", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "physicalDescription", "priorityMinor", "publicContactNumber", "region", "reporterAccountEmail", "reporterId", "resolvedAt", "reviewStatus", "sensitiveDetails", "submittedAt", "takedownReason", "takenDownAt", "takenDownBy", "version" ],
+            "required" : [ "additionalContactNumbers", "age", "approvedAt", "caseStatus", "circumstances", "closedAt", "closingStatement", "clothing", "consents", "duplicateFlag", "feature", "fullName", "gender", "id", "lastSeenDate", "lastSeenLocation", "physicalDescription", "priorityMinor", "publicContactNumber", "region", "reporterAccountEmail", "reporterId", "resolvedAt", "reviewStatus", "sensitiveDetails", "submittedAt", "takedownReason", "takenDownAt", "takenDownBy", "version" ],
             "type" : "object"
           },
           "duplicateMatches" : {
@@ -3551,8 +3591,8 @@
     }
   },
   "info" : {
-    "description" : "Backend API for the CrowdTrace missing-persons registry.",
-    "title" : "CrowdTrace API",
+    "description" : "Backend API for the LastSeen missing-persons registry.",
+    "title" : "LastSeen API",
     "version" : "0.1.0"
   },
   "openapi" : "3.1.0",
@@ -8432,7 +8472,7 @@
     },
     "/api/v1/admin/retention/preview" : {
       "get" : {
-        "description" : "Cases whose sensitive data is due for deletion now, with the reason, the date the window started, whether sensitive details exist and how many live report files they have. A snapshot: a later run uses later cutoffs and skips cases reopened or restored in between. mode is the configured crowdtrace.retention.mode.",
+        "description" : "Cases whose sensitive data is due for deletion now, with the reason, the date the window started, whether sensitive details exist and how many live report files they have. A snapshot: a later run uses later cutoffs and skips cases reopened or restored in between. mode is the configured lastseen.retention.mode.",
         "operationId" : "preview",
         "responses" : {
           "200" : {

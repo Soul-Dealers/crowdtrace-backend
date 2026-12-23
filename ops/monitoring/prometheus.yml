@@ -4,7 +4,7 @@ global:
   evaluation_interval: 15s
 
 scrape_configs:
-  - job_name: crowdtrace
+  - job_name: lastseen
     metrics_path: /actuator/prometheus
     basic_auth:
       username: prometheus

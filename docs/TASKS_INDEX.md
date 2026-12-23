@@ -1,11 +1,11 @@
-# CrowdTrace — GitHub Task Index
+# LastSeen — GitHub Task Index
 
 **Last updated:** 2026-12-01
 **Status:** Backlog prepared for review; no implementation task is marked complete  
 **Source of truth:** This index and the linked phase files
 
-This backlog converts the CrowdTrace blueprint into GitHub-issue-sized work. It follows the
-`docs/epics/cloud9/` task-index pattern, but is kept under `crowdtrace/` because Cloud9 is a
+This backlog converts the LastSeen blueprint into GitHub-issue-sized work. It follows the
+`docs/epics/cloud9/` task-index pattern, but is kept under `lastseen/` because Cloud9 is a
 separate product.
 
 ## Source hierarchy
@@ -15,7 +15,7 @@ When documents disagree, use this order:
 1. `docs/product-spec.md` — product behavior, privacy boundaries, user stories, and release criteria.
 2. `docs/blueprint.md` — implementation sequencing, technical shape, and verification strategy.
 3. `docs/product classification.md` — product, trust, safety, and compliance constraints.
-4. `docs/crowdtrace-spec.md` — earlier technical context; update it when a decision changes.
+4. `docs/lastseen-spec.md` — earlier technical context; update it when a decision changes.
 
 The current application is a Spring Boot 4.1.0 / Java 21 starter with Spring Modulith dependency
 scaffolding. All tasks below are pending unless implementation evidence is added to this index.
@@ -69,7 +69,7 @@ These are the architectural and business invariants that every issue must preser
 
 ## Modular monolith conventions
 
-- Direct business packages under `com.souldealers.crowdtracebackend` are Spring Modulith modules:
+- Direct business packages under `com.souldealers.lastseen` are Spring Modulith modules:
   `identity`, `casefile`, `governance`, `discovery`, `community`, `notification`, `privacy`, and
   `operations`.
 - Public module APIs, DTOs, and event contracts live at the module root. Implementations, JPA
@@ -78,7 +78,7 @@ These are the architectural and business invariants that every issue must preser
   writes use public application services; after-commit events handle side effects.
 - Each module owns its tables. Cross-module JPA relationships and cross-module repository queries
   are prohibited unless an architecture decision explicitly changes this rule.
-- `CrowdtraceModulesTest` is the executable guardrail for module discovery and dependency checks.
+- `LastSeenModulesTest` is the executable guardrail for module discovery and dependency checks.
 
 ## Dependency path
 

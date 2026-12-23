@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-export COMPOSE_PROJECT_NAME=crowdtrace-monitoring-smoke
+export COMPOSE_PROJECT_NAME=lastseen-monitoring-smoke
 export SPRING_DATASOURCE_USERNAME=smoke SPRING_DATASOURCE_PASSWORD=smoke-db-password
 export MONITORING_SCRAPE_TOKEN=smoke-scrape-token GRAFANA_ADMIN_PASSWORD=smoke-admin-password
 export RESEND_API_KEY=re_smoke_not_a_key GRAFANA_ALERT_FROM=alerts@example.com GRAFANA_ALERT_EMAILS=ops@example.com
@@ -40,8 +40,8 @@ compose up -d --build app prometheus grafana
 compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml >/dev/null || fail "promtool rejected prometheus.yml"
 echo "ok: prometheus.yml"
 
-wait_for 300 "Prometheus scrapes the app" sh -c "$(declare -f compose promql); override=$override; promql 'up{job=\"crowdtrace\"}' | jq -e '.data.result[0].value[1] == \"1\"'"
-wait_for 120 "database gauge reports up" sh -c "$(declare -f compose promql); override=$override; promql 'crowdtrace_dependency_up{dependency=\"db\"}' | jq -e '.data.result[0].value[1] == \"1\"'"
+wait_for 300 "Prometheus scrapes the app" sh -c "$(declare -f compose promql); override=$override; promql 'up{job=\"lastseen\"}' | jq -e '.data.result[0].value[1] == \"1\"'"
+wait_for 120 "database gauge reports up" sh -c "$(declare -f compose promql); override=$override; promql 'lastseen_dependency_up{dependency=\"db\"}' | jq -e '.data.result[0].value[1] == \"1\"'"
 wait_for 120 "Grafana is up" curl -sf http://127.0.0.1:3001/api/health
 
 expected_rules='["App down","Database down","S3 down","Email failing","Server errors","Notifications exhausted","Retention failed","Retention stale","Monitoring stale","Watchdog"]'
@@ -51,7 +51,7 @@ echo "ok: all alert rules provisioned"
 grafana /api/v1/provisioning/contact-points | jq -e '[.[].name] as $have | ["email","healthchecks-email-failing","healthchecks-heartbeat"] | all(. as $n | $have | index($n))' >/dev/null \
   || fail "contact points missing"
 echo "ok: contact points"
-grafana '/api/search?query=CrowdTrace%20overview' | jq -e 'length == 1' >/dev/null || fail "dashboard not provisioned"
+grafana '/api/search?query=LastSeen%20overview' | jq -e 'length == 1' >/dev/null || fail "dashboard not provisioned"
 echo "ok: dashboard"
 
 grafana /api/v1/provisioning/alert-rules | jq -r '.[] | .data[] | select(.refId == "A") | .model.expr' | while read -r expr; do

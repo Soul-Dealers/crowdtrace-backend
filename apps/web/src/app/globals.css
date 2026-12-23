@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* The app is dark-only; values sampled from the Figma exports in design/CrowdTrace. */
+  /* The app is dark-only; values sampled from the Figma exports in design/LastSeen. */
   color-scheme: dark;
   --radius: 0.75rem;
   --background: #0b0d0f;
@@ -480,4 +480,15 @@
     display: none;
     -webkit-appearance: none;
   }
+}
+
+/* DateField draws its own text and icon; the native ones show only while typing. */
+.date-field:not(:focus) {
+  color: transparent;
+}
+.date-field::-webkit-date-and-time-value {
+  text-align: left;
+}
+.date-field::-webkit-calendar-picker-indicator {
+  opacity: 0;
 }

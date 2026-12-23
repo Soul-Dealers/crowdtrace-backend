@@ -1,1 +1,1 @@
-com.souldealers.crowdtracebackend.modules.casefile.internal.storage.FileStorageAutoConfiguration
+com.souldealers.lastseen.modules.casefile.internal.storage.FileStorageAutoConfiguration

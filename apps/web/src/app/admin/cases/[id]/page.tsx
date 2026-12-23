@@ -37,6 +37,7 @@ interface AdminCase {
   clothing?: string;
   circumstances?: string;
   publicContactNumber?: string;
+  additionalContactNumbers?: string[];
   reviewStatus: string;
   caseStatus?: string;
   closingStatement?: string;
@@ -209,7 +210,7 @@ function AdminCaseView({ id }: { id: number }) {
                 ['Description', c.physicalDescription],
                 ['Clothing', c.clothing],
                 ['Circumstances', c.circumstances],
-                ['Contact', c.publicContactNumber],
+                ['Contact', [c.publicContactNumber, ...(c.additionalContactNumbers ?? [])].join(', ')],
                 ['Closing statement', c.closingStatement],
                 ['Takedown reason', c.takedownReason],
               ]}

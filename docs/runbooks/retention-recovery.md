@@ -1,7 +1,7 @@
 # Retention: switching on, failures and recovery
 
 The retention job runs daily at 03:30 server time. It deletes the sensitive details and report files of cases whose
-retention window has passed (CT-032/CT-033). `CROWDTRACE_RETENTION_MODE` sets what it does:
+retention window has passed (CT-032/CT-033). `LASTSEEN_RETENTION_MODE` sets what it does:
 
 | Mode | Effect |
 |---|---|
@@ -16,7 +16,7 @@ retention window has passed (CT-032/CT-033). `CROWDTRACE_RETENTION_MODE` sets wh
    listed cases and reasons are what policy says should be cleaned. `pendingObjectRemovals` is the number of
    files still to be removed from S3.
 3. Make sure a backup from the last 24 hours exists (`deploy-and-rollback.md` lists them).
-4. Set `CROWDTRACE_RETENTION_MODE=DELETE` in `.env`, then `ops/production/compose.sh up -d app`.
+4. Set `LASTSEEN_RETENTION_MODE=DELETE` in `.env`, then `ops/production/compose.sh up -d app`.
 5. The next morning, Grafana's "Retention last success" is recent and "Retention last run failed" is 0.
 
 ## Retention failed
@@ -52,5 +52,5 @@ those cases again; nothing else is needed. See `deploy-and-rollback.md`.
 
 ## Stopping deletions in an emergency
 
-Set `CROWDTRACE_RETENTION_MODE=OFF` (or `DRY_RUN`) and `ops/production/compose.sh up -d app`. Data already deleted
+Set `LASTSEEN_RETENTION_MODE=OFF` (or `DRY_RUN`) and `ops/production/compose.sh up -d app`. Data already deleted
 cannot be brought back from the app; only a database restore brings back database rows, and S3 files are gone.

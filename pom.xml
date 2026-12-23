@@ -9,10 +9,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.souldealers</groupId>
-    <artifactId>crowdtrace-backend</artifactId>
+    <artifactId>lastseen</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>crowdtrace-backend</name>
-    <description>crowdtrace-backend</description>
+    <name>lastseen</name>
+    <description>lastseen</description>
     <url/>
     <licenses>
         <license/>

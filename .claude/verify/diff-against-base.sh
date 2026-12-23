@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Differential check: boots the base branch and the working tree on the same seeded data (no Docker), GETs every
 # path in diff.json from both and reports unapproved differences. Usage: diff-against-base.sh [base-ref]
-# The base ref must already contain TestCrowdtraceBackendApplication.
+# The base ref must already contain TestLastSeenApplication.
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 base=${1:-origin/main}
@@ -12,7 +12,7 @@ trap cleanup EXIT
 
 boot() { # dir port
   (cd "$1" && ./mvnw -q -B spring-boot:test-run \
-    -Dspring-boot.run.main-class=com.souldealers.crowdtracebackend.TestCrowdtraceBackendApplication \
+    -Dspring-boot.run.main-class=com.souldealers.lastseen.TestLastSeenApplication \
     -Dspring-boot.run.arguments=--server.port="$2" >"$tmp/$2.log" 2>&1) &
 }
 boot "$tmp/base" 18081
