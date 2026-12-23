@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Pushes to `main` deploy the API to the shared server once the tests pass (`docs/runbooks/shared-host.md`).
+
 - Signing in now lasts 30 days instead of 15 minutes (ADR-002 amended). Logging out, a password reset or a
   deactivated account still ends it at once.
 

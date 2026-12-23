@@ -36,7 +36,7 @@ Without it the new version refuses to start and `deploy.sh` puts the old one bac
    ```
    ssh -t vhi sudo bash crowdtrace-setup.sh
    ```
-4. Build and start the API: `ops/shared-host/deploy.sh`
+4. Let GitHub deploy: `ops/shared-host/setup-ci.sh`, then build and start the API: `ops/shared-host/deploy.sh`
 5. Run a backup and check that it says `uploaded`:
    ```
    ssh -t vhi 'sudo systemctl start crowdtrace-backup; journalctl -u crowdtrace-backup -n 5 -o cat'
@@ -51,8 +51,15 @@ Without it the new version refuses to start and `deploy.sh` puts the old one bac
 
 ## Later
 
-- **New version:** `ops/shared-host/deploy.sh` ships `origin/main`. It backs up first and puts the old version back if the
-  new one does not become healthy. That does not undo database migrations; restore the backup if the old version needs it.
+- **New version:** push to `main`. The `Verify` workflow tests it, then its `deploy-api` job ships the tested jar if the
+  API changed since the live version. The server backs up first and puts the old version back if the new one does not
+  become healthy. That does not undo database migrations; restore the backup if the old version needs it.
+- **Deploy again, or by hand:** Actions, Verify, Run workflow on `main`; or `ops/shared-host/deploy.sh` from a laptop.
+- **What is live:** `ssh vhi crowdtrace-deploy status`
+- **GitHub's key:** it can only run `/usr/local/bin/crowdtrace-deploy`. Run `ops/shared-host/setup-ci.sh` to replace it,
+  or after changing that script, which is not updated by a deploy. Everyone who can push to `main` can deploy.
+- **Website:** `web-deploy.yml` ships it to Vercel on every push to `main` (live) and `dev` (preview) that changes it. It
+  does not wait for the API, so a change to both shows on the website a few minutes before the API has it.
 - **Logs:** `ssh vhi journalctl -u crowdtrace -f`
 - **Change a setting or key:** edit `/etc/crowdtrace/app.env` with sudo, then `sudo systemctl restart crowdtrace`.
   Backup settings are in `/etc/crowdtrace/backup.env` and need no restart. Values are described in `environment.md`.
