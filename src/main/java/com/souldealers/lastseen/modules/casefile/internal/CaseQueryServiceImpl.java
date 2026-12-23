@@ -22,6 +22,7 @@ import com.souldealers.lastseen.modules.casefile.internal.repository.CaseDuplica
 import com.souldealers.lastseen.modules.casefile.internal.repository.CaseFeatureRepository;
 import com.souldealers.lastseen.modules.casefile.internal.repository.CaseFileRepository;
 import com.souldealers.lastseen.modules.casefile.internal.repository.CaseRecordRepository;
+import com.souldealers.lastseen.modules.casefile.internal.repository.CaseViewRepository;
 import com.souldealers.lastseen.modules.casefile.internal.repository.CaseReviewQueueSpecification;
 import com.souldealers.lastseen.modules.casefile.internal.repository.CaseSensitiveDetailsRepository;
 import com.souldealers.lastseen.modules.casefile.internal.repository.PublicCaseSpecification;
@@ -55,6 +56,7 @@ public class CaseQueryServiceImpl implements CaseQueryService {
     private final CaseRecordRepository caseRepository;
     private final CaseSensitiveDetailsRepository sensitiveRepository;
     private final CaseFileRepository fileRepository;
+    private final CaseViewRepository viewRepository;
     private final CaseConsentRepository consentRepository;
     private final CaseDuplicateMatchRepository matchRepository;
     private final UserService userService;
@@ -64,7 +66,8 @@ public class CaseQueryServiceImpl implements CaseQueryService {
     @Override
     public PublicCaseResponse getPublicCase(Long caseId) {
         return caseRepository.findByIdAndReviewStatus(caseId, ReviewStatus.APPROVED)
-                .map(c -> CaseMapper.toPublic(c, fileRepository.findPublicPhotoIds(c.getId())))
+                .map(c -> CaseMapper.toPublic(c, fileRepository.findPublicPhotoIds(c.getId()),
+                        viewRepository.countsFor(List.of(c.getId())).getOrDefault(c.getId(), 0L)))
                 .orElseThrow(() -> new NotFoundException(CASE_NOT_FOUND));
     }
 
@@ -138,7 +141,9 @@ public class CaseQueryServiceImpl implements CaseQueryService {
         List<Long> ids = approved.stream().map(CaseRecord::getId).toList();
         Map<Long, Long> thumbnails = ids.isEmpty() ? Map.of() : fileRepository.findThumbnails(ids).stream()
                 .collect(Collectors.toMap(row -> row.getCaseId(), row -> row.getPhotoId()));
-        return approved.stream().map(c -> CaseMapper.toPublicSummary(c, thumbnails.get(c.getId()))).toList();
+        Map<Long, Long> views = viewRepository.countsFor(ids);
+        return approved.stream().map(c -> CaseMapper.toPublicSummary(c, thumbnails.get(c.getId()),
+                views.getOrDefault(c.getId(), 0L))).toList();
     }
 
     @Override

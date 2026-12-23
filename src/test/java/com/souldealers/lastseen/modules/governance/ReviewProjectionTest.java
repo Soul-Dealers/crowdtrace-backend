@@ -41,7 +41,8 @@ class ReviewProjectionTest extends ReviewDecisionTestSupport {
         assertThat(mapper.readTree(raw).propertyNames()).containsExactlyInAnyOrder(
                 "id", "fullName", "age", "gender", "lastSeenDate", "region", "lastSeenLocation",
                 "physicalDescription", "clothing", "circumstances", "caseStatus", "closingStatement",
-                "publicContactNumber", "additionalContactNumbers", "approvedAt", "resolvedAt", "presentation", "photoIds");
+                "publicContactNumber", "additionalContactNumbers", "approvedAt", "resolvedAt", "presentation", "photoIds",
+                "viewCount");
         assertThat(raw).doesNotContain(NOTES, reporterEmail, moderatorEmail, "reviewStatus", "version");
         assertThat(caseQueries.searchPublicCases(PublicCaseSearchQuery.all(), null, 50).content())
                 .extracting(PublicCaseSummaryResponse::id).contains(c.getId());

@@ -423,7 +423,7 @@ class OpenApiContractTest {
         properties.fieldNames().forEachRemaining(names::add);
         org.assertj.core.api.Assertions.assertThat(names).containsExactlyInAnyOrder("id", "fullName", "age", "gender",
                 "region", "lastSeenDate", "caseStatus", "presentation", "approvedAt", "resolvedAt",
-                "thumbnailPhotoId");
+                "thumbnailPhotoId", "viewCount");
     }
 
     @Test

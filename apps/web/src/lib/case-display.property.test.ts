@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { daysSince, formatPhone, humanRegion, phoneDigits, timeAgo } from './case-display';
+import { daysSince, formatCount, formatPhone, humanRegion, phoneDigits, timeAgo } from './case-display';
 
 const digits = (n: number) => fc.array(fc.integer({ min: 0, max: 9 }), { minLength: n, maxLength: n }).map((d) => d.join(''));
 
@@ -22,6 +22,21 @@ describe('case display helpers', () => {
   it('phoneDigits keeps a Ghana number, local or +233 with any spacing, and drops extra digits', () => {
     fc.assert(fc.property(digits(9), digits(3), fc.constantFrom('0', '+233', '233', '+233 '), (rest, extra, prefix) => {
       expect(phoneDigits(`${prefix}${rest.slice(0, 2)} ${rest.slice(2)}${extra}`)).toBe(`0${rest}`);
+    }));
+  });
+
+  it('formatCount shortens views the way Twitter does', () => {
+    const shown: [number, string][] = [[0, '0'], [999, '999'], [1_000, '1K'], [1_250, '1.2K'], [12_345, '12.3K'],
+      [100_900, '100K'], [999_999, '999K'], [1_000_000, '1M'], [1_290_000, '1.2M']];
+    for (const [count, text] of shown) expect(formatCount(count)).toBe(text);
+  });
+
+  it('formatCount never overstates a count and stays short', () => {
+    fc.assert(fc.property(fc.nat(999_999_999), (count) => {
+      const text = formatCount(count);
+      const unit = text.endsWith('M') ? 1_000_000 : text.endsWith('K') ? 1_000 : 1;
+      expect(Math.round(parseFloat(text) * unit)).toBeLessThanOrEqual(count);
+      expect(text.length).toBeLessThanOrEqual(5);
     }));
   });
 

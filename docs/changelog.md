@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Case views: public case pages count how often they are opened (`POST /api/public/cases/{caseId}/views`, once per
+  browser per day, 300 an hour per address) and show it like Twitter does. `viewCount` is added to the public case and
+  its summaries. V40 adds `case_views`, which holds a total only, never who viewed. Not shown on deceased notices.
+
 - Fixed: two sign-ins by one account in the same second shared a token, so logging out of one ended the other.
 
 - CI is split into `Backend` (test, build, verify, deploy) and `Frontend` (lint, typecheck, test, build, deploy). Pushes

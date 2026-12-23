@@ -20,5 +20,6 @@ export function toHomeCase(summary: Schemas['PublicCaseSummaryResponse']): HomeC
     region: summary.region!,
     lastSeenDate: summary.lastSeenDate!,
     thumbnailPhotoId: summary.thumbnailPhotoId,
+    viewCount: summary.viewCount,
   };
 }

@@ -34,11 +34,12 @@ class PublicApiLeakTest extends CasePostgresTestSupport {
     private static final Set<String> ENVELOPE = Set.of("success", "message", "data", "errors");
     private static final Set<String> PAGE = Set.of("content", "size", "hasNext", "nextCursor");
     private static final Set<String> CASE_SUMMARY = Set.of("id", "fullName", "age", "gender", "region",
-            "lastSeenDate", "caseStatus", "presentation", "approvedAt", "resolvedAt", "thumbnailPhotoId");
+            "lastSeenDate", "caseStatus", "presentation", "approvedAt", "resolvedAt", "thumbnailPhotoId",
+            "viewCount");
     private static final Set<String> CASE_DETAIL = Set.of("id", "fullName", "age", "gender", "lastSeenDate",
             "region", "lastSeenLocation", "physicalDescription", "clothing", "circumstances", "caseStatus",
             "closingStatement", "publicContactNumber", "additionalContactNumbers", "approvedAt",
-            "resolvedAt", "presentation", "photoIds");
+            "resolvedAt", "presentation", "photoIds", "viewCount");
     private static final Set<String> COMMENT = Set.of("id", "parentCommentId", "author", "caseAuthor", "body",
             "createdAt", "replyCount", "deleted", "removed");
     private static final Set<String> AUTHOR = Set.of("displayName", "avatarSeed", "verified", "badgeType");
