@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { publicPhotoUrl } from './case-photo';
 import { initials } from './avatar-initials';
 import { Pill } from './pill';
+import { ViewCount } from './view-count';
 import { daysSince, formatShortDate, humanRegion } from '@/lib/case-display';
 import { cn } from '@/lib/utils';
 
@@ -15,6 +16,7 @@ export type HomeCase = {
   region: string;
   lastSeenDate: string;
   thumbnailPhotoId?: number | null;
+  viewCount?: number;
 };
 
 /** The photo, or the person's initials at photo size when there is none or it fails to load. */
@@ -55,7 +57,10 @@ export function HomeCaseCard({ item }: { item: HomeCase }) {
       <div className="text-sm text-text-secondary">
         {item.age} · {humanRegion(item.region)} · last seen {formatShortDate(item.lastSeenDate)}
       </div>
-      {item.age < 18 && <Pill tone="danger">Under 18</Pill>}
+      <div className="flex items-center gap-3">
+        <ViewCount count={item.viewCount} />
+        {item.age < 18 && <Pill tone="danger">Under 18</Pill>}
+      </div>
     </Link>
   );
 }

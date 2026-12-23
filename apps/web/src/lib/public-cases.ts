@@ -45,5 +45,6 @@ export function toTile(summary: Schemas['PublicCaseSummaryResponse']): CaseTileD
     lastSeenDate: summary.lastSeenDate!,
     caseStatus: summary.caseStatus!,
     thumbnailPhotoId: summary.thumbnailPhotoId,
+    viewCount: summary.viewCount,
   };
 }

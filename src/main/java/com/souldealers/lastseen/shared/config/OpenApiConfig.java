@@ -497,7 +497,9 @@ public class OpenApiConfig {
                 .addProperties("presentation", new StringSchema()._enum(List.of("STANDARD", "DECEASED_NOTICE")))
                 .addProperties("photoIds", new ArraySchema().items(new IntegerSchema().format("int64"))
                         .description("Public photo file IDs, oldest first. Fetch each from "
-                                + "/api/public/cases/{caseId}/photos/{fileId}."));
+                                + "/api/public/cases/{caseId}/photos/{fileId}."))
+                .addProperties("viewCount", new IntegerSchema().format("int64")
+                        .description("How often the case page was opened."));
     }
 
     private Schema reporterCaseResponseSchema() {
@@ -646,7 +648,9 @@ public class OpenApiConfig {
                 .addProperties("approvedAt", nullableString().format("date-time"))
                 .addProperties("resolvedAt", nullableString().format("date-time"))
                 .addProperties("thumbnailPhotoId", new JsonSchema().types(new LinkedHashSet<>(List.of("integer", "null")))
-                        .format("int64"));
+                        .format("int64"))
+                .addProperties("viewCount", new IntegerSchema().format("int64")
+                        .description("How often the case page was opened."));
     }
 
     private Schema adminCaseSummarySchema() {

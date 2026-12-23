@@ -42,6 +42,8 @@ rate-limit:
     ip-signup:         { limit: 30, window: 1h }
     ip-otp-send:       { limit: 20, window: 1h }
     ip-otp-attempt:    { limit: 60, window: 10m }
+    # Generous: mobile networks put many phones behind one address.
+    ip-case-view:      { limit: 300, window: 1h }
     identity-login:    { limit: 5,  window: 5m }
     identity-otp-send: { limit: 3,  window: 1h }
     identity-otp-attempt: { limit: 5, window: 10m }

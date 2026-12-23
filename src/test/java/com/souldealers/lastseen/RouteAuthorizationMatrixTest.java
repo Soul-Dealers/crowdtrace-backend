@@ -63,6 +63,7 @@ class RouteAuthorizationMatrixTest {
             entry("GET /api/public/cases", Access.PUBLIC),
             entry("GET /api/public/cases/{caseId}", Access.PUBLIC),
             entry("GET /api/public/cases/{caseId}/photos/{fileId}", Access.PUBLIC),
+            entry("POST /api/public/cases/{caseId}/views", Access.PUBLIC),
             entry("GET /api/public/cases/{caseId}/comments", Access.PUBLIC),
             entry("GET /api/public/cases/{caseId}/comments/count", Access.PUBLIC),
             // Any signed-in account: its own profile and session.

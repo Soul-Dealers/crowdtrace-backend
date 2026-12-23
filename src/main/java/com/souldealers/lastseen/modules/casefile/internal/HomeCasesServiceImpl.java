@@ -11,6 +11,7 @@ import com.souldealers.lastseen.modules.casefile.internal.model.CaseRecord;
 import com.souldealers.lastseen.modules.casefile.internal.repository.CaseFeatureRepository;
 import com.souldealers.lastseen.modules.casefile.internal.repository.CaseFileRepository;
 import com.souldealers.lastseen.modules.casefile.internal.repository.CaseRecordRepository;
+import com.souldealers.lastseen.modules.casefile.internal.repository.CaseViewRepository;
 import com.souldealers.lastseen.modules.casefile.internal.repository.CaseThumbnail;
 import com.souldealers.lastseen.modules.casefile.internal.repository.HomeCaseQueries;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +39,7 @@ public class HomeCasesServiceImpl implements HomeCasesService {
     private final CaseFeatureRepository features;
     private final CaseRecordRepository cases;
     private final CaseFileRepository files;
+    private final CaseViewRepository views;
     private final Clock clock;
 
     /** Read-write only for the day's first call, which stores the rotation. Default READ COMMITTED is required. */
@@ -98,7 +100,9 @@ public class HomeCasesServiceImpl implements HomeCasesService {
         List<CaseRecord> approved = cases.findByIdInAndReviewStatus(ids, ReviewStatus.APPROVED);
         Map<Long, Long> thumbnails = files.findThumbnails(ids).stream()
                 .collect(Collectors.toMap(CaseThumbnail::getCaseId, CaseThumbnail::getPhotoId));
-        return approved.stream().map(c -> CaseMapper.toPublicSummary(c, thumbnails.get(c.getId())))
+        Map<Long, Long> viewCounts = views.countsFor(ids);
+        return approved.stream().map(c -> CaseMapper.toPublicSummary(c, thumbnails.get(c.getId()),
+                        viewCounts.getOrDefault(c.getId(), 0L)))
                 .collect(Collectors.toMap(PublicCaseSummaryResponse::id, Function.identity()));
     }
 }

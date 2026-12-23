@@ -3,6 +3,7 @@ package com.souldealers.lastseen.modules.discovery;
 import com.souldealers.lastseen.modules.casefile.CaseFileAccessService;
 import com.souldealers.lastseen.modules.casefile.CaseQueryService;
 import com.souldealers.lastseen.modules.casefile.CaseStatus;
+import com.souldealers.lastseen.modules.casefile.CaseViewService;
 import com.souldealers.lastseen.modules.casefile.Gender;
 import com.souldealers.lastseen.modules.casefile.GhanaRegion;
 import com.souldealers.lastseen.modules.casefile.PublicCaseResponse;
@@ -10,6 +11,7 @@ import com.souldealers.lastseen.modules.casefile.PublicCaseSummaryResponse;
 import com.souldealers.lastseen.shared.ApiResponse;
 import com.souldealers.lastseen.shared.CursorResponse;
 import com.souldealers.lastseen.shared.ValidationException;
+import com.souldealers.lastseen.shared.ratelimit.RateLimit;
 import jakarta.servlet.http.HttpServletRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,8 +27,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
@@ -52,6 +56,7 @@ public class PublicCaseController {
 
     private final CaseQueryService caseQueryService;
     private final CaseFileAccessService fileAccess;
+    private final CaseViewService caseViews;
 
     @GetMapping
     @ApiResponses({
@@ -122,5 +127,19 @@ public class PublicCaseController {
     @Operation(summary = "Get public case", description = "Returns an approved case's public fields.")
     public ApiResponse<PublicCaseResponse> get(@PathVariable Long caseId) {
         return ApiResponse.success(caseQueryService.getPublicCase(caseId), "Public case retrieved successfully");
+    }
+
+    @PostMapping("/{caseId}/views")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @RateLimit("ip-case-view")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204", description = "Counted"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No approved "
+                    + "case with this id", content = @Content(mediaType = "application/problem+json",
+                    schema = @Schema(ref = PROBLEM)))})
+    @Operation(summary = "Count a case view", description = "Adds one to the case's public viewCount. Call it once "
+            + "when a visitor opens the case page. Only the total is kept, never who viewed.")
+    public void recordView(@PathVariable Long caseId) {
+        caseViews.recordView(caseId);
     }
 }

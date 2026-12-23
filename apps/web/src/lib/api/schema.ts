@@ -164,6 +164,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/public/cases/{caseId}/views': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Count a case view
+     * @description Adds one to the case's public viewCount. Call it once when a visitor opens the case page. Only the total is kept, never who viewed.
+     */
+    post: operations['recordView'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/public/home': {
     parameters: {
       query?: never;
@@ -2472,6 +2492,11 @@ export interface components {
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
       resolvedAt: string | null;
+      /**
+       * Format: int64
+       * @description How often the case page was opened.
+       */
+      viewCount: number;
     };
     PublicCaseSummaryResponse: {
       /** Format: int32 */
@@ -2517,6 +2542,11 @@ export interface components {
       resolvedAt: string | null;
       /** Format: int64 */
       thumbnailPhotoId: null | number;
+      /**
+       * Format: int64
+       * @description How often the case page was opened.
+       */
+      viewCount: number;
     };
     /** @description Home page cases */
     PublicHomeApiResponse: {
@@ -3531,6 +3561,64 @@ export interface operations {
       /** @description No approved case with this id */
       404: {
         headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  recordView: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        caseId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Counted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description No approved case with this id */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Too many requests from this client; retry after Retry-After seconds (code RATE_LIMIT_EXCEEDED). */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried. */
+          'Retry-After'?: number;
           [name: string]: unknown;
         };
         content: {

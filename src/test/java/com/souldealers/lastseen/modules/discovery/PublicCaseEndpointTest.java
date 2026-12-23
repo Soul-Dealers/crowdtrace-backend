@@ -30,6 +30,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -37,7 +38,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PublicCaseEndpointTest extends CasePostgresTestSupport {
     private static final String PATH = "/api/public/cases";
     private static final Set<String> PUBLIC_FIELDS = Set.of("id", "fullName", "age", "gender", "region",
-            "lastSeenDate", "caseStatus", "presentation", "approvedAt", "resolvedAt", "thumbnailPhotoId");
+            "lastSeenDate", "caseStatus", "presentation", "approvedAt", "resolvedAt", "thumbnailPhotoId",
+            "viewCount");
 
     @Autowired private jakarta.persistence.EntityManager em;
     @Autowired private MockMvc mvc;
@@ -107,7 +109,7 @@ class PublicCaseEndpointTest extends CasePostgresTestSupport {
         assertThat(fields).containsExactlyInAnyOrder("id", "fullName", "age", "gender", "lastSeenDate", "region",
                 "lastSeenLocation", "physicalDescription", "clothing", "circumstances", "caseStatus",
                 "closingStatement", "publicContactNumber", "additionalContactNumbers", "approvedAt",
-                "resolvedAt", "presentation", "photoIds");
+                "resolvedAt", "presentation", "photoIds", "viewCount");
     }
 
     /** The contract's public fields are exactly what is sent: none leaked, none documented but missing. */
@@ -131,6 +133,31 @@ class PublicCaseEndpointTest extends CasePostgresTestSupport {
         node.fieldNames().forEachRemaining(names::add);
         assertThat(names).isNotEmpty();
         return names;
+    }
+
+    @Test
+    void guestViewsAddUpInTheDetailAndTheList() throws Exception {
+        CaseRecord visible = createCase("Ama Owusu", ReviewStatus.APPROVED, CaseStatus.MISSING, 12);
+        mvc.perform(get(PATH + "/" + visible.getId())).andExpect(jsonPath("$.data.viewCount").value(0));
+
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(post(PATH + "/" + visible.getId() + "/views")).andExpect(status().isNoContent());
+        }
+        em.clear();
+
+        mvc.perform(get(PATH + "/" + visible.getId())).andExpect(jsonPath("$.data.viewCount").value(2));
+        mvc.perform(get(PATH)).andExpect(jsonPath("$.data.content[0].viewCount").value(2));
+    }
+
+    @Test
+    void viewsOfNonPublicAndUnknownCasesAreNotFoundAndNotCounted() throws Exception {
+        CaseRecord hidden = createCase("Private Person", ReviewStatus.SUBMITTED, null, 13);
+
+        mvc.perform(post(PATH + "/" + hidden.getId() + "/views")).andExpect(status().isNotFound());
+        mvc.perform(post(PATH + "/999999999/views")).andExpect(status().isNotFound());
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM case_views WHERE case_id = ?", Integer.class,
+                hidden.getId())).isZero();
     }
 
     @Test
