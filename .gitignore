@@ -41,7 +41,7 @@ build/
 
 ### Local database dumps ###
 *.sql.gz
-crowdtrace-backup-*.sql
+lastseen-backup-*.sql
 /graphify-out/
 
 ### Frontend (apps/web) ###

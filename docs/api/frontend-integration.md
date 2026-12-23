@@ -1,6 +1,6 @@
-# CrowdTrace API: frontend integration guide
+# LastSeen API: frontend integration guide
 
-CrowdTrace is a missing-persons registry for Ghana. Anyone can browse approved cases and their discussion. A
+LastSeen is a missing-persons registry for Ghana. Anyone can browse approved cases and their discussion. A
 registered user can submit a case, which a moderator reviews before it is published. Registered users can also
 comment, follow cases, get notifications and ask for a verified badge (police, NGO or subject-matter expert).
 Moderators review cases, correct outcomes, take cases down and moderate reported comments. Super Admins manage
@@ -10,10 +10,10 @@ This guide covers the rules that apply across the API. The reference lists every
 
 | What | Where |
 |---|---|
-| Interactive reference | https://soul-dealers.github.io/crowdtrace-backend/ |
-| This guide | https://soul-dealers.github.io/crowdtrace-backend/guide.html (Markdown: `frontend-integration.md`) |
-| OpenAPI 3.1 document | https://soul-dealers.github.io/crowdtrace-backend/openapi.json (in the repository: `docs/api/openapi.json`; a running backend serves it at `/v3/api-docs`) |
-| Summary for coding agents | https://soul-dealers.github.io/crowdtrace-backend/llms.txt |
+| Interactive reference | https://soul-dealers.github.io/lastseen/ |
+| This guide | https://soul-dealers.github.io/lastseen/guide.html (Markdown: `frontend-integration.md`) |
+| OpenAPI 3.1 document | https://soul-dealers.github.io/lastseen/openapi.json (in the repository: `docs/api/openapi.json`; a running backend serves it at `/v3/api-docs`) |
+| Summary for coding agents | https://soul-dealers.github.io/lastseen/llms.txt |
 
 `openapi.json` is generated from the code and checked against every response the backend's test suite sees, so
 it matches what the API sends.
@@ -63,7 +63,7 @@ Every error is `application/problem+json` (RFC 9457):
 
 ```json
 {
-  "type": "urn:crowdtrace:problem:validation-failed",
+  "type": "urn:lastseen:problem:validation-failed",
   "title": "Validation failed",
   "status": 400,
   "detail": "One or more fields are invalid",
@@ -183,7 +183,7 @@ The OpenAPI document is the contract, so generate types from it instead of writi
 pnpm api:types   # regenerates apps/web/src/lib/api/schema.ts from docs/api/openapi.json
 ```
 
-Other generators work too. `local-date-time` is a CrowdTrace format, so a generator treats it as a plain string.
+Other generators work too. `local-date-time` is a LastSeen format, so a generator treats it as a plain string.
 
 ## How the contract changes
 

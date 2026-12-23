@@ -1,4 +1,4 @@
-# CrowdTrace — Product Specification
+# LastSeen — Product Specification
 
 **Version:** 1.0 (MVP)  
 **Date:** August 20, 2026  
@@ -11,13 +11,13 @@
 
 ## 1. Product Overview
 
-CrowdTrace helps families publish credible missing-person cases and gives the public a structured way to contribute useful information. Every public case is reviewed by a moderator before publication. Each live case includes a discussion thread where registered users can share tips, observations, and updates.
+LastSeen helps families publish credible missing-person cases and gives the public a structured way to contribute useful information. Every public case is reviewed by a moderator before publication. Each live case includes a discussion thread where registered users can share tips, observations, and updates.
 
 The MVP is a responsive web platform. It is designed for Ghana first, with data, language, and deployment choices that can support expansion to other African countries later.
 
 ### 1.1 Problem
 
-Families need a straightforward and trustworthy way to publicize a disappearance. Members of the public may have useful information, but existing channels are fragmented across social media posts, private messages, and informal groups. CrowdTrace provides a durable case page, clear public contact information, moderation, and a focused discussion space.
+Families need a straightforward and trustworthy way to publicize a disappearance. Members of the public may have useful information, but existing channels are fragmented across social media posts, private messages, and informal groups. LastSeen provides a durable case page, clear public contact information, moderation, and a focused discussion space.
 
 ### 1.2 Product Principles
 
@@ -295,7 +295,7 @@ Moderation actions should record who acted, what changed, when it changed, and a
 
 ## 7. Data Retention & Legal Compliance
 
-CrowdTrace must be designed to support Ghana's Data Protection Act, 2012 (Act 843). Legal counsel and the Data Protection Commission should validate the final policy before launch.
+LastSeen must be designed to support Ghana's Data Protection Act, 2012 (Act 843). Legal counsel and the Data Protection Commission should validate the final policy before launch.
 
 ### 7.1 Retention Rules
 
@@ -310,7 +310,7 @@ CrowdTrace must be designed to support Ghana's Data Protection Act, 2012 (Act 84
 ### 7.2 Consent and Launch Compliance
 
 - Case submission requires explicit consent for collection of sensitive personal data.
-- The platform operator must register CrowdTrace as a data controller with Ghana's Data Protection Commission before launch.
+- The platform operator must register LastSeen as a data controller with Ghana's Data Protection Commission before launch.
 - Required public policies are: Terms of Service, Privacy Policy, and a content/retention policy.
 - A merchant-style liability model does not apply; however, the Terms of Service must explain the platform's role, takedown process, and limitations of user-submitted information.
 
@@ -529,7 +529,7 @@ The current repository is a Spring Boot 4.1.0 / Java 21 starter with the web MVC
 
 ### US-08 — Remove Expired Sensitive Data
 
-**As a** platform operator, **I want** sensitive data removed after the retention window, **so that** CrowdTrace follows its privacy obligations.
+**As a** platform operator, **I want** sensitive data removed after the retention window, **so that** LastSeen follows its privacy obligations.
 
 - **Priority:** Must-have for launch compliance
 - **Effort:** M — scheduled job, field-level deletion, storage cleanup, and audit log
@@ -637,4 +637,4 @@ The MVP is ready for release when:
 
 ---
 
-*This product specification is derived from `docs/crowdtrace-spec.md` and structured for the CrowdTrace backend handoff.*
+*This product specification is derived from `docs/lastseen-spec.md` and structured for the LastSeen backend handoff.*

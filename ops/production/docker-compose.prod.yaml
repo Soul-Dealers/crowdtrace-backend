@@ -5,7 +5,7 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: crowdtrace
+      POSTGRES_DB: lastseen
       POSTGRES_USER: ${SPRING_DATASOURCE_USERNAME:?SPRING_DATASOURCE_USERNAME must be set}
       POSTGRES_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?SPRING_DATASOURCE_PASSWORD must be set}
     volumes:
@@ -21,10 +21,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: crowdtrace-app:${APP_IMAGE_TAG:?APP_IMAGE_TAG must be set (compose.sh sets it)}
+    image: lastseen-app:${APP_IMAGE_TAG:?APP_IMAGE_TAG must be set (compose.sh sets it)}
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/crowdtrace
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/lastseen
       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:?SPRING_DATASOURCE_USERNAME must be set}
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?SPRING_DATASOURCE_PASSWORD must be set}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
@@ -32,11 +32,11 @@ services:
       RATE_LIMIT_HMAC_SECRET: ${RATE_LIMIT_HMAC_SECRET:?RATE_LIMIT_HMAC_SECRET must be set}
       RESEND_API_KEY: ${RESEND_API_KEY:?RESEND_API_KEY must be set}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:?RESEND_FROM_EMAIL must be set}
-      CROWDTRACE_WEB_BASE_URL: ${CROWDTRACE_WEB_BASE_URL:?CROWDTRACE_WEB_BASE_URL must be set}
+      LASTSEEN_WEB_BASE_URL: ${LASTSEEN_WEB_BASE_URL:?LASTSEEN_WEB_BASE_URL must be set}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?CORS_ALLOWED_ORIGINS must be set}
-      CROWDTRACE_RETENTION_MODE: ${CROWDTRACE_RETENTION_MODE:-DRY_RUN}
-      CROWDTRACE_STORAGE_S3_BUCKET: ${CROWDTRACE_STORAGE_S3_BUCKET:?CROWDTRACE_STORAGE_S3_BUCKET must be set}
-      CROWDTRACE_STORAGE_S3_REGION: ${CROWDTRACE_STORAGE_S3_REGION:?CROWDTRACE_STORAGE_S3_REGION must be set}
+      LASTSEEN_RETENTION_MODE: ${LASTSEEN_RETENTION_MODE:-DRY_RUN}
+      LASTSEEN_STORAGE_S3_BUCKET: ${LASTSEEN_STORAGE_S3_BUCKET:?LASTSEEN_STORAGE_S3_BUCKET must be set}
+      LASTSEEN_STORAGE_S3_REGION: ${LASTSEEN_STORAGE_S3_REGION:?LASTSEEN_STORAGE_S3_REGION must be set}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?AWS_ACCESS_KEY_ID must be set}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?AWS_SECRET_ACCESS_KEY must be set}
       # Client IPs for rate limiting: trust X-Forwarded-For from Caddy's fixed address only. Caddy replaces any
@@ -71,7 +71,7 @@ services:
       context: ./ops/production/backup
     environment:
       PGHOST: postgres
-      PGDATABASE: crowdtrace
+      PGDATABASE: lastseen
       PGUSER: ${SPRING_DATASOURCE_USERNAME:?SPRING_DATASOURCE_USERNAME must be set}
       PGPASSWORD: ${SPRING_DATASOURCE_PASSWORD:?SPRING_DATASOURCE_PASSWORD must be set}
       BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:?BACKUP_S3_BUCKET must be set}

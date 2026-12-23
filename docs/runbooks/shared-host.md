@@ -6,6 +6,20 @@ here. The Docker setup in `launch.md` still applies to a server of its own.
 
 `ssh vhi` must work. Run everything from the repo root on your laptop.
 
+The app was called CrowdTrace. The service, database, folders and backup files on the server keep `crowdtrace` in their
+names; renaming them would mean downtime for nothing anyone sees.
+
+## Once, before the first deploy after the rename
+
+Settings that started with `CROWDTRACE_` now start with `LASTSEEN_`. This adds the new names and keeps the old ones, so
+`deploy.sh` can still put the old version back:
+
+```
+ssh -t vhi "sudo sed -i.before-rename 'p; s/^CROWDTRACE_/LASTSEEN_/; t; d' /etc/crowdtrace/app.env"
+```
+
+Without it the new version refuses to start and `deploy.sh` puts the old one back.
+
 ## First setup
 
 1. Check the server. This changes nothing:
@@ -43,7 +57,7 @@ here. The Docker setup in `launch.md` still applies to a server of its own.
 - **Change a setting or key:** edit `/etc/crowdtrace/app.env` with sudo, then `sudo systemctl restart crowdtrace`.
   Backup settings are in `/etc/crowdtrace/backup.env` and need no restart. Values are described in `environment.md`.
 - **Missed backups:** nothing alerts until `BACKUP_HEALTHCHECK_URL` in `backup.env` holds a Healthchecks.io ping URL.
-- **Stop CrowdTrace only:** `sudo systemctl disable --now crowdtrace`
+- **Stop LastSeen only:** `sudo systemctl disable --now crowdtrace`
 
 ## Restore a backup
 

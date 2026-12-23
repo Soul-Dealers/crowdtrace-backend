@@ -5,7 +5,7 @@
 
 ## Context
 
-CrowdTrace is a single Spring Boot application whose planned capabilities have clear business
+LastSeen is a single Spring Boot application whose planned capabilities have clear business
 boundaries: identity, case intake, governance, public discovery, community activity, notifications,
 privacy, and operations. The product is still evolving, and important workflows such as case approval,
 status changes, audit recording, and retention cleanup require strong transactional consistency.
@@ -15,7 +15,7 @@ systems complexity before there is evidence that independent scaling or deployme
 
 ## Decision
 
-CrowdTrace will use a modular monolith: one Maven project, one deployable Spring Boot application,
+LastSeen will use a modular monolith: one Maven project, one deployable Spring Boot application,
 and initially one PostgreSQL database, with explicit Spring Modulith business modules inside the
 application package.
 
@@ -55,6 +55,6 @@ and other side effects that must not run before the originating transaction succ
 
 ## Verification
 
-`CrowdtraceModulesTest` verifies that the planned modules are discovered and that Spring Modulith's
+`LastSeenModulesTest` verifies that the planned modules are discovered and that Spring Modulith's
 dependency verification passes. New cross-module dependencies must be reflected in that test and
 reviewed as an architecture change.

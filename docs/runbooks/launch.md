@@ -8,7 +8,7 @@ and Prometheus + Grafana. Only Caddy is reachable from the internet. Allow about
 1. **DNS:** an A record for the API hostname (`API_DOMAIN`) pointing at the server's IPv4 address. Caddy cannot
    get a certificate until it resolves.
 2. **AWS S3:** two buckets in one region, both with all public access blocked:
-   - the case-files bucket (`CROWDTRACE_STORAGE_S3_BUCKET`);
+   - the case-files bucket (`LASTSEEN_STORAGE_S3_BUCKET`);
    - the backups bucket (`BACKUP_S3_BUCKET`), with a lifecycle rule "expire current versions after 14 days".
    Create the two IAM users with the policies in `environment.md`, and an access key for each.
 3. **Resend:** verify the sending domain; create an API key with sending access.
@@ -42,7 +42,7 @@ The first build takes several minutes. Then check:
 1. `curl -s https://<API_DOMAIN>/api/public/cases?size=1` returns JSON with `"success":true`.
 2. `curl -s -o /dev/null -w '%{http_code}' https://<API_DOMAIN>/actuator/health` returns `404`.
 3. Grafana: `ssh -L 3001:127.0.0.1:3001 <server>`, open http://localhost:3001, sign in as `admin`. The
-   "CrowdTrace overview" dashboard shows the app up, `db` and `s3` up. Under Alerting, only Watchdog fires.
+   "LastSeen overview" dashboard shows the app up, `db` and `s3` up. Under Alerting, only Watchdog fires.
 4. Healthchecks.io shows `heartbeat` up within 10 minutes; UptimeRobot shows the monitor up.
 
 ## 4. First Super Admin
@@ -58,7 +58,7 @@ The first build takes several minutes. Then check:
 1. **Email:** sign up a test account; the code arrives from `RESEND_FROM_EMAIL`.
 2. **Case files:** submit a test case with a photo; open it from the review screen (the photo loads from S3).
    Then reject it.
-3. **CORS:** the web app at `CROWDTRACE_WEB_BASE_URL` loads cases without browser console errors.
+3. **CORS:** the web app at `LASTSEEN_WEB_BASE_URL` loads cases without browser console errors.
 4. **Alert email:** in Grafana, Alerting → Contact points → `email` → Test. The message arrives.
 5. **Backup:** `ops/production/compose.sh exec backup backup.sh launch` prints an object key; it is listed in
    the backups bucket.

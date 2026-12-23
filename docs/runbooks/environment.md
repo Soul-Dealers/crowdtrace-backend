@@ -17,11 +17,11 @@ Generate secrets with `openssl rand -base64 48`. Never reuse one secret for two 
 | `RATE_LIMIT_HMAC_SECRET` | yes | app | Keys rate-limit buckets (base64, ≥ 32 bytes). Changing it resets the limits. |
 | `RESEND_API_KEY` | yes | app, grafana | Resend API key. The app sends user email with it; Grafana uses it as the SMTP password for alerts. |
 | `RESEND_FROM_EMAIL` | yes | app | Sender for user email, on a domain verified in Resend. |
-| `CROWDTRACE_WEB_BASE_URL` | yes | app | Web app URL; links in emails point here. |
+| `LASTSEEN_WEB_BASE_URL` | yes | app | Web app URL; links in emails point here. |
 | `CORS_ALLOWED_ORIGINS` | yes | app | Web origins allowed to call the API, comma-separated; `*` wildcards allowed. |
-| `CROWDTRACE_RETENTION_MODE` | no | app | `DRY_RUN` (default), `DELETE` or `OFF`. See `retention-recovery.md` before setting `DELETE`. |
-| `CROWDTRACE_STORAGE_S3_BUCKET` | yes | app | AWS S3 bucket for case files. Block all public access. |
-| `CROWDTRACE_STORAGE_S3_REGION` | yes | app | That bucket's region. |
+| `LASTSEEN_RETENTION_MODE` | no | app | `DRY_RUN` (default), `DELETE` or `OFF`. See `retention-recovery.md` before setting `DELETE`. |
+| `LASTSEEN_STORAGE_S3_BUCKET` | yes | app | AWS S3 bucket for case files. Block all public access. |
+| `LASTSEEN_STORAGE_S3_REGION` | yes | app | That bucket's region. |
 | `AWS_ACCESS_KEY_ID` | yes | app | IAM user for case files: `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on the bucket's objects and `s3:ListBucket` on the bucket. Nothing else. |
 | `AWS_SECRET_ACCESS_KEY` | yes | app | Its secret. |
 | `BACKUP_S3_BUCKET` | yes | backup | A separate bucket for database dumps, with a 14-day expiry rule (`launch.md`). |

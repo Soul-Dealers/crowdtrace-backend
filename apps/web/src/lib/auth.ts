@@ -11,7 +11,7 @@ export interface Session {
   role: Role;
 }
 
-const KEY = 'crowdtrace.session';
+const KEY = 'lastseen.session';
 const listeners = new Set<() => void>();
 let cachedRaw: string | null = null;
 let cached: Session | null = null;

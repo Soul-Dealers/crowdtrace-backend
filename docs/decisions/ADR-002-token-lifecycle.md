@@ -12,12 +12,12 @@ in code during CT-007 but never written down, and two artefacts ended up asserti
 - `docs/tasks/phase_1_identity.md` still claimed "There is no refresh-token or logout endpoint in
   CT-007," which stopped being true once `POST /api/v1/auth/logout` shipped.
 - `OpenApiConfig` published `/api/auth/register`, `/api/auth/login`, and `/api/auth/refresh` as
-  `x-crowdtrace-status: planned` placeholders, advertising a refresh endpoint that was never going
+  `x-lastseen-status: planned` placeholders, advertising a refresh endpoint that was never going
   to be built and unversioned paths that the implementation did not use.
 
 A refresh token is the conventional alternative. It would let access tokens live for minutes rather
 than 15 of them, at the cost of a second credential to store, rotate, detect reuse on, and revoke —
-a stateful store CrowdTrace does not otherwise need. CrowdTrace is a web client talking to one
+a stateful store LastSeen does not otherwise need. LastSeen is a web client talking to one
 deployable; it has no offline or long-lived background sessions that a refresh token would serve.
 
 ## Decision

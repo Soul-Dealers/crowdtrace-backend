@@ -2,7 +2,7 @@
 
 ## Goal
 
-Provide public email-OTP verification for new CrowdTrace accounts.
+Provide public email-OTP verification for new LastSeen accounts.
 
 ## Contract
 

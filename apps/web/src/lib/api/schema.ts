@@ -941,7 +941,7 @@ export interface paths {
     };
     /**
      * Preview what the next retention run would clean
-     * @description Cases whose sensitive data is due for deletion now, with the reason, the date the window started, whether sensitive details exist and how many live report files they have. A snapshot: a later run uses later cutoffs and skips cases reopened or restored in between. mode is the configured crowdtrace.retention.mode.
+     * @description Cases whose sensitive data is due for deletion now, with the reason, the date the window started, whether sensitive details exist and how many live report files they have. A snapshot: a later run uses later cutoffs and skips cases reopened or restored in between. mode is the configured lastseen.retention.mode.
      */
     get: operations['preview'];
     put?: never;
@@ -1684,7 +1684,7 @@ export interface components {
       userId: number;
       verificationType: string;
     };
-    /** @description Standard successful CrowdTrace response envelope. */
+    /** @description Standard successful LastSeen response envelope. */
     ApiResponse: {
       data?: components['schemas']['PagedResponse'];
       errors?: Record<string, never> | null;
@@ -2076,7 +2076,7 @@ export interface components {
       accepted: true;
       /** @enum {string} */
       source: 'WEB' | 'MOBILE' | 'API';
-      /** @description Must match crowdtrace.consent.sensitive-data-version; an outdated version returns 400. */
+      /** @description Must match lastseen.consent.sensitive-data-version; an outdated version returns 400. */
       version: string;
     };
     ContentReportView: {
@@ -2357,7 +2357,7 @@ export interface components {
       title: string;
       /**
        * Format: uri
-       * @description urn:crowdtrace:problem:<code in kebab case>
+       * @description urn:lastseen:problem:<code in kebab case>
        */
       type: string;
     };

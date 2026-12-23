@@ -10,7 +10,7 @@ spring:
       # Return the committed intake connection before AFTER_COMMIT starts REQUIRES_NEW detection.
       hibernate.connection.handling_mode: DELAYED_ACQUISITION_AND_RELEASE_AFTER_TRANSACTION
   application:
-    name: crowdtrace-backend
+    name: lastseen
   profiles:
     active: dev
   # Event publications back notification retries (CT-029). Completed rows are deleted; failed ones stay for the
@@ -49,24 +49,24 @@ rate-limit:
     user-comment-report: { limit: 10, window: 1h }
     user-sighting: { limit: 10, window: 1h }
 
-crowdtrace:
+lastseen:
   monitoring:
     # Prometheus scrapes /actuator/prometheus with Basic prometheus:<token>; unset, the endpoint does not exist (CT-038).
     scrape-token: ${MONITORING_SCRAPE_TOKEN:}
   web:
-    base-url: ${CROWDTRACE_WEB_BASE_URL:http://localhost:3000}
+    base-url: ${LASTSEEN_WEB_BASE_URL:http://localhost:3000}
   duplicates:
     date-window-days: 7
     name-threshold-permille: 900
   consent:
-    sensitive-data-version: ${CROWDTRACE_CONSENT_SENSITIVE_DATA_VERSION:v1}
+    sensitive-data-version: ${LASTSEEN_CONSENT_SENSITIVE_DATA_VERSION:v1}
   case-files:
     max-size-bytes: 10485760
     max-photos-per-case: 5
   # Retention cleanup (CT-033). OFF | DRY_RUN | DELETE. DRY_RUN reports what is due and deletes nothing; set
   # DELETE only after a Super Admin has checked GET /api/v1/admin/retention/preview.
   retention:
-    mode: ${CROWDTRACE_RETENTION_MODE:DRY_RUN}
+    mode: ${LASTSEEN_RETENTION_MODE:DRY_RUN}
     cron: "0 30 3 * * *"
 
 management:
