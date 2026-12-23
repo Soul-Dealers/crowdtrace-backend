@@ -1,6 +1,6 @@
-# CrowdTrace API
+# LastSeen API
 
-> REST API of CrowdTrace, a missing-persons registry for Ghana. Guests browse approved cases and their comments;
+> REST API of LastSeen, a missing-persons registry for Ghana. Guests browse approved cases and their comments;
 > registered users submit cases for review, comment, follow cases and get notifications; moderators review cases
 > and moderate comments; Super Admins manage accounts, verification and the audit log. JSON over HTTPS with a
 > bearer JWT (no refresh token). Success bodies are `{ success, message, data, errors }`; errors are RFC 9457
@@ -12,12 +12,12 @@ generated from the code and checked against real responses; generate types from 
 
 ## Docs
 
-- [Frontend integration guide](https://soul-dealers.github.io/crowdtrace-backend/frontend-integration.md): auth, roles, envelope, error codes, cursor and page lists, case versions, uploads, public vs private fields, data formats, change policy
-- [OpenAPI 3.1 document](https://soul-dealers.github.io/crowdtrace-backend/openapi.json): every endpoint, parameter, schema, role and error response
-- [Interactive reference](https://soul-dealers.github.io/crowdtrace-backend/): the same document, browsable
-- [Product specification](https://soul-dealers.github.io/crowdtrace-backend/product-spec.md): users, roles, case lifecycle, screens' requirements, privacy rules, user stories. Where it and the OpenAPI document differ, the OpenAPI document describes what is built
+- [Frontend integration guide](https://soul-dealers.github.io/lastseen/frontend-integration.md): auth, roles, envelope, error codes, cursor and page lists, case versions, uploads, public vs private fields, data formats, change policy
+- [OpenAPI 3.1 document](https://soul-dealers.github.io/lastseen/openapi.json): every endpoint, parameter, schema, role and error response
+- [Interactive reference](https://soul-dealers.github.io/lastseen/): the same document, browsable
+- [Product specification](https://soul-dealers.github.io/lastseen/product-spec.md): users, roles, case lifecycle, screens' requirements, privacy rules, user stories. Where it and the OpenAPI document differ, the OpenAPI document describes what is built
 
 ## Optional
 
-- [Token lifecycle decision (ADR-002)](https://github.com/Soul-Dealers/crowdtrace-backend/blob/dev/docs/decisions/ADR-002-token-lifecycle.md): why there is no refresh token
-- [Reference web client](https://github.com/Soul-Dealers/crowdtrace-backend/tree/dev/apps/web/src/lib/api): openapi-typescript types plus openapi-fetch
+- [Token lifecycle decision (ADR-002)](https://github.com/Soul-Dealers/lastseen/blob/dev/docs/decisions/ADR-002-token-lifecycle.md): why there is no refresh token
+- [Reference web client](https://github.com/Soul-Dealers/lastseen/tree/dev/apps/web/src/lib/api): openapi-typescript types plus openapi-fetch

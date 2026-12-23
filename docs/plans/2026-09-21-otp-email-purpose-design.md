@@ -10,8 +10,8 @@ The notification service will receive the recipient's real display name and the 
 
 | OTP purpose | Subject | Heading | Main instruction |
 | --- | --- | --- | --- |
-| `CREATE` | Verify your CrowdTrace account | Verify your email | Use the code to verify the account. |
-| `RESET` | Reset your CrowdTrace password | Reset your password | Use the code to reset the password. |
+| `CREATE` | Verify your LastSeen account | Verify your email | Use the code to verify the account. |
+| `RESET` | Reset your LastSeen password | Reset your password | Use the code to reset the password. |
 
 Both templates will render `userName` and `otpCode`. AuthService will obtain the display name from the existing or newly created user rather than passing a UI label such as `Create Account` or `Reset Password` as a name.
 

@@ -1,12 +1,12 @@
-# CrowdTrace - Implementation Blueprint
+# LastSeen - Implementation Blueprint
 
-> Step-by-step development guide for the CrowdTrace missing-persons registry and community investigation platform.
+> Step-by-step development guide for the LastSeen missing-persons registry and community investigation platform.
 
 ---
 
 ## Overview
 
-This blueprint divides the CrowdTrace MVP into **8 iterative chunks**, each building on the previous one. Every chunk contains actionable steps sized for incremental implementation and verification.
+This blueprint divides the LastSeen MVP into **8 iterative chunks**, each building on the previous one. Every chunk contains actionable steps sized for incremental implementation and verification.
 
 The current repository is a minimal Spring Boot 4.1.0 / Java 21 application. The domain model, persistence, authentication, APIs, file storage, notifications, moderation, and retention workflows described below are to be implemented.
 
@@ -102,14 +102,14 @@ Tasks:
 │   ├── Transactional email client
 │   └── OpenAPI documentation
 ├── Establish direct Spring Modulith business modules
-│   ├── com.souldealers.crowdtracebackend.identity
-│   ├── com.souldealers.crowdtracebackend.casefile
-│   ├── com.souldealers.crowdtracebackend.governance
-│   ├── com.souldealers.crowdtracebackend.discovery
-│   ├── com.souldealers.crowdtracebackend.community
-│   ├── com.souldealers.crowdtracebackend.notification
-│   ├── com.souldealers.crowdtracebackend.privacy
-│   └── com.souldealers.crowdtracebackend.operations
+│   ├── com.souldealers.lastseen.identity
+│   ├── com.souldealers.lastseen.casefile
+│   ├── com.souldealers.lastseen.governance
+│   ├── com.souldealers.lastseen.discovery
+│   ├── com.souldealers.lastseen.community
+│   ├── com.souldealers.lastseen.notification
+│   ├── com.souldealers.lastseen.privacy
+│   └── com.souldealers.lastseen.operations
 └── Verify the application starts successfully
 ```
 
@@ -863,4 +863,4 @@ Scenarios:
 
 ---
 
-*Blueprint generated from the CrowdTrace Product Specification.*
+*Blueprint generated from the LastSeen Product Specification.*

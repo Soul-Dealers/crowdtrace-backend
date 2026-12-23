@@ -1,6 +1,6 @@
-# CrowdTrace Backend
+# LastSeen Backend
 
-CrowdTrace is a Spring Boot backend for a missing-persons registry. The current runtime provides
+LastSeen is a Spring Boot backend for a missing-persons registry. The current runtime provides
 health probes and a protected user listing; future authentication, public-case, and administration
 workflows are not implemented yet.
 

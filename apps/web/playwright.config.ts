@@ -19,7 +19,7 @@ export default defineConfig({
     {
       command:
         './mvnw -q -B spring-boot:test-run' +
-        ' -Dspring-boot.run.main-class=com.souldealers.crowdtracebackend.TestCrowdtraceBackendApplication' +
+        ' -Dspring-boot.run.main-class=com.souldealers.lastseen.TestLastSeenApplication' +
         ` -Dspring-boot.run.arguments="--server.port=${API_PORT} --cors.allowed-origins=http://localhost:${WEB_PORT}"`,
       cwd: '../..',
       url: `http://localhost:${API_PORT}/api/public/cases`,

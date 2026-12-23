@@ -1,6 +1,6 @@
-# CrowdTrace - Product Classification
+# LastSeen - Product Classification
 
-> A structured classification of CrowdTrace as a civic-safety, community contribution, and moderated public-information platform.
+> A structured classification of LastSeen as a civic-safety, community contribution, and moderated public-information platform.
 
 ---
 
@@ -24,7 +24,7 @@
 
 ### Executive Classification
 
-CrowdTrace is not simply a public directory and not an unrestricted social network. It is a **moderated civic-safety platform** with a public discovery layer, a private case-management layer, and a controlled community-contribution layer.
+LastSeen is not simply a public directory and not an unrestricted social network. It is a **moderated civic-safety platform** with a public discovery layer, a private case-management layer, and a controlled community-contribution layer.
 
 The product's defining characteristic is the boundary between information that helps the public identify or locate a missing person and information that must remain available only to authorized administrators for verification and safeguarding.
 
@@ -36,11 +36,11 @@ The product's defining characteristic is the boundary between information that h
 
 **Civic technology / public-interest safety platform**
 
-CrowdTrace supports a public-interest outcome: helping communities share reliable information about missing persons while reducing the risks created by unmoderated disclosure of sensitive data.
+LastSeen supports a public-interest outcome: helping communities share reliable information about missing persons while reducing the risks created by unmoderated disclosure of sensitive data.
 
 ### 2.2 Secondary Categories
 
-| Category | Why CrowdTrace belongs here |
+| Category | Why LastSeen belongs here |
 |---|---|
 | Missing-persons registry | The platform stores and publishes structured cases with lifecycle statuses |
 | Community investigation | Registered users contribute observations, tips, and updates in case threads |
@@ -51,7 +51,7 @@ CrowdTrace supports a public-interest outcome: helping communities share reliabl
 
 ### 2.3 Explicit Non-Categories
 
-CrowdTrace is not classified as:
+LastSeen is not classified as:
 
 - A law-enforcement records system.
 - A private investigator marketplace.
@@ -218,7 +218,7 @@ No frontend visibility rule may replace backend authorization or response projec
 
 ### 9.1 Trust Model
 
-CrowdTrace uses a **moderated-accountable** trust model:
+LastSeen uses a **moderated-accountable** trust model:
 
 - Public browsing is open.
 - Case submission and commenting require an account.
@@ -291,7 +291,7 @@ CrowdTrace uses a **moderated-accountable** trust model:
 
 ### Operating Risk
 
-CrowdTrace's reliability depends on human operations as much as software. A technically correct system can still fail if moderation queues are unattended, privacy requests are not handled, or public status updates are inaccurate. Moderator staffing and runbooks are therefore launch dependencies, not optional administrative extras.
+LastSeen's reliability depends on human operations as much as software. A technically correct system can still fail if moderation queues are unattended, privacy requests are not handled, or public status updates are inaccurate. Moderator staffing and runbooks are therefore launch dependencies, not optional administrative extras.
 
 ---
 
@@ -380,7 +380,7 @@ The controlled-pilot stage should validate moderation volume, case quality, priv
 | Moderation | Not yet implemented |
 | Retention jobs | Not yet implemented |
 | Tests | Starter context-load test only |
-| Product source | `docs/crowdtrace-spec.md` and `docs/product-spec.md` |
+| Product source | `docs/lastseen-spec.md` and `docs/product-spec.md` |
 
 This classification distinguishes product requirements from implementation status. The presence of a requirement in this document does not imply that the current codebase already supports it.
 
@@ -388,12 +388,12 @@ This classification distinguishes product requirements from implementation statu
 
 ## 15. Classification Decisions and Assumptions
 
-1. CrowdTrace is classified as a civic-safety platform, not a law-enforcement system.
+1. LastSeen is classified as a civic-safety platform, not a law-enforcement system.
 2. Verified status is a public trust signal and does not grant elevated permissions.
 3. The public registry is open to guests, while contributions and submissions require accounts.
 4. Public case data and sensitive case data are separate product surfaces and API representations.
 5. Human review remains the final authority for case publication in MVP.
-6. No payment or revenue model is assumed because none is defined in the CrowdTrace specification.
+6. No payment or revenue model is assumed because none is defined in the LastSeen specification.
 7. The backend is the source of truth for authorization, lifecycle transitions, data visibility, and retention deletion.
 8. Legal interpretations must be validated by qualified counsel and the Ghana Data Protection Commission before launch.
 
@@ -411,4 +411,4 @@ This classification distinguishes product requirements from implementation statu
 
 ---
 
-*Classification derived from the CrowdTrace Product Specification and Implementation Blueprint.*
+*Classification derived from the LastSeen Product Specification and Implementation Blueprint.*

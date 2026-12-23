@@ -5,7 +5,7 @@ after the defined retention window.
 
 **Five Questions:**
 
-- **Q1:** Authorized reviewers can use evidence while CrowdTrace minimizes retained sensitive data.
+- **Q1:** Authorized reviewers can use evidence while LastSeen minimizes retained sensitive data.
 - **Q2:** Private reports cannot be public; storage keys are generated; cleanup never removes public history or runs twice destructively.
 - **Q3:** File storage, privacy policy enforcement, and retention services own these rules.
 - **Q4:** Storage access, field redaction, deletion plan, dry-run, retry, and audit tests prove them.

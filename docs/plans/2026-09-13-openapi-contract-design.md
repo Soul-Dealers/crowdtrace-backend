@@ -1,7 +1,7 @@
 # CT-005 Initial OpenAPI Contract Design
 
 **Date:** 2026-09-13  
-**Issue:** [CT-005 — Define the initial OpenAPI contract and repository workflow](https://github.com/Soul-Dealers/crowdtrace-backend/issues/5)
+**Issue:** [CT-005 — Define the initial OpenAPI contract and repository workflow](https://github.com/Soul-Dealers/lastseen/issues/5)
 
 ## Goal
 
@@ -11,7 +11,7 @@ future routes callable before their domain behavior exists.
 
 ## Context
 
-CrowdTrace already depends on Springdoc and exposes a paged `GET /users` endpoint plus liveness and
+LastSeen already depends on Springdoc and exposes a paged `GET /users` endpoint plus liveness and
 readiness actuator endpoints. The shared `ApiResponse`, `PagedResponse`, and `GlobalExceptionHandler`
 types establish the response conventions that the contract should describe. Security currently uses
 Spring Security's HTTP Basic placeholder configuration, so the OpenAPI document must not advertise
@@ -27,14 +27,14 @@ implemented operations.
 
 Create `shared.config.OpenApiConfig` with:
 
-- CrowdTrace title, description, version, and local server metadata.
+- LastSeen title, description, version, and local server metadata.
 - Tags for Operations, Identity, Authentication, Public Cases, and Administration.
 - An HTTP Basic security scheme named `basicAuth`, matching the current security filter chain.
 - Reusable `ProblemDetail`, `ApiResponse`, `PagedResponse`, and health response schemas.
 - Explicit actuator health operations because management endpoints are not guaranteed to be included
   by Springdoc's controller scan.
 - Declarative future paths for authentication, public cases, and administration. Each operation will
-  carry an `x-crowdtrace-status: planned` extension and state that it is a contract placeholder only;
+  carry an `x-lastseen-status: planned` extension and state that it is a contract placeholder only;
   no controller or runtime behavior will be added for these paths.
 
 ### Implemented controller documentation
@@ -82,5 +82,5 @@ green.
   behavior.
 - Adding placeholder controllers would create misleading runtime endpoints and cross the current
   product-scope boundary.
-- Advertising JWT because another project uses it would misrepresent CrowdTrace's current HTTP Basic
+- Advertising JWT because another project uses it would misrepresent LastSeen's current HTTP Basic
   placeholder security.

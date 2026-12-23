@@ -5,7 +5,7 @@ An alert arrives by email from Grafana (`GRAFANA_ALERT_FROM`), Healthchecks.io o
 ## First five minutes
 
 1. Is the API up from outside? `curl -s -o /dev/null -w '%{http_code}\n' https://<API_DOMAIN>/api/public/cases?size=1`
-2. Open Grafana (`ssh -L 3001:127.0.0.1:3001 <server>`, http://localhost:3001) → "CrowdTrace overview".
+2. Open Grafana (`ssh -L 3001:127.0.0.1:3001 <server>`, http://localhost:3001) → "LastSeen overview".
    The Dependencies panel says which part failed: `db` or `s3` at 0 means a dependency; failed sends in
    "Email sends" mean Resend; App scrape up, dependencies up and "5xx share" rising means the app itself.
 3. `ops/production/compose.sh ps` and `ops/production/compose.sh logs --since 30m app | grep -E 'ERROR|WARN'`.

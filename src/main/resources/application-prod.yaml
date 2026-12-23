@@ -1,6 +1,6 @@
 spring:
   application:
-    name: crowdtrace-backend
+    name: lastseen
 
   datasource:
     url: ${SPRING_DATASOURCE_URL}
@@ -30,7 +30,7 @@ spring:
 
 cors:
   # Comma-separated origins; * wildcards allowed. Override with CORS_ALLOWED_ORIGINS and restart.
-  allowed-origins: ${CORS_ALLOWED_ORIGINS:https://ovrhr.akato.dev}
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:https://lastseen.uk}
 
 server:
   port: 8080
@@ -40,10 +40,14 @@ resend:
   api-key: ${RESEND_API_KEY}
   from-email: ${RESEND_FROM_EMAIL}
 
-crowdtrace:
+lastseen:
   web:
-    # Links in emails point here. Override with CROWDTRACE_WEB_BASE_URL.
-    base-url: ${CROWDTRACE_WEB_BASE_URL:https://ovrhr.akato.dev}
+    # Links in emails point here. Override with LASTSEEN_WEB_BASE_URL.
+    base-url: ${LASTSEEN_WEB_BASE_URL:https://lastseen.uk}
+  storage:
+    s3:
+      # No default: without a bucket the app would keep case files in memory and lose them, so it must not start.
+      bucket: ${LASTSEEN_STORAGE_S3_BUCKET}
 
 # JWT signing key, base64 of at least 32 random bytes (openssl rand -base64 48).
 secret-key: ${JWT_SECRET}

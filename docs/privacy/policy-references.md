@@ -5,14 +5,14 @@ which test proves it. It is input for review, not a legal conclusion. Final word
 Data Protection Act, 2012 (Act 843) are for counsel and the Data Protection Commission
 ([product spec §7](../product-spec.md#7-data-retention--legal-compliance), §7.2, and open question 6 in §14).
 
-Paths are relative to `src/main/java/com/souldealers/crowdtracebackend/` (code) and
-`src/test/java/com/souldealers/crowdtracebackend/` (tests).
+Paths are relative to `src/main/java/com/souldealers/lastseen/` (code) and
+`src/test/java/com/souldealers/lastseen/` (tests).
 
 ## Rules
 
 | Rule | Enforced in | Proven by | Open question for counsel |
 |---|---|---|---|
-| **Consent before sensitive intake.** A case is created only with `accepted=true` and the current consent version; a consent row (version, source, time) is stored with the case. | `modules/casefile/CaseSubmissionRequest.java` (`ConsentInput`); `modules/casefile/internal/CaseSubmissionServiceImpl.java:43` (version check), `:60` (consent row). Version: `crowdtrace.consent.sensitive-data-version` in `application.yaml:52`, default `v1`. | `CaseSubmissionEndpointTest` (refused and outdated consent write no case), `CaseSubmissionServiceTest`, `CaseSubmissionRequestValidationTest` | Version `v1` is not yet tied to approved notice text. Which wording does `v1` mean, and what must the consent record hold (spec open question 6)? |
+| **Consent before sensitive intake.** A case is created only with `accepted=true` and the current consent version; a consent row (version, source, time) is stored with the case. | `modules/casefile/CaseSubmissionRequest.java` (`ConsentInput`); `modules/casefile/internal/CaseSubmissionServiceImpl.java:43` (version check), `:60` (consent row). Version: `lastseen.consent.sensitive-data-version` in `application.yaml:52`, default `v1`. | `CaseSubmissionEndpointTest` (refused and outdated consent write no case), `CaseSubmissionServiceTest`, `CaseSubmissionRequestValidationTest` | Version `v1` is not yet tied to approved notice text. Which wording does `v1` mean, and what must the consent record hold (spec open question 6)? |
 | **Public, reporter and admin views are separate.** The public sees only public fields; reporters see their own case with its sensitive details; moderators see everything except storage keys. | `modules/casefile/internal/CaseMapper.java:27` (`toPublic`), `:44` (`toReporter`), `:62` (`toAdmin`) | `CaseProjectionContractTest` (exact field lists for the public and reporter views; the admin view is checked to carry no storage keys), `CaseLifecycleEndpointTest` (another user's case returns 404) | Is the field split in product spec §5.1 the agreed minimum for each audience? |
 | **Route access is checked server-side.** Every endpoint has a declared access level: public, signed-in, registered, moderator, or Super Admin. | `modules/identity/SecurityConfig.java` (public list, everything else requires sign-in); `@Requires*` annotations on each handler. Exception: `GET /api/v1/auth/me`, `PATCH /api/v1/auth/profile-settings` and `POST /api/v1/auth/logout` are open to any signed-in account and rely on the sign-in check alone | `RouteAuthorizationMatrixTest` (each real route against a policy table taken from the spec) | None. |
 | **Private report downloads are audited.** Each signed link issued for a case's evidence writes `CASE_FILE.PRIVATE_ACCESS_GRANTED` (moderator, file, case). | `modules/casefile/internal/CaseFileAccessServiceImpl.java:71-78` | `CaseFileAccessEndpointTest` | How long must access records be kept? |

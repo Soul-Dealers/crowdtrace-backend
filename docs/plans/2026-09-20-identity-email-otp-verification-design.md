@@ -2,7 +2,7 @@
 
 ## Goal
 
-Complete CrowdTrace's account-verification flow: users sign up as pending, receive a numeric email OTP, verify it to activate their account, and can request a replacement OTP. The same purpose-aware OTP infrastructure also supports password-reset requests for existing users.
+Complete LastSeen's account-verification flow: users sign up as pending, receive a numeric email OTP, verify it to activate their account, and can request a replacement OTP. The same purpose-aware OTP infrastructure also supports password-reset requests for existing users.
 
 ## API Contract
 

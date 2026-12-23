@@ -473,7 +473,7 @@
         "type" : "object"
       },
       "ApiResponse" : {
-        "description" : "Standard successful CrowdTrace response envelope.",
+        "description" : "Standard successful LastSeen response envelope.",
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/PagedResponse"
@@ -1344,7 +1344,7 @@
             "type" : "string"
           },
           "version" : {
-            "description" : "Must match crowdtrace.consent.sensitive-data-version; an outdated version returns 400.",
+            "description" : "Must match lastseen.consent.sensitive-data-version; an outdated version returns 400.",
             "maxLength" : 32,
             "minLength" : 1,
             "type" : "string"
@@ -1996,7 +1996,7 @@
             "type" : "string"
           },
           "type" : {
-            "description" : "urn:crowdtrace:problem:<code in kebab case>",
+            "description" : "urn:lastseen:problem:<code in kebab case>",
             "format" : "uri",
             "type" : "string"
           }
@@ -3591,8 +3591,8 @@
     }
   },
   "info" : {
-    "description" : "Backend API for the CrowdTrace missing-persons registry.",
-    "title" : "CrowdTrace API",
+    "description" : "Backend API for the LastSeen missing-persons registry.",
+    "title" : "LastSeen API",
     "version" : "0.1.0"
   },
   "openapi" : "3.1.0",
@@ -8472,7 +8472,7 @@
     },
     "/api/v1/admin/retention/preview" : {
       "get" : {
-        "description" : "Cases whose sensitive data is due for deletion now, with the reason, the date the window started, whether sensitive details exist and how many live report files they have. A snapshot: a later run uses later cutoffs and skips cases reopened or restored in between. mode is the configured crowdtrace.retention.mode.",
+        "description" : "Cases whose sensitive data is due for deletion now, with the reason, the date the window started, whether sensitive details exist and how many live report files they have. A snapshot: a later run uses later cutoffs and skips cases reopened or restored in between. mode is the configured lastseen.retention.mode.",
         "operationId" : "preview",
         "responses" : {
           "200" : {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up the CrowdTrace API on the VPS it shares with VHI Ops: no Docker, the Postgres, Java and nginx already there.
+# Sets up the LastSeen API on the VPS it shares with VHI Ops: no Docker, the Postgres, Java and nginx already there.
 # It installs no packages and restarts neither Postgres nor VHI. Safe to run again.
 #
 #   sudo bash setup.sh --check   looks, changes nothing
@@ -90,11 +90,11 @@ OTP_HMAC_SECRET=$(openssl rand -base64 48)
 RATE_LIMIT_HMAC_SECRET=$(openssl rand -base64 48)
 RESEND_API_KEY=$RESEND
 RESEND_FROM_EMAIL=noreply@lastseen.uk
-CROWDTRACE_WEB_BASE_URL=$WEB_ORIGIN
+LASTSEEN_WEB_BASE_URL=$WEB_ORIGIN
 CORS_ALLOWED_ORIGINS=$WEB_ORIGIN
-CROWDTRACE_RETENTION_MODE=DRY_RUN
-CROWDTRACE_STORAGE_S3_BUCKET=lastseen-case-files
-CROWDTRACE_STORAGE_S3_REGION=$S3_REGION
+LASTSEEN_RETENTION_MODE=DRY_RUN
+LASTSEEN_STORAGE_S3_BUCKET=lastseen-case-files
+LASTSEEN_STORAGE_S3_REGION=$S3_REGION
 AWS_ACCESS_KEY_ID=$APP_ID
 AWS_SECRET_ACCESS_KEY=$APP_SECRET
 ENV
@@ -120,7 +120,7 @@ echo "== API service"
 install -d -m 755 -o "$DEPLOY_USER" -g "$DEPLOY_USER" /opt/crowdtrace
 cat > /etc/systemd/system/crowdtrace.service <<'UNIT'
 [Unit]
-Description=CrowdTrace API
+Description=LastSeen API
 After=network.target postgresql.service
 Wants=postgresql.service
 ConditionPathExists=/opt/crowdtrace/crowdtrace.jar
@@ -134,7 +134,7 @@ ExecStart=/usr/bin/java -Xms256m -Xmx768m -jar /opt/crowdtrace/crowdtrace.jar
 SuccessExitStatus=143
 Restart=on-failure
 RestartSec=5
-# Limits that keep VHI Ops healthy if CrowdTrace misbehaves.
+# Limits that keep VHI Ops healthy if LastSeen misbehaves.
 MemoryMax=1536M
 MemorySwapMax=0
 CPUWeight=50
@@ -150,7 +150,7 @@ UNIT
 echo "== Nightly backup"
 cat > /usr/local/bin/crowdtrace-backup <<'BACKUP'
 #!/usr/bin/env bash
-# Dumps the CrowdTrace database to s3://$BACKUP_S3_BUCKET/nightly/ (kept 14 days by the bucket).
+# Dumps the LastSeen database to s3://$BACKUP_S3_BUCKET/nightly/ (kept 14 days by the bucket).
 # Run now: sudo systemctl start crowdtrace-backup
 set -euo pipefail
 file=$(mktemp)
@@ -168,7 +168,7 @@ BACKUP
 chmod 755 /usr/local/bin/crowdtrace-backup
 cat > /etc/systemd/system/crowdtrace-backup.service <<'UNIT'
 [Unit]
-Description=CrowdTrace database backup
+Description=LastSeen database backup
 After=network-online.target postgresql.service
 
 [Service]
@@ -186,7 +186,7 @@ TimeoutStartSec=30min
 UNIT
 cat > /etc/systemd/system/crowdtrace-backup.timer <<'UNIT'
 [Unit]
-Description=CrowdTrace database backup every night
+Description=LastSeen database backup every night
 
 [Timer]
 OnCalendar=*-*-* 02:30:00 UTC
@@ -216,7 +216,7 @@ apply_site() { # reads the site from stdin
   ln -sf "$SITE" "$LINK"
   if ! nginx -t; then
     if [ -f "$SITE.old" ]; then mv "$SITE.old" "$SITE"; else rm -f "$LINK" "$SITE"; fi
-    die "nginx rejected the CrowdTrace site; put back what was there before, VHI is unaffected"
+    die "nginx rejected the LastSeen site; put back what was there before, VHI is unaffected"
   fi
   rm -f "$SITE.old"
   systemctl reload nginx
