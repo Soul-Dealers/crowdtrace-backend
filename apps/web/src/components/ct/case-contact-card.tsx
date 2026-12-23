@@ -10,6 +10,7 @@ import { ShareButton } from './share-button';
 const pronoun = { FEMALE: 'her', MALE: 'him', UNKNOWN: 'them' } as const;
 
 const iconButton = 'inline-flex size-10 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5';
+const plainIcon = cn(iconButton, 'text-text-secondary hover:bg-white/5');
 
 /** One contact number with its copy icon, and a call icon on touch screens. */
 function PhoneRow({ phone }: { phone: string }) {
@@ -19,9 +20,8 @@ function PhoneRow({ phone }: { phone: string }) {
     <li className="flex flex-wrap items-center gap-x-2">
       <span className="select-all font-mono text-2xl md:text-xl 2xl:text-2xl font-semibold tracking-wide">{shown}</span>
       <a href={`tel:${phone.replace(/\s/g, '')}`} aria-label={`Call ${shown}`} title="Call"
-        className={cn(iconButton, 'hidden bg-[#ff7a3d] text-white pointer-coarse:inline-flex')}><Phone /></a>
-      <button type="button" aria-label={`Copy ${shown}`} title="Copy number"
-        className={cn(iconButton, 'text-text-secondary hover:bg-white/5')}
+        className={cn(plainIcon, 'hidden pointer-coarse:inline-flex')}><Phone /></a>
+      <button type="button" aria-label={`Copy ${shown}`} title="Copy number" className={plainIcon}
         onClick={async () => {
           if (await copyText(phone)) {
             setCopied(true);
@@ -53,14 +53,11 @@ export function CaseContactCard({ phones, name, gender, sharePath, following, fo
   const outlined = cn(iconButton, 'border border-white/15 bg-black hover:bg-white/5');
   return (
     <section className={cn('overflow-hidden rounded-2xl border border-border bg-panel', className)}>
-      <div className="px-4 pb-3 pt-4">
+      <div className="px-4 pt-4">
         <p className="text-sm text-warning">If you have seen {pronoun[gender]}, call</p>
         <ul className="mt-1 space-y-1">{phones.map((phone) => <PhoneRow key={phone} phone={phone} />)}</ul>
-        <p className="mt-1 text-xs text-[#e9b9a1]/80">
-          {phones.length > 1 ? 'These numbers belong' : 'This number belongs'} to the family or a contact they chose.
-        </p>
       </div>
-      <div className="flex items-center gap-2 border-t border-white/10 px-4 py-3">
+      <div className="flex items-center gap-2 px-4 pb-4 pt-2">
         {onSaw && (
           <button type="button" onClick={onSaw}
             className="mr-auto inline-flex h-10 whitespace-nowrap items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-black [&_svg]:size-4">
