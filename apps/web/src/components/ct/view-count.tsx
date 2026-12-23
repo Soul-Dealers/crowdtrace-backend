@@ -7,7 +7,8 @@ export function ViewCount({ count, className }: { count?: number; className?: st
   if (count == null) return null;
   const exact = `${count.toLocaleString('en-GB')} ${count === 1 ? 'view' : 'views'}`;
   return (
-    <span title={exact} className={cn('inline-flex items-center gap-1 text-sm tabular-nums text-muted-foreground', className)}>
+    // relative keeps the sr-only text inside; otherwise it escapes the home card row and widens the page.
+    <span title={exact} className={cn('relative inline-flex items-center gap-1 text-sm tabular-nums text-muted-foreground', className)}>
       <ChartNoAxesColumn className="size-4" aria-hidden />
       <span aria-hidden>{formatCount(count)}</span>
       <span className="sr-only">{exact}</span>

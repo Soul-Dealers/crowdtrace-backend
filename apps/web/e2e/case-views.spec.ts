@@ -29,3 +29,10 @@ test('a view that fails to send is tried again on the next visit', async ({ page
   const [counted] = await Promise.all([answer(), page.reload()]);
   expect(counted.status()).toBe(204);
 });
+
+test('view counts in the swipeable home cards do not make the page scroll sideways on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  await expect(views(page).first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
