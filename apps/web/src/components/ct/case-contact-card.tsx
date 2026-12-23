@@ -91,7 +91,7 @@ export function CaseContactCard({ phones, gender, sharePath, following, followBu
           )}
         </div>
         <p className="text-xs text-[#e9b9a1]/80">
-          {phones.length > 1 ? 'These numbers belong' : 'This number belongs'} to the family or a contact they chose. {phones.length > 1 ? 'They are' : 'It is'} not the family’s private account.
+          {phones.length > 1 ? 'These numbers belong' : 'This number belongs'} to the family or a contact they chose.
         </p>
       </div>
     </section>

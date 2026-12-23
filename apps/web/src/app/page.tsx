@@ -11,12 +11,11 @@ import { errorMessage } from '@/lib/api/client';
 import { toHomeCase, useHome } from '@/lib/home';
 import { cn } from '@/lib/utils';
 
-function SectionHeader({ id, title, note, more }: { id: string; title: string; note?: string; more?: string }) {
+function SectionHeader({ id, title, more }: { id: string; title: string; more?: string }) {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-y border-border bg-band px-5 py-3 text-sm text-muted-foreground">
       <span className="size-2 rounded-full bg-warning" aria-hidden />
       <h2 id={id} className="font-mono text-foreground">{title}</h2>
-      {note && <span className="hidden sm:inline">· {note}</span>}
       {more && <Link href={more} className="ml-auto text-info hover:underline">See more</Link>}
     </div>
   );
@@ -45,10 +44,9 @@ function CardRow({ items, columns, compact, row, expanded }: {
   );
 }
 
-function Section({ id, title, note, more, items, compact }: {
+function Section({ id, title, more, items, compact }: {
   id: string;
   title: string;
-  note?: string;
   more?: string;
   items: HomeCase[];
   compact?: boolean;
@@ -58,7 +56,7 @@ function Section({ id, title, note, more, items, compact }: {
   const hidden = items.length - row;
   return (
     <section aria-labelledby={`${id}-title`} data-testid={id}>
-      <SectionHeader id={`${id}-title`} title={title} note={note} more={more} />
+      <SectionHeader id={`${id}-title`} title={title} more={more} />
       <CardRow items={items} compact={compact} row={row} expanded={expanded}
         columns={compact ? 'md:grid-cols-4' : 'md:grid-cols-3'} />
       {hidden > 0 && (
@@ -86,12 +84,7 @@ export default function HomePage() {
       <CommunityRules />
     </>}>
       <Panel className="rounded-3xl">
-        <div className="space-y-2 p-5">
-          <h1 className="text-3xl font-semibold">Search status</h1>
-          <p className="text-muted-foreground">
-            Everyone still missing gets a turn here, however long they have been gone.
-          </p>
-        </div>
+        <div className="p-5"><h1 className="text-3xl font-semibold">Missing in Ghana</h1></div>
 
         {home.isError && <p className="p-5 text-sm text-destructive">{errorMessage(home.error)}</p>}
         {home.isPending && (
@@ -101,14 +94,14 @@ export default function HomePage() {
         )}
         {home.isSuccess && (
           <>
-            {featured.length > 0 && <Section id="home-featured" title="Featured by the team" items={featured} />}
-            <Section id="home-recent" title="Recently missing" note="newest last-seen first"
+            {featured.length > 0 && <Section id="home-featured" title="Featured" items={featured} />}
+            <Section id="home-recent" title="Recently missing"
               more="/cases?status=MISSING" items={recent} />
             {recent.length === 0 && featured.length === 0 && (
               <p className="p-5 text-sm text-muted-foreground">No one is listed as missing right now.</p>
             )}
             {still.length > 0 && (
-              <Section id="home-still" title="Still missing — keep looking" note="a different group every day"
+              <Section id="home-still" title="Still missing"
                 more="/cases?status=MISSING" items={still} />
             )}
             {safe.length > 0 && (

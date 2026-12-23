@@ -51,7 +51,7 @@ export function StyleguideContent() {
   const [sort, setSort] = useState('LATEST');
   return (
     <div className="space-y-10">
-      <WithRail rail={<><MissionCard stats={{ openCases: 5, foundSafe: 1, sightings: 11 }} /><CommunityRules /></>}>
+      <WithRail rail={<><MissionCard stats={{ openCases: 5, foundSafe: 1 }} /><CommunityRules /></>}>
         <Panel className="rounded-3xl" bodyClassName="">
           <div className="space-y-2 p-5">
             <h1 className="text-3xl font-semibold">Search status</h1>

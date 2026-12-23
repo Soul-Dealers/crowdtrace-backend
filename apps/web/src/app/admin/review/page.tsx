@@ -97,7 +97,7 @@ export default function ReviewQueuePage() {
     <div className="space-y-5">
       <PageHeader
         title="Review queue"
-        description="New reports waiting for a moderator. Minors are listed first."
+        description="Minors are listed first."
       />
       <RequireAuth admin>
         <Queue />

@@ -114,7 +114,7 @@ export default function AdminSightingsPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="Sightings"
-        description="Unchecked sightings on missing cases, oldest first. Open a case to check its sightings or change a check." />
+        description="Unchecked sightings on missing cases, oldest first. Open a case to change a check." />
       <RequireAuth admin>
         <Suspense>
           <SightingsAdmin />
