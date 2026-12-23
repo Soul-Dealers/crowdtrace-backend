@@ -213,14 +213,11 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.RestoreCaseRequest.required", contains("expectedCaseVersion")))
                 .andExpect(jsonPath("$.components.schemas.SetClosingStatementRequest.properties.closingStatement.maxLength")
                         .value(2000))
-                .andExpect(jsonPath("$.paths['/api/user/cases/{id}/photos'].post.responses.200.content['application/json'].schema.$ref")
-                        .value("#/components/schemas/CasePhotosAddedApiResponse"))
-                .andExpect(jsonPath("$.components.schemas.CasePhotosAddedApiResponse.properties.data.$ref")
-                        .value("#/components/schemas/CasePhotosAddedResponse"))
-                .andExpect(jsonPath("$.components.schemas.CasePhotosAddedResponse.required", containsInAnyOrder(
-                        "caseId", "caseVersion", "photos", "addedAt")))
-                .andExpect(jsonPath("$.components.schemas.CasePhotosAddedResponse.properties.photos.items.$ref")
-                        .value("#/components/schemas/CaseFileMetadataResponse"))
+                .andExpect(jsonPath("$.paths['/api/user/cases/{id}/photos']").doesNotExist())
+                .andExpect(jsonPath("$.paths['/api/user/cases/{id}/details'].put.responses.200.content['application/json'].schema.$ref")
+                        .value("#/components/schemas/ReporterCaseApiResponse"))
+                .andExpect(jsonPath("$.components.schemas.ReporterCaseResponse.properties.edit.anyOf[0].$ref")
+                        .value("#/components/schemas/CaseEditResponse"))
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.caseVersion").exists())
                 .andExpect(jsonPath("$.components.schemas.CaseLifecycleResponse.properties.closingStatement.type",
                         containsInAnyOrder("string", "null")))
@@ -442,7 +439,7 @@ class OpenApiContractTest {
                         containsInAnyOrder("file", "purpose")))
                 .andExpect(jsonPath("$.components.schemas.CaseFileUploadRequest.properties.file.format").value("binary"))
                 .andExpect(jsonPath("$.components.schemas.CaseFileUploadRequest.properties.purpose.enum",
-                        containsInAnyOrder("REPORT", "PHOTO", "SIGHTING_PHOTO")))
+                        containsInAnyOrder("REPORT", "PHOTO", "SIGHTING_PHOTO", "VERIFICATION_EVIDENCE")))
                 .andExpect(jsonPath("$.components.schemas.CaseFileUploadRequest.properties.sha256.type").value("string"))
                 .andExpect(jsonPath("$.paths['/api/user/case-files'].post.parameters").doesNotExist())
                 .andExpect(jsonPath("$.paths['/api/user/case-files'].post.responses.201.content['application/json'].schema.$ref")
@@ -537,7 +534,7 @@ class OpenApiContractTest {
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties", aMapWithSize(6)))
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties.id").exists())
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties.purpose.enum",
-                        containsInAnyOrder("REPORT", "PHOTO", "SIGHTING_PHOTO")))
+                        containsInAnyOrder("REPORT", "PHOTO", "SIGHTING_PHOTO", "VERIFICATION_EVIDENCE")))
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties.visibility.enum",
                         containsInAnyOrder("PRIVATE", "PUBLIC")))
                 .andExpect(jsonPath("$.components.schemas.CaseFileMetadataResponse.properties.contentType").exists())

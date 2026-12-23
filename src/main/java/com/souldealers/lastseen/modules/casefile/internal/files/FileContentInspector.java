@@ -35,7 +35,7 @@ public class FileContentInspector {
             DetectedType type = detect(header, trailer, size);
 
             boolean allowed = switch (purpose) {
-                case REPORT -> true;
+                case REPORT, VERIFICATION_EVIDENCE -> true;
                 case PHOTO, SIGHTING_PHOTO -> type != DetectedType.PDF;
             };
             if (!allowed) {

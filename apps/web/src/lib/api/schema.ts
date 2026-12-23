@@ -395,7 +395,7 @@ export interface paths {
      * Get a link to a sighting photo
      * @description Returns a signed inline link to a photo of that sighting, valid for one minute. Sighting photos are private and never served on the public photo path. Responses are not cacheable.
      */
-    get: operations['photoUrl_1'];
+    get: operations['photoUrl_2'];
     put?: never;
     post?: never;
     delete?: never;
@@ -464,7 +464,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/user/cases/{id}/photos': {
+  '/api/user/cases/{id}/details': {
     parameters: {
       query?: never;
       header?: never;
@@ -472,12 +472,32 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    put?: never;
     /**
-     * Add photos to a case
-     * @description Adds owned, unattached photo uploads to an approved reporter-owned case. The expected case version is checked under the case lock.
+     * Edit a case
+     * @description Replaces the public details and photos. Send every value and every photo to keep. Before approval the change applies at once. On an approved case it waits for a moderator as edit, and the public keeps seeing the approved version; saving again replaces the waiting edit, and saving the approved values withdraws it.
      */
-    post: operations['addPhotos'];
+    put: operations['edit'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/user/cases/{id}/photos/{fileId}/url': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a link to a photo of your own case
+     * @description Returns a signed inline link, valid for five minutes, to a photo on the case or in its waiting edit, before or after approval.
+     */
+    get: operations['photoUrl_1'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1045,7 +1065,47 @@ export interface paths {
      * Approve a case
      * @description Publishes the case's public projection. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or self-review, 404 unknown case, 409 stale version, already decided or no report, 500 audit failure.
      */
+    post: operations['approve_2'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/review/cases/{id}/edits/{editId}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Accept a case edit
+     * @description Publishes the proposed details and photos. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or own case, 404 unknown case, 409 the edit changed or was already decided.
+     */
     post: operations['approve_1'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/review/cases/{id}/edits/{editId}/reject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Turn down a case edit
+     * @description Keeps the approved version public. The note is required and shown to the reporter. Errors use ProblemDetail: 401 unauthenticated, 403 not a moderator or own case, 404 unknown case, 409 the edit changed or was already decided.
+     */
+    post: operations['reject_2'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1092,6 +1152,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/review/edits': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List waiting case edits
+     * @description Changes to approved cases, oldest first.
+     */
+    get: operations['waiting'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/sightings': {
     parameters: {
       query?: never;
@@ -1124,6 +1204,26 @@ export interface paths {
      * @description Keyset-paged. q is a case-insensitive prefix of the email or display name. Pass nextCursor back as cursor with the same filters. size is 1 to 50.
      */
     get: operations['list_1'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/users/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a user's details
+     * @description The account, its badge and its verification requests, newest first.
+     */
+    get: operations['get_1'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1226,6 +1326,26 @@ export interface paths {
      * @description Approves a PENDING request and grants its badge. The optional body carries internal reviewNotes (at most 2000 characters).
      */
     post: operations['approve'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/verification-requests/{id}/evidence/url': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a download link for verification evidence
+     * @description Returns a signed URL for the applicant's uploaded file, valid for one minute. Downloads as an attachment unless inline=true, which signs the link for in-app preview. Each link issued is recorded in the audit log. Responses are not cacheable.
+     */
+    get: operations['evidenceUrl'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1483,7 +1603,7 @@ export interface paths {
     put?: never;
     /**
      * Submit verification request
-     * @description Submits private evidence for administrator review.
+     * @description Submits a badge photo or certificate for administrator review. Upload the file first with purpose VERIFICATION_EVIDENCE; only moderators can open it.
      */
     post: operations['submit_1'];
     delete?: never;
@@ -1516,11 +1636,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
-    AddCasePhotosRequest: {
-      /** Format: int64 */
-      expectedCaseVersion: number;
-      photoFileIds: number[];
-    };
     AdminAuditEventCursorResponse: {
       content: components['schemas']['AdminAuditEventResponse'][];
       hasNext: boolean;
@@ -1651,6 +1766,21 @@ export interface components {
       /** Format: int32 */
       size: number;
     };
+    /** @description A user's details */
+    AdminUserDetailApiResponse: {
+      data: components['schemas']['AdminUserDetailResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    AdminUserDetailResponse: {
+      /** Format: uuid */
+      avatarSeed: string;
+      /** @description The badge the user holds now */
+      badgeType: string | null;
+      user: components['schemas']['AdminUserResponse'];
+      verificationRequests: components['schemas']['AdminVerificationRequestResponse'][];
+    };
     /** @description Super Admin user cursor page */
     AdminUserListResponse: {
       data: components['schemas']['AdminUserCursorResponse'];
@@ -1704,7 +1834,10 @@ export interface components {
        */
       createdAt: string;
       displayName: string;
-      evidenceReference: string;
+      /** @description Type of the uploaded evidence file; null when the evidence is written. */
+      evidenceContentType: string | null;
+      /** @description Written evidence, on older requests and direct grants. */
+      evidenceReference: string | null;
       /** Format: int64 */
       id: number;
       reviewNotes: string | null;
@@ -1745,6 +1878,75 @@ export interface components {
       message: string;
       success: boolean;
     };
+    /** @description Waiting case edits */
+    CaseEditListResponse: {
+      data: components['schemas']['CaseEditPageResponse'];
+      errors: Record<string, never> | null;
+      message: string;
+      success: boolean;
+    };
+    CaseEditPageResponse: {
+      content: components['schemas']['CaseEditSummaryResponse'][];
+      last: boolean;
+      /** Format: int32 */
+      page: number;
+      /** Format: int32 */
+      size: number;
+      /** Format: int64 */
+      totalElements: number;
+      /** Format: int32 */
+      totalPages: number;
+    };
+    /** @description A reporter's change to their approved case. Never shown publicly until accepted. */
+    CaseEditResponse: {
+      additionalContactNumbers: string[];
+      /** Format: int32 */
+      age: number;
+      circumstances: string;
+      clothing: string;
+      fullName: string;
+      gender: string;
+      /** Format: int64 */
+      id: number;
+      /** Format: date */
+      lastSeenDate: string;
+      lastSeenLocation: string;
+      /** @description Why it was not accepted */
+      note: string | null;
+      /** @description Every photo the case should have, new uploads included. */
+      photoIds: number[];
+      physicalDescription: string;
+      publicContactNumber: string;
+      region: string;
+      /** @enum {string} */
+      status: 'PENDING' | 'APPROVED' | 'REJECTED';
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      submittedAt: string;
+      /**
+       * Format: int64
+       * @description Send as expectedEditVersion when deciding.
+       */
+      version: number;
+    };
+    CaseEditSummaryResponse: {
+      /** Format: int32 */
+      age: number;
+      /** Format: int64 */
+      caseId: number;
+      /** @description The approved name. */
+      fullName: string;
+      /** Format: int64 */
+      id: number;
+      region: string;
+      /**
+       * Format: local-date-time
+       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
+       */
+      submittedAt: string;
+    };
     /** @description The case's current feature */
     CaseFeatureApiResponse: {
       data: components['schemas']['CaseFeatureResponse'];
@@ -1776,7 +1978,7 @@ export interface components {
       /** Format: int64 */
       id: number;
       /** @enum {string} */
-      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO';
+      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO' | 'VERIFICATION_EVIDENCE';
       /** Format: int64 */
       sizeBytes: number;
       /**
@@ -1787,12 +1989,12 @@ export interface components {
       /** @enum {string} */
       visibility: 'PRIVATE' | 'PUBLIC';
     };
-    /** @description Upload one file before submission. Reports accept PDF, JPEG or PNG; photos and sighting photos accept JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB. */
+    /** @description Upload one file before submission. Reports and verification evidence accept PDF, JPEG or PNG and stay private; photos and sighting photos accept JPEG or PNG; sighting photos stay private. The maximum file size is 10 MB. */
     CaseFileUploadRequest: {
       /** Format: binary */
       file: string;
       /** @enum {string} */
-      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO';
+      purpose: 'REPORT' | 'PHOTO' | 'SIGHTING_PHOTO' | 'VERIFICATION_EVIDENCE';
       /** @description Optional SHA-256 checksum checked against the uploaded content. */
       sha256?: string;
     };
@@ -1833,25 +2035,6 @@ export interface components {
        */
       resolvedAt: string | null;
       reviewStatus: string;
-    };
-    /** @description Photos added to a live case */
-    CasePhotosAddedApiResponse: {
-      data: components['schemas']['CasePhotosAddedResponse'];
-      errors: Record<string, never> | null;
-      message: string;
-      success: boolean;
-    };
-    CasePhotosAddedResponse: {
-      /**
-       * Format: local-date-time
-       * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
-       */
-      addedAt: string;
-      /** Format: int64 */
-      caseId: number;
-      /** Format: int64 */
-      caseVersion: number;
-      photos: components['schemas']['CaseFileMetadataResponse'][];
     };
     /** @description Recorded review decision */
     CaseReviewDecisionApiResponse: {
@@ -2154,6 +2337,11 @@ export interface components {
       /** Format: date */
       date: string;
     };
+    DecideCaseEditRequest: {
+      /** Format: int64 */
+      expectedEditVersion: number;
+      note?: string;
+    };
     DuplicateMatchResponse: {
       algorithmVersion: string;
       /** Format: int32 */
@@ -2173,6 +2361,42 @@ export interface components {
        */
       nameSimilarity: number;
       reasons: string[];
+    };
+    EditCaseRequest: {
+      additionalContactNumbers?: string[];
+      /** Format: int32 */
+      age: number;
+      circumstances: string;
+      clothing: string;
+      /** Format: int64 */
+      expectedCaseVersion: number;
+      fullName: string;
+      /** @enum {string} */
+      gender: 'MALE' | 'FEMALE' | 'UNKNOWN';
+      /** Format: date */
+      lastSeenDate: string;
+      lastSeenLocation: string;
+      photoFileIds: number[];
+      physicalDescription: string;
+      publicContactNumber: string;
+      /** @enum {string} */
+      region:
+        | 'AHAFO'
+        | 'ASHANTI'
+        | 'BONO'
+        | 'BONO_EAST'
+        | 'CENTRAL'
+        | 'EASTERN'
+        | 'GREATER_ACCRA'
+        | 'NORTH_EAST'
+        | 'NORTHERN'
+        | 'OTI'
+        | 'SAVANNAH'
+        | 'UPPER_EAST'
+        | 'UPPER_WEST'
+        | 'VOLTA'
+        | 'WESTERN'
+        | 'WESTERN_NORTH';
     };
     FeatureCaseRequest: {
       /** @description Internal; never shown publicly. Trimmed before the length check. */
@@ -2274,7 +2498,9 @@ export interface components {
         | 'COMMENT_REMOVED'
         | 'NEW_SIGHTING'
         | 'SIGHTING_VERDICT_CHANGED'
-        | 'SIGHTING_CHECKED';
+        | 'SIGHTING_CHECKED'
+        | 'CASE_EDIT_APPROVED'
+        | 'CASE_EDIT_REJECTED';
     };
     KeepCommentRequest: {
       notes?: string;
@@ -2650,6 +2876,8 @@ export interface components {
       closedAt: string | null;
       closingStatement: string | null;
       clothing: string | null;
+      /** @description The latest change to the approved case, while it waits or if it was not accepted; otherwise null. */
+      edit: components['schemas']['CaseEditResponse'] | null;
       fullName: string;
       gender: string;
       /** Format: int64 */
@@ -2657,6 +2885,8 @@ export interface components {
       /** Format: date */
       lastSeenDate: string;
       lastSeenLocation: string | null;
+      /** @description Photos on the case, oldest first. */
+      photoIds: number[];
       physicalDescription: string | null;
       publicContactNumber: string | null;
       region: string;
@@ -2828,6 +3058,7 @@ export interface components {
       };
       duplicateMatches: components['schemas']['DuplicateMatchResponse'][];
       evidence: components['schemas']['ReviewEvidenceResponse'][];
+      pendingEdit: components['schemas']['CaseEditResponse'] | null;
       reviewHistory: components['schemas']['CaseReviewHistoryResponse'][];
     };
     /** @description File metadata only. When accessAvailable is true, request a download link from /api/v1/admin/review/cases/{id}/files/{fileId}/url. No URL or storage key is returned. */
@@ -3058,7 +3289,8 @@ export interface components {
       seenOn: string;
     };
     SubmitVerificationRequest: {
-      evidenceReference: string;
+      /** Format: int64 */
+      evidenceFileId: number;
       /** @enum {string} */
       verificationType: 'POLICE' | 'NGO' | 'SUBJECT_MATTER_EXPERT';
     };
@@ -3153,7 +3385,10 @@ export interface components {
        * @description UTC time without an offset, for example 2026-12-04T09:30:00; read it as UTC (for example, append Z before parsing).
        */
       createdAt: string;
-      evidenceReference: string;
+      /** @description Type of the uploaded evidence file; null when the evidence is written. */
+      evidenceContentType: string | null;
+      /** @description Written evidence, on older requests and direct grants. */
+      evidenceReference: string | null;
       /** Format: int64 */
       id: number;
       /**
@@ -4617,7 +4852,7 @@ export interface operations {
       };
     };
   };
-  photoUrl_1: {
+  photoUrl_2: {
     parameters: {
       query?: never;
       header?: never;
@@ -4943,7 +5178,7 @@ export interface operations {
       };
     };
   };
-  addPhotos: {
+  edit: {
     parameters: {
       query?: never;
       header?: never;
@@ -4954,20 +5189,20 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['AddCasePhotosRequest'];
+        'application/json': components['schemas']['EditCaseRequest'];
       };
     };
     responses: {
-      /** @description Photos added */
+      /** @description Saved, or waiting for a moderator */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['CasePhotosAddedApiResponse'];
+          'application/json': components['schemas']['ReporterCaseApiResponse'];
         };
       };
-      /** @description Invalid request */
+      /** @description Invalid request, or nothing changed */
       400: {
         headers: {
           [name: string]: unknown;
@@ -4994,7 +5229,7 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description Unknown or foreign case or unavailable upload */
+      /** @description Unknown or foreign case, or unavailable upload */
       404: {
         headers: {
           [name: string]: unknown;
@@ -5003,7 +5238,7 @@ export interface operations {
           'application/problem+json': components['schemas']['ProblemDetail'];
         };
       };
-      /** @description Case state, version or attachment conflict */
+      /** @description Stale version, or a rejected or taken-down case */
       409: {
         headers: {
           [name: string]: unknown;
@@ -5023,6 +5258,83 @@ export interface operations {
       };
       /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
       500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  photoUrl_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+        fileId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignedFileUrlApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Registered-user role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Not a photo of the caller's case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description File storage cannot issue links */
+      503: {
         headers: {
           [name: string]: unknown;
         };
@@ -7177,7 +7489,7 @@ export interface operations {
       };
     };
   };
-  approve_1: {
+  approve_2: {
     parameters: {
       query?: never;
       header?: never;
@@ -7256,6 +7568,182 @@ export interface operations {
         };
       };
       /** @description Audit failure */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  approve_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+        editId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DecideCaseEditRequest'];
+      };
+    };
+    responses: {
+      /** @description Decided */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required, or own case */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The edit changed, was already decided, or the case is not live */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  reject_2: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+        editId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DecideCaseEditRequest'];
+      };
+    };
+    responses: {
+      /** @description Decided */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required, or own case */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown case */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The edit changed, was already decided, or the case is not live */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The body's content type is not one this operation reads (code UNSUPPORTED_MEDIA_TYPE). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
       500: {
         headers: {
           [name: string]: unknown;
@@ -7434,6 +7922,69 @@ export interface operations {
       };
     };
   };
+  waiting: {
+    parameters: {
+      query?: {
+        /** @description Zero-based page index (0..N) */
+        page?: number;
+        /** @description The size of the page to be returned */
+        size?: number;
+        /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+        sort?: string[];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CaseEditListResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
   queue: {
     parameters: {
       query?: {
@@ -7538,6 +8089,73 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  get_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AdminUserDetailApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required: the bearer token is missing, invalid, expired or revoked (code UNAUTHORIZED). */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The caller's role may not use this operation (code FORBIDDEN). */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown user (code RESOURCE_NOT_FOUND). */
+      404: {
         headers: {
           [name: string]: unknown;
         };
@@ -7952,6 +8570,84 @@ export interface operations {
       };
       /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
       500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+    };
+  };
+  evidenceUrl: {
+    parameters: {
+      query?: {
+        inline?: boolean;
+      };
+      header?: never;
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SignedFileUrlApiResponse'];
+        };
+      };
+      /** @description A parameter or body field is missing, malformed or out of range (codes VALIDATION_FAILED, INVALID_REQUEST or MALFORMED_REQUEST). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Authentication required */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Moderator role required */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unknown request, or it has no uploaded evidence */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description Unexpected server error; quote correlationId when reporting it (code INTERNAL_ERROR). */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description File storage cannot issue download links */
+      503: {
         headers: {
           [name: string]: unknown;
         };
@@ -8770,6 +9466,15 @@ export interface operations {
       };
       /** @description The caller's role may not use this operation (code FORBIDDEN). */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetail'];
+        };
+      };
+      /** @description The evidence file is unknown or not the caller's (code RESOURCE_NOT_FOUND). */
+      404: {
         headers: {
           [name: string]: unknown;
         };

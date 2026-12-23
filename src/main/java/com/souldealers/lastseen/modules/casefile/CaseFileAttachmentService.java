@@ -7,6 +7,4 @@ public interface CaseFileAttachmentService {
 
     void attachPhotos(Long caseId, Long reporterId, List<Long> photoIds);
 
-    CasePhotoAttachmentResult attachLivePhotos(Long caseId, Long reporterId, long expectedCaseVersion,
-                                               List<Long> photoIds);
 }

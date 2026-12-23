@@ -2,46 +2,37 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Download, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { FormMessage } from '@/components/app/form';
 import { Button } from '@/components/ui/button';
-import { api, unwrap, type Schemas } from '@/lib/api/client';
-import { humanize } from '@/lib/enums';
-import { previewKind } from '@/lib/evidence';
-
-type File = Schemas['CaseFileMetadataResponse'];
+import { openSignedFile, previewKind } from '@/lib/evidence';
 
 /**
  * Shows one evidence file on the page. The inline link is fetched when the viewer opens (each fetch is audited)
  * and lives one minute, so it is never cached or kept after closing.
  */
 export function EvidencePreview({
-  caseId,
-  file,
-  onDownload,
+  title,
+  contentType,
+  getLink,
   onClose,
 }: {
-  caseId: number;
-  file: File;
-  onDownload: () => Promise<string | null>;
+  title: string;
+  contentType?: string;
+  getLink: (inline: boolean) => Promise<string>;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const instance = useId();
   const [downloadError, setDownloadError] = useState<string | null>(null);
-  const kind = previewKind(file.contentType);
-  const title = humanize(file.purpose);
+  const kind = previewKind(contentType);
   const link = useQuery({
-    queryKey: ['evidence-preview', caseId, file.id],
+    queryKey: ['evidence-preview', instance],
     enabled: !!kind,
     gcTime: 0,
     retry: false,
     refetchOnWindowFocus: false,
-    queryFn: async () =>
-      unwrap<Schemas['SignedFileUrl']>(
-        await api.GET('/api/v1/admin/review/cases/{id}/files/{fileId}/url', {
-          params: { path: { id: caseId, fileId: file.id! }, query: { inline: true } },
-        }),
-      ).url!,
+    queryFn: () => getLink(true),
   });
 
   useEffect(() => {
@@ -60,7 +51,7 @@ export function EvidencePreview({
         <Button
           size="sm"
           variant="outline"
-          onClick={async () => setDownloadError(await onDownload())}
+          onClick={async () => setDownloadError(await openSignedFile(() => getLink(false)))}
         >
           <Download aria-hidden /> Download
         </Button>

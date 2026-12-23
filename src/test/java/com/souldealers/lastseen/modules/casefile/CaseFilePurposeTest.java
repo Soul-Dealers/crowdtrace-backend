@@ -30,4 +30,10 @@ class CaseFilePurposeTest {
         assertThat(CaseFilePurpose.SIGHTING_PHOTO.visibility()).isEqualTo(FileVisibility.PRIVATE);
         assertThat(CaseFilePurpose.SIGHTING_PHOTO.storagePrefix()).isEqualTo("sightings");
     }
+
+    @Test
+    void verificationEvidenceIsPrivateUnderItsOwnPrefix() {
+        assertThat(CaseFilePurpose.VERIFICATION_EVIDENCE.visibility()).isEqualTo(FileVisibility.PRIVATE);
+        assertThat(CaseFilePurpose.VERIFICATION_EVIDENCE.storagePrefix()).isEqualTo("verifications");
+    }
 }

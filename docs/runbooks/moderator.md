@@ -20,7 +20,8 @@ The first Super Admin is made on the server (`launch.md` § 4). After that, Supe
 2. **Reported comments** (`/admin/moderation/comments`): **Remove** a comment that breaks the rules (the author
    is told), or **Keep** it to dismiss the reports.
 3. **Verifications** (`/admin/verifications`): approve or reject requests for a badge (police, subject-matter
-   expert and so on) after checking the evidence outside the app. Only a Super Admin can revoke a badge.
+   expert and so on). Open a request to see the badge photo or certificate the applicant uploaded; each view is
+   logged. Older requests show a written reference instead. Only a Super Admin can revoke a badge.
 
 ## Finding a case (`/admin/cases`)
 

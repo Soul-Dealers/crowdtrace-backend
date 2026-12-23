@@ -86,6 +86,13 @@ class InAppNotificationServiceImpl implements InAppNotifications {
     }
 
     @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void notifyCaseEditDecided(String eventId, long recipientId, long caseId, boolean approved) {
+        NotificationType type = approved ? NotificationType.CASE_EDIT_APPROVED : NotificationType.CASE_EDIT_REJECTED;
+        notifications.insertIfAbsent(eventId, recipientId, caseId, type.name(), null, null, now());
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public CursorResponse<InAppNotificationResponse> listOwn(Long userId, String token, int size) {
         if (size < 1 || size > MAX_PAGE_SIZE) {

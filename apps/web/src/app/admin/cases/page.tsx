@@ -31,6 +31,7 @@ import {
 import { isSuperAdmin, useSession } from '@/lib/auth';
 import { formatShortDate } from '@/lib/case-display';
 import { humanize } from '@/lib/enums';
+import { cn } from '@/lib/utils';
 
 const SORT_LABEL: Record<(typeof SORTS)[number], string> = {
   SUBMITTED: 'Submitted',
@@ -385,10 +386,10 @@ function AllCases() {
             </thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.id} className={TABLE.row}>
+                <tr key={c.id} className={cn(TABLE.row, TABLE.clickableRow)}>
                   <td className="text-text-secondary">#{c.id}</td>
                   <td className="font-medium">
-                    <Link href={`/admin/cases/${c.id}`} className="hover:underline">
+                    <Link href={`/admin/cases/${c.id}`} className={cn(TABLE.rowTarget, 'hover:underline')}>
                       {c.fullName}
                     </Link>
                     <span className="ml-2 inline-flex gap-1">

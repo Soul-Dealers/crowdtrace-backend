@@ -11,6 +11,7 @@ public record VerificationRequestResponse(
         Long id,
         VerificationType verificationType,
         String evidenceReference,
+        String evidenceContentType,
         VerificationStatus status,
         LocalDateTime createdAt,
         LocalDateTime reviewedAt) {

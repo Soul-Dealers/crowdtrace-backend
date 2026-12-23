@@ -58,7 +58,7 @@ function Queue() {
         <Panel>
           <ol aria-label="Unchecked sightings" className="divide-y divide-border">
             {items.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-start justify-between gap-3 p-4">
+              <li key={s.id} className="relative flex hover:bg-white/[0.02] flex-wrap items-start justify-between gap-3 p-4">
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="font-medium">
                     {s.caseFullName} <span className="font-normal text-text-subtle">· Case {s.caseId}</span>
@@ -69,7 +69,7 @@ function Queue() {
                   <p className="text-xs text-text-subtle">Sent {timeAgo(s.createdAt)}</p>
                 </div>
                 <Link href={`/admin/sightings?case=${s.caseId}`}
-                  className="text-sm text-muted-foreground hover:text-foreground">Review</Link>
+                  className="text-sm text-muted-foreground after:absolute after:inset-0 hover:text-foreground">Review</Link>
               </li>
             ))}
           </ol>

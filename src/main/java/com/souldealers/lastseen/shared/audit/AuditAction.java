@@ -17,6 +17,8 @@ public enum AuditAction {
     VERIFICATION_GRANTED("VERIFICATION.GRANTED", AuditTargetType.VERIFICATION_REQUEST,
             required("userId", AuditValueType.ID,
                     "verificationType", AuditValueType.code(AuditVerificationType.class))),
+    /** A moderator opened the applicant's uploaded evidence. */
+    VERIFICATION_EVIDENCE_VIEWED("VERIFICATION.EVIDENCE_VIEWED", AuditTargetType.VERIFICATION_REQUEST, empty()),
     CASE_APPROVED("CASE.APPROVED", AuditTargetType.CASE,
             required("reviewId", AuditValueType.ID)),
     CASE_REJECTED("CASE.REJECTED", AuditTargetType.CASE,
@@ -27,6 +29,7 @@ public enum AuditAction {
     CASE_CLOSING_STATEMENT_SET("CASE.CLOSING_STATEMENT_SET", AuditTargetType.CASE, empty()),
     CASE_TAKEN_DOWN("CASE.TAKEN_DOWN", AuditTargetType.CASE, empty()),
     CASE_RESTORED("CASE.RESTORED", AuditTargetType.CASE, empty()),
+    /** No longer recorded: photos of an approved case now go through an edit. Kept to read older rows. */
     CASE_PHOTO_ADDED("CASE.PHOTO_ADDED", AuditTargetType.CASE,
             required("fileId", AuditValueType.ID)),
     // The reason and expiry are free text and a timestamp, so they stay on the case_features row (CT-040).
@@ -36,6 +39,12 @@ public enum AuditAction {
             required("featureId", AuditValueType.ID)),
     CASE_UNFEATURED("CASE.UNFEATURED", AuditTargetType.CASE,
             required("featureId", AuditValueType.ID)),
+    /** The reporter changed the case, or proposed a change to it once it was approved. */
+    CASE_EDITED("CASE.EDITED", AuditTargetType.CASE, empty()),
+    CASE_EDIT_APPROVED("CASE.EDIT_APPROVED", AuditTargetType.CASE,
+            required("editId", AuditValueType.ID)),
+    CASE_EDIT_REJECTED("CASE.EDIT_REJECTED", AuditTargetType.CASE,
+            required("editId", AuditValueType.ID)),
     CASE_SENSITIVE_DETAILS_VIEWED("CASE.SENSITIVE_DETAILS_VIEWED", AuditTargetType.CASE, empty()),
     CASE_FILE_PRIVATE_ACCESS_GRANTED("CASE_FILE.PRIVATE_ACCESS_GRANTED", AuditTargetType.CASE_FILE,
             required("caseId", AuditValueType.ID)),

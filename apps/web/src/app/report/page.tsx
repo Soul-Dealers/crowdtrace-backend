@@ -1,62 +1,24 @@
 'use client';
 
-import { Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { DateField } from '@/components/app/date-field';
-import { Field, FormMessage, NativeSelect, formValues } from '@/components/app/form';
+import { CaseFields, publicDetails } from '@/components/app/case-fields';
+import { FilePicker } from '@/components/app/file-picker';
+import { Field, FormMessage, formValues } from '@/components/app/form';
 import { RequireAuth } from '@/components/app/require-auth';
 import { Button } from '@/components/ui/button';
 import { WithRail } from '@/components/ct/app-shell';
 import { EmergencyCard } from '@/components/ct/emergency-card';
 import { Panel } from '@/components/ct/panel';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { api, errorMessage, uploadCaseFile, unwrap, type Schemas } from '@/lib/api/client';
-import { phoneDigits } from '@/lib/case-display';
-import { GENDERS, REGIONS, humanize } from '@/lib/enums';
+import { api, errorMessage, uploadOnce, unwrap, type Schemas } from '@/lib/api/client';
 
 const CONSENT_VERSION = process.env.NEXT_PUBLIC_CONSENT_VERSION ?? 'v1';
-
-function Area({
-  label,
-  name,
-  ...props
-}: React.ComponentProps<typeof Textarea> & { label: string; name: string }) {
-  return (
-    <div className="grid gap-1.5">
-      <Label htmlFor={name}>{label}</Label>
-      <Textarea id={name} name={name} {...props} />
-    </div>
-  );
-}
-
-/** The API takes up to two public numbers beside the main one. */
-const EXTRA_NUMBERS = ['contactNumber2', 'contactNumber3'];
-
-function PhoneField(props: Pick<React.ComponentProps<typeof Field>, 'label' | 'name' | 'hint' | 'required'>) {
-  return (
-    <Field
-      type="tel"
-      inputMode="numeric"
-      placeholder="0240000000"
-      pattern="0[0-9]{9}"
-      title="A 10-digit Ghana number starting with 0, e.g. 0240000000"
-      onInput={(e) => {
-        const input = e.currentTarget;
-        const kept = phoneDigits(input.value);
-        if (kept !== input.value) input.value = kept;
-      }}
-      {...props}
-    />
-  );
-}
+const MAX_PHOTOS = 5;
 
 function ReportForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<string | null>(null);
-  const [extraNumbers, setExtraNumbers] = useState(0);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -65,31 +27,20 @@ function ReportForm() {
     const v = formValues(form);
     const reports = (form.elements.namedItem('reports') as HTMLInputElement).files!;
     const photos = (form.elements.namedItem('photos') as HTMLInputElement).files!;
-    if (photos.length > 5) return setError('You can attach at most 5 photos.');
 
     try {
       setStep('Uploading files…');
       const reportFileIds = await Promise.all(
-        [...reports].map((f) => uploadCaseFile(f, 'REPORT').then((r) => r.id!)),
+        [...reports].map((f) => uploadOnce(f, 'REPORT')),
       );
       const photoFileIds = await Promise.all(
-        [...photos].map((f) => uploadCaseFile(f, 'PHOTO').then((r) => r.id!)),
+        [...photos].map((f) => uploadOnce(f, 'PHOTO')),
       );
 
       setStep('Submitting case…');
       const res = await api.POST('/api/user/cases', {
         body: {
-          fullName: v.fullName,
-          age: Number(v.age),
-          gender: v.gender as Schemas['CaseSubmissionRequest']['gender'],
-          lastSeenDate: v.lastSeenDate,
-          region: v.region as Schemas['CaseSubmissionRequest']['region'],
-          lastSeenLocation: v.lastSeenLocation,
-          physicalDescription: v.physicalDescription,
-          clothing: v.clothing,
-          circumstances: v.circumstances,
-          publicContactNumber: v.publicContactNumber,
-          additionalContactNumbers: EXTRA_NUMBERS.map((name) => v[name]).filter(Boolean),
+          ...publicDetails(v),
           sensitiveDetails: {
             reporterRelationship: v.reporterRelationship,
             medicalConditions: v.medicalConditions || undefined,
@@ -119,74 +70,7 @@ function ReportForm() {
         title="Who is missing"
         note="Public once approved."
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Full name" name="fullName" required />
-          <Field label="Age" name="age" type="number" min={0} max={130} required />
-          <NativeSelect
-            label="Gender"
-            name="gender"
-            options={GENDERS}
-            format={humanize}
-            placeholder="Select"
-            required
-          />
-          <NativeSelect
-            label="Region"
-            name="region"
-            options={REGIONS}
-            format={humanize}
-            placeholder="Select"
-            required
-          />
-          <DateField
-            label="Last seen date"
-            name="lastSeenDate"
-            required
-            max={new Date().toISOString().slice(0, 10)}
-          />
-          <Field
-            label="Last seen location"
-            name="lastSeenLocation"
-            placeholder="e.g. Kaneshie Market, Accra"
-            required
-          />
-          <div className="grid content-start gap-3">
-            <PhoneField
-              label="Public contact number"
-              name="publicContactNumber"
-              hint="People with information will call this number."
-              required
-            />
-            {EXTRA_NUMBERS.slice(0, extraNumbers).map((name, i) => (
-              <PhoneField key={name} label={`Contact number ${i + 2} (optional)`} name={name} />
-            ))}
-            {extraNumbers < EXTRA_NUMBERS.length && (
-              <Button
-                type="button"
-                variant="ghost"
-                className="justify-self-start"
-                onClick={() => setExtraNumbers(extraNumbers + 1)}
-              >
-                <Plus aria-hidden /> Add another number
-              </Button>
-            )}
-          </div>
-        </div>
-        <div className="mt-4 grid gap-4">
-          <Area
-            label="Physical description"
-            name="physicalDescription"
-            placeholder="Height, build, hair, distinguishing marks"
-            required
-          />
-          <Area label="Clothing when last seen" name="clothing" required />
-          <Area
-            label="What happened"
-            name="circumstances"
-            placeholder="Where they were going, who they were with"
-            required
-          />
-        </div>
+        <CaseFields />
       </Section>
 
       <Section n={2} title="Private details" note="Only moderators reviewing the case see these.">
@@ -206,24 +90,22 @@ function ReportForm() {
 
       <Section n={3} title="Documents and photos">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field
+          <FilePicker
             label="Police report"
             name="reports"
-            type="file"
             accept="application/pdf,image/jpeg"
-            multiple
+            max={Infinity}
             required
-            className="h-auto py-2"
+            disabled={!!step}
             hint="PDF or JPEG. Required; reviewers only."
           />
-          <Field
+          <FilePicker
             label="Photos"
             name="photos"
-            type="file"
-            accept="image/*"
-            multiple
-            className="h-auto py-2"
-            hint="Up to 5. Location and device data are removed."
+            accept="image/jpeg,image/png"
+            max={MAX_PHOTOS}
+            disabled={!!step}
+            hint={`Up to ${MAX_PHOTOS}. Location and device data are removed.`}
           />
         </div>
         <label className="mt-5 flex items-start gap-3 rounded-xl border border-border bg-muted p-3.5 text-sm text-text-secondary">

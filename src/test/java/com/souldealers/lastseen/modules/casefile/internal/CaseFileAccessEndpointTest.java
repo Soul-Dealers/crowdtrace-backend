@@ -177,7 +177,7 @@ class CaseFileAccessEndpointTest extends CasePostgresTestSupport {
     void storageThatCannotSignIsUnavailableNotAnError() {
         CaseRecord approved = caseWith(ReviewStatus.APPROVED);
         long photo = file(approved.getId(), CaseFilePurpose.PHOTO, null);
-        var withoutSigner = new CaseFileAccessServiceImpl(files, cases, null, null, Clock.systemUTC(),
+        var withoutSigner = new CaseFileAccessServiceImpl(files, cases, null, null, null, Clock.systemUTC(),
                 new StaticListableBeanFactory().getBeanProvider(SignedFileAccess.class));
 
         assertThat(withoutSigner.signedAccessAvailable()).isFalse();
