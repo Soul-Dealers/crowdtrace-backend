@@ -423,9 +423,24 @@ public class OpenApiConfig {
         schemas.put("CaseLifecycleResponse", caseLifecycleResponseSchema());
         schemas.put("CaseLifecycleApiResponse", caseResponseEnvelope("Case lifecycle mutation result",
                 "#/components/schemas/CaseLifecycleResponse"));
-        schemas.put("CasePhotosAddedResponse", casePhotosAddedResponseSchema());
-        schemas.put("CasePhotosAddedApiResponse", caseResponseEnvelope("Photos added to a live case",
-                "#/components/schemas/CasePhotosAddedResponse"));
+        schemas.put("CaseEditResponse", caseEditSchema());
+        schemas.put("CaseEditSummaryResponse", new ObjectSchema()
+                .addProperties("id", new IntegerSchema().format("int64"))
+                .addProperties("caseId", new IntegerSchema().format("int64"))
+                .addProperties("fullName", new StringSchema().description("The approved name."))
+                .addProperties("age", new IntegerSchema().format("int32"))
+                .addProperties("region", new StringSchema())
+                .addProperties("submittedAt", new StringSchema().format("date-time")));
+        schemas.put("CaseEditPageResponse", new ObjectSchema()
+                .addProperties("content", new ArraySchema().items(
+                        new Schema<>().$ref("#/components/schemas/CaseEditSummaryResponse")))
+                .addProperties("page", new IntegerSchema().format("int32"))
+                .addProperties("size", new IntegerSchema().format("int32"))
+                .addProperties("totalElements", new IntegerSchema().format("int64"))
+                .addProperties("totalPages", new IntegerSchema().format("int32"))
+                .addProperties("last", new BooleanSchema()));
+        schemas.put("CaseEditListResponse", caseResponseEnvelope("Waiting case edits",
+                "#/components/schemas/CaseEditPageResponse"));
         return schemas;
     }
 
@@ -466,14 +481,31 @@ public class OpenApiConfig {
                 .addProperties("occurredAt", new StringSchema().format("date-time"));
     }
 
-    private Schema casePhotosAddedResponseSchema() {
-        return new ObjectSchema().required(List.of("caseId", "caseVersion", "photos", "addedAt"))
-                .addProperties("caseId", new IntegerSchema().format("int64"))
-                .addProperties("caseVersion", new IntegerSchema().format("int64"))
-                .addProperties("photos", new ArraySchema().items(
-                        new Schema<>().$ref("#/components/schemas/CaseFileMetadataResponse")))
-                .addProperties("addedAt", new StringSchema().format("date-time"));
+    private Schema caseEditSchema() {
+        return new ObjectSchema()
+                .description("A reporter's change to their approved case. Never shown publicly until accepted.")
+                .addProperties("id", new IntegerSchema().format("int64"))
+                .addProperties("status", new StringSchema()._enum(List.of("PENDING", "APPROVED", "REJECTED")))
+                .addProperties("fullName", new StringSchema())
+                .addProperties("age", new IntegerSchema().format("int32"))
+                .addProperties("gender", new StringSchema())
+                .addProperties("lastSeenDate", new StringSchema().format("date"))
+                .addProperties("region", new StringSchema())
+                .addProperties("lastSeenLocation", new StringSchema())
+                .addProperties("physicalDescription", new StringSchema())
+                .addProperties("clothing", new StringSchema())
+                .addProperties("circumstances", new StringSchema())
+                .addProperties("publicContactNumber", new StringSchema())
+                .addProperties("additionalContactNumbers", new ArraySchema().maxItems(2)
+                        .items(new StringSchema().minLength(1).maxLength(32)))
+                .addProperties("photoIds", new ArraySchema().items(new IntegerSchema().format("int64"))
+                        .description("Every photo the case should have, new uploads included."))
+                .addProperties("note", nullableString().description("Why it was not accepted"))
+                .addProperties("submittedAt", new StringSchema().format("date-time"))
+                .addProperties("version", new IntegerSchema().format("int64")
+                        .description("Send as expectedEditVersion when deciding."));
     }
+
 
     private Schema publicCaseResponseSchema() {
         return new ObjectSchema()
@@ -525,7 +557,12 @@ public class OpenApiConfig {
                 .addProperties("sensitiveDetails", nullableRef("#/components/schemas/SensitiveDetailsResponse"))
                 .addProperties("version", new IntegerSchema().format("int64"))
                 .addProperties("resolvedAt", nullableString().format("date-time"))
-                .addProperties("closedAt", nullableString().format("date-time"));
+                .addProperties("closedAt", nullableString().format("date-time"))
+                .addProperties("photoIds", new ArraySchema().items(new IntegerSchema().format("int64"))
+                        .description("Photos on the case, oldest first."))
+                .addProperties("edit", nullableRef("#/components/schemas/CaseEditResponse")
+                        .description("The latest change to the approved case, while it waits or if it was not "
+                                + "accepted; otherwise null."));
     }
 
     /** An Instant, written with an offset: stays an RFC 3339 date-time (see {@link SchemaDialectDocumentation}). */
@@ -581,7 +618,8 @@ public class OpenApiConfig {
                 .description("Ids only; load the case or comment for details.")
                 .addProperties("id", new IntegerSchema().format("int64"))
                 .addProperties("type", new StringSchema()._enum(List.of("NEW_COMMENT", "COMMENT_REPLY", "CASE_STATUS_CHANGED",
-                        "COMMENT_REMOVED", "NEW_SIGHTING", "SIGHTING_VERDICT_CHANGED", "SIGHTING_CHECKED")))
+                        "COMMENT_REMOVED", "NEW_SIGHTING", "SIGHTING_VERDICT_CHANGED", "SIGHTING_CHECKED",
+                        "CASE_EDIT_APPROVED", "CASE_EDIT_REJECTED")))
                 .addProperties("caseId", new IntegerSchema().format("int64"))
                 .addProperties("commentId", new JsonSchema().types(new LinkedHashSet<>(List.of("integer", "null")))
                         .format("int64").description("Set for NEW_COMMENT and COMMENT_REPLY only"))
@@ -773,7 +811,8 @@ public class OpenApiConfig {
                 .addProperties("duplicateMatches", new ArraySchema().items(
                         new Schema<>().$ref("#/components/schemas/DuplicateMatchResponse")))
                 .addProperties("reviewHistory", new ArraySchema().items(
-                        new Schema<>().$ref("#/components/schemas/CaseReviewHistoryResponse")));
+                        new Schema<>().$ref("#/components/schemas/CaseReviewHistoryResponse")))
+                .addProperties("pendingEdit", nullableRef("#/components/schemas/CaseEditResponse"));
     }
 
     private Schema reviewDecisionSchema() {

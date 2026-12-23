@@ -22,4 +22,7 @@ public interface CaseFileAccessService {
     SignedFileUrl reviewerFileUrl(String actorEmail, Long caseId, Long fileId, boolean inline);
 
     boolean signedAccessAvailable();
+
+    /** Inline link for the reporter to a photo on their own case, public or not, or in its waiting edit. */
+    SignedFileUrl ownPhotoUrl(String reporterEmail, Long caseId, Long fileId);
 }

@@ -1,5 +1,6 @@
 package com.souldealers.lastseen.modules.casefile.internal;
 
+import com.souldealers.lastseen.modules.casefile.CaseEditResponse;
 import com.souldealers.lastseen.modules.casefile.CaseFilePurpose;
 import com.souldealers.lastseen.modules.casefile.AdminCaseResponse;
 import com.souldealers.lastseen.modules.casefile.AdminCaseSummaryResponse;
@@ -45,13 +46,14 @@ final class CaseMapper {
                 publicCase.viewCount());
     }
 
-    static ReporterCaseResponse toReporter(CaseRecord c, @Nullable CaseSensitiveDetails d) {
+    static ReporterCaseResponse toReporter(CaseRecord c, @Nullable CaseSensitiveDetails d, List<Long> photoIds,
+            @Nullable CaseEditResponse edit) {
         return new ReporterCaseResponse(c.getId(), c.getFullName(), c.getAge(), c.getGender(), c.getLastSeenDate(),
                 c.getRegion(), c.getLastSeenLocation(), c.getPhysicalDescription(), c.getClothing(),
                 c.getCircumstances(), c.getPublicContactNumber(), c.getAdditionalContactNumbers(),
                 c.getReviewStatus(), c.getCaseStatus(),
                 c.getClosingStatement(), c.getSubmittedAt(), c.getApprovedAt(), toSensitive(d), c.getVersion(),
-                c.getResolvedAt(), c.getClosedAt());
+                c.getResolvedAt(), c.getClosedAt(), photoIds, edit);
     }
 
     private static @Nullable SensitiveDetailsResponse toSensitive(@Nullable CaseSensitiveDetails d) {

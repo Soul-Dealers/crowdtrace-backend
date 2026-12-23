@@ -30,6 +30,9 @@ public interface InAppNotifications {
     /** Tells the sender of a sighting that it was checked. */
     void notifySightingChecked(String eventId, long recipientId, long caseId);
 
+    /** Tells the case's reporter that their edit was accepted or not. */
+    void notifyCaseEditDecided(String eventId, long recipientId, long caseId, boolean approved);
+
     /** The user's notifications, newest first. */
     CursorResponse<InAppNotificationResponse> listOwn(Long userId, String cursor, int size);
 

@@ -1,6 +1,6 @@
 package com.souldealers.lastseen.modules.casefile.internal;
 
-import com.souldealers.lastseen.modules.casefile.AddCasePhotosRequest;
+import com.souldealers.lastseen.modules.casefile.CaseEditService;
 import com.souldealers.lastseen.modules.casefile.CaseLifecycleService;
 import com.souldealers.lastseen.modules.casefile.CaseStatus;
 import com.souldealers.lastseen.modules.casefile.SetClosingStatementRequest;
@@ -37,6 +37,7 @@ class LifecycleConcurrencyTest extends CasePostgresTestSupport {
     private static final LocalDateTime APPROVED_AT = LocalDateTime.of(2026, 10, 1, 9, 0);
 
     @Autowired private CaseLifecycleService lifecycle;
+    @Autowired private CaseEditService edits;
     @Autowired private PlatformTransactionManager transactionManager;
 
     private long reporterId;
@@ -94,40 +95,27 @@ class LifecycleConcurrencyTest extends CasePostgresTestSupport {
     }
 
     @Test
-    void takedownRacingAPhotoBatchNeverLeavesAPhotoOnATakenDownCase() throws Exception {
+    void takedownRacingAnEditDecisionNeverChangesATakenDownCase() throws Exception {
         long caseId = approvedCase(CaseStatus.MISSING);
         long photo = upload();
+        jdbc.update("""
+                INSERT INTO case_edits (case_id, status, full_name, age, gender, last_seen_date, region,
+                    last_seen_location, physical_description, clothing, circumstances, public_contact_number,
+                    photo_ids, submitted_at)
+                SELECT id, 'PENDING', 'New Name', age, gender, last_seen_date, region, last_seen_location,
+                    physical_description, clothing, circumstances, public_contact_number, ARRAY[?]::bigint[],
+                    submitted_at FROM cases WHERE id = ?""", photo, caseId);
+        long editId = jdbc.queryForObject("SELECT id FROM case_edits WHERE case_id = ?", Long.class, caseId);
 
-        List<Object> outcomes = race(caseId, takeDown(caseId),
-                asReporter(() -> lifecycle.addPhotos(reporterEmail, caseId,
-                        new AddCasePhotosRequest(0L, List.of(photo)))));
-
-        assertOneWinner(outcomes);
-        String reviewStatus = jdbc.queryForObject("SELECT review_status FROM cases WHERE id = ?", String.class,
-                caseId);
-        int attached = livePhotos(caseId);
-        if ("TAKEN_DOWN".equals(reviewStatus)) {
-            assertThat(attached).isZero();
-            assertThat(auditCount(caseId, "CASE.PHOTO_ADDED")).isZero();
-        } else {
-            assertThat(attached).isEqualTo(1);
-            assertThat(auditCount(caseId, "CASE.TAKEN_DOWN")).isZero();
-        }
-    }
-
-    @Test
-    void twoPhotoBatchesCannotExceedTheCap() throws Exception {
-        long caseId = approvedCase(CaseStatus.MISSING);
-        List<Long> first = List.of(upload(), upload(), upload());
-        List<Long> second = List.of(upload(), upload(), upload());
-
-        List<Object> outcomes = race(caseId,
-                asReporter(() -> lifecycle.addPhotos(reporterEmail, caseId, new AddCasePhotosRequest(0L, first))),
-                asReporter(() -> lifecycle.addPhotos(reporterEmail, caseId, new AddCasePhotosRequest(0L, second))));
+        List<Object> outcomes = race(caseId, takeDown(caseId), asModerator(() -> {
+            edits.approve(moderatorEmail, caseId, editId, 0);
+            return "approved";
+        }));
 
         assertOneWinner(outcomes);
-        assertThat(livePhotos(caseId)).isEqualTo(3);
-        assertThat(auditCount(caseId, "CASE.PHOTO_ADDED")).isEqualTo(3);
+        boolean takenDown = auditCount(caseId, "CASE.TAKEN_DOWN") == 1;
+        assertThat(livePhotos(caseId)).isEqualTo(takenDown ? 0 : 1);
+        assertThat(auditCount(caseId, "CASE.EDIT_APPROVED")).isEqualTo(takenDown ? 0 : 1);
     }
 
     private Callable<Object> takeDown(long caseId) {

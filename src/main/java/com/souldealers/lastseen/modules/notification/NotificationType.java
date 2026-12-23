@@ -13,5 +13,9 @@ public enum NotificationType {
     /** A moderator changed the verdict the recipient set on a sighting. Names the case only. */
     SIGHTING_VERDICT_CHANGED,
     /** A sighting the recipient sent was checked. Names the case only, never the result. */
-    SIGHTING_CHECKED
+    SIGHTING_CHECKED,
+    /** A moderator accepted the recipient's edit of their case. */
+    CASE_EDIT_APPROVED,
+    /** A moderator did not accept the recipient's edit; the reason is on their case page. */
+    CASE_EDIT_REJECTED
 }

@@ -27,4 +27,9 @@ export const TABLE = {
   table: 'w-full min-w-[640px] text-left text-sm',
   head: 'border-b border-border text-xs uppercase tracking-wide text-text-subtle [&_th]:px-4 [&_th]:py-2.5 [&_th]:font-medium',
   row: 'border-b border-border last:border-0 hover:bg-white/[0.02] [&_td]:px-4 [&_td]:py-3',
+  /** Add to a row, and rowTarget to the one link or button in it, to make the whole row open that. */
+  clickableRow: 'relative cursor-pointer',
+  rowTarget: "after:absolute after:inset-0 after:content-['']",
+  /** Lifts a row's other controls above rowTarget so they keep their own click. */
+  rowControl: 'relative z-10',
 };

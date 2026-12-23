@@ -91,7 +91,7 @@ class ReviewDetailTest extends ReviewDecisionTestSupport {
                 "storageKey", "checksum", "url", "Url");
         JsonNode json = mapper.readTree(raw);
         assertThat(json.propertyNames()).containsExactlyInAnyOrder(
-                "caseDetails", "evidence", "duplicateMatches", "reviewHistory");
+                "caseDetails", "evidence", "duplicateMatches", "reviewHistory", "pendingEdit");
         assertThat(json.get("caseDetails").has("files")).as("files appear once, as evidence").isFalse();
         assertThat(json.get("caseDetails").get("version").asLong()).isEqualTo(detail.caseDetails().version());
         JsonNode evidence = json.get("evidence").get(0);
