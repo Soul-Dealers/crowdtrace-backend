@@ -68,6 +68,6 @@ All authentication endpoints live under the versioned prefix `/api/v1/auth`. The
 - `CurrentUserProfileTest.logoutRevokesTheCurrentJwt` — logout invalidates the presented token.
 - `TokenRevocationRaceTest` — concurrent revocation of the same token.
 - `JwtExpiryTest` — expiry is enforced.
-- `JwtLifetimeTest` — a token lasts 30 days unless configured otherwise.
+- `JwtTokenTest` — a token lasts 30 days unless configured otherwise, and every sign-in gets its own.
 - `OpenApiContractTest` — no `/refresh` path is published under either prefix.
 - `CanonicalPathTest` — every auth endpoint is mapped exactly once, under `/api/v1/auth`.

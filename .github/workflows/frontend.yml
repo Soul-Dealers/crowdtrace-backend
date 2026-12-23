@@ -1,0 +1,90 @@
+name: Frontend
+
+# Lint, typecheck, test and build run side by side; deploy waits for all of them. Browser tests are in backend.yml.
+# Every PR and push to main or dev runs all of it: main only accepts a PR whose checks passed, and GitHub would wait
+# forever for a check that a path filter had skipped. A PR can edit this file, so CODEOWNERS routes changes to it to the
+# owner.
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  # On main a run may be deploying, so it finishes; only the newest waiting run goes next.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: 'Frontend: lint'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/web
+      - run: pnpm lint
+
+  typecheck:
+    name: 'Frontend: typecheck'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/web
+      # The client must be generated from the committed contract (docs/api/openapi.json).
+      - run: pnpm api:types && git diff --exit-code apps/web/src/lib/api/schema.ts
+      - run: pnpm typecheck
+
+  test:
+    name: 'Frontend: test'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/web
+      - run: pnpm --filter web test
+
+  build:
+    name: 'Frontend: build'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/web
+      - run: pnpm --filter web build
+
+  # Vercel: main is the live site, dev a preview.
+  deploy:
+    name: 'Frontend: deploy'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    needs: [lint, typecheck, test, build]
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'production' || 'dev' }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_ENV: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+      PROD_FLAG: ${{ github.ref_name == 'main' && '--prod' || '' }}
+      # Vercel accepts a git branch for preview only.
+      BRANCH_FLAG: ${{ github.ref_name == 'dev' && '--git-branch=dev' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/web
+      - run: pnpm add --global vercel@latest
+
+      # Run from the repo root: the Vercel project's Root Directory (apps/web) is applied by the CLI.
+      - name: Pull Vercel settings and env vars
+        run: vercel pull --yes --environment=$VERCEL_ENV $BRANCH_FLAG --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build
+        run: vercel build $PROD_FLAG --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy
+        id: deploy
+        run: echo "url=$(vercel deploy --prebuilt $PROD_FLAG --token=${{ secrets.VERCEL_TOKEN }})" >> "$GITHUB_OUTPUT"
+
+      # Optional stable URL for dev, e.g. lastseen-dev.vercel.app (set repo variable VERCEL_DEV_DOMAIN).
+      - name: Alias dev deployment
+        if: github.ref_name == 'dev' && vars.VERCEL_DEV_DOMAIN != ''
+        run: vercel alias set ${{ steps.deploy.outputs.url }} ${{ vars.VERCEL_DEV_DOMAIN }} --token=${{ secrets.VERCEL_TOKEN }}

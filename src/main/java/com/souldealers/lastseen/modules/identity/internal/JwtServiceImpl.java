@@ -18,6 +18,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -79,6 +80,8 @@ public class JwtServiceImpl implements JwtService {
         return Jwts.builder()
                 .setClaims(extraClaims)
                 .setSubject(userDetails.getUsername())
+                // Its own ID: otherwise two sign-ins in one second share a token, and logging out of one ends both.
+                .setId(UUID.randomUUID().toString())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + (tokenExpirationTime * 1000L))) // Convert seconds to milliseconds
                 .signWith(getSignInKey(), SignatureAlgorithm.HS256)
