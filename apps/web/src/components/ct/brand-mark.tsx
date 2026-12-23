@@ -9,7 +9,6 @@ export function BrandMark() {
       </span>
       <span className="leading-none">
         <span className="block text-xl font-semibold tracking-tight">LastSeen</span>
-        <span className="block text-[11px] tracking-wide text-text-secondary">GHANA</span>
       </span>
     </Link>
   );
