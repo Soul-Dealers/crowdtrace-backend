@@ -60,7 +60,7 @@ export function SideNav({ browseCount, onNavigate }: { browseCount?: number; onN
       title: 'Operations',
       items: [
         ...(session ? [{ label: 'My Cases', icon: FolderOpen, href: '/my/cases', active: pathname.startsWith('/my') }] : []),
-        { label: 'Following', icon: UsersRound, active: false },
+        { label: 'Following', icon: UsersRound, href: '/following', active: pathname === '/following' },
         { label: 'Your Sightings', icon: MessageCircle, active: false },
       ],
     },
