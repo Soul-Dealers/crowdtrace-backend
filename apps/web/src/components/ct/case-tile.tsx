@@ -20,11 +20,13 @@ const OUTCOME: Record<Exclude<CaseTileData['caseStatus'], 'MISSING'>, { label: s
   CLOSED: { label: 'Closed', className: 'text-text-secondary' },
 };
 
+export function caseStatusLine({ caseStatus, age }: Pick<CaseTileData, 'caseStatus' | 'age'>) {
+  return caseStatus === 'MISSING' ? { label: caseKindLabel(age), className: 'text-brand' } : OUTCOME[caseStatus];
+}
+
 /** Browse grid tile: photo, status line, name, age · region · last seen. */
 export function CaseTile({ item }: { item: CaseTileData }) {
-  const status = item.caseStatus === 'MISSING'
-    ? { label: caseKindLabel(item.age), className: 'text-brand' }
-    : OUTCOME[item.caseStatus];
+  const status = caseStatusLine(item);
   return (
     <Link href={`/cases/${item.id}`} className="group block space-y-2">
       <CasePhoto caseId={item.id} photoId={item.thumbnailPhotoId} alt={item.fullName}

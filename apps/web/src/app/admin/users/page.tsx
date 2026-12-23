@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { FormMessage, NativeSelect } from '@/components/app/form';
 import { RequireAuth } from '@/components/app/require-auth';
 import { StatusBadge } from '@/components/app/status-badge';
@@ -16,20 +16,11 @@ import { errorMessage } from '@/lib/api/client';
 import { useAdminUsers, type UserFilters } from '@/lib/admin-users';
 import { useSession } from '@/lib/auth';
 import { formatDate, humanize } from '@/lib/enums';
+import { useDebounced } from '@/lib/use-debounced';
 import { cn } from '@/lib/utils';
 
 const ROLES = ['REGISTERED_USER', 'MODERATOR', 'SUPER_ADMIN'] as const;
 const STATUSES = ['ACTIVE', 'PENDING_VERIFICATION', 'SUSPENDED', 'INACTIVE', 'DEACTIVATED'] as const;
-
-/** Waits for typing to pause so each keystroke doesn't fetch. */
-function useDebounced(value: string, ms = 300) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), ms);
-    return () => clearTimeout(timer);
-  }, [value, ms]);
-  return debounced;
-}
 
 function Users() {
   const myEmail = useSession()?.email;

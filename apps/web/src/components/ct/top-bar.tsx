@@ -8,6 +8,7 @@ import { useSession } from '@/lib/auth';
 import { useLogout } from '@/lib/use-logout';
 import { useUnreadCount } from '@/lib/notifications';
 import { BrandMark } from './brand-mark';
+import { CaseSearch } from './case-search';
 
 function JumpSearch({ className }: { className?: string }) {
   const router = useRouter();
@@ -24,19 +25,9 @@ function JumpSearch({ className }: { className?: string }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   return (
-    <form role="search" className={className} onSubmit={(event) => {
-      event.preventDefault();
-      const name = input.current?.value.trim();
-      router.push(name ? `/cases?name=${encodeURIComponent(name)}` : '/cases');
-    }}>
-      <label className="flex h-9 items-center gap-2 rounded-full border border-border bg-muted px-3 text-sm text-muted-foreground focus-within:border-brand/60">
-        <Search className="size-4" aria-hidden />
-        <span className="sr-only">Jump to a case or person</span>
-        <input ref={input} placeholder="Jump to a case or person"
-          className="min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none" />
-        <kbd className="font-mono text-xs text-text-subtle">/</kbd>
-      </label>
-    </form>
+    <CaseSearch label="Jump to a case or person" className={className} inputRef={input}
+      onSearch={(name) => router.push(name ? `/cases?name=${encodeURIComponent(name)}` : '/cases')}
+      suffix={<kbd className="font-mono text-xs text-text-subtle">/</kbd>} />
   );
 }
 

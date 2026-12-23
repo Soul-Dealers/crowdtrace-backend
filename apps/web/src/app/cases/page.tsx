@@ -1,14 +1,14 @@
 'use client';
 
-import { Search } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense } from 'react';
+import { CaseSearch } from '@/components/ct/case-search';
 import { CaseTile } from '@/components/ct/case-tile';
 import { Segmented } from '@/components/ct/segmented';
 import { errorMessage } from '@/lib/api/client';
 import { humanRegion } from '@/lib/case-display';
 import { CASE_STATUSES, REGIONS } from '@/lib/enums';
-import { toTile, usePublicCases, type PublicCaseFilters } from '@/lib/public-cases';
+import { MIN_NAME_LENGTH, toTile, usePublicCases, type PublicCaseFilters } from '@/lib/public-cases';
 
 const STATUS_OPTIONS = [
   { value: 'ALL', label: 'All' },
@@ -36,8 +36,6 @@ function BrowseCases() {
   const region = pick(REGIONS, params.get('region'));
   const age = (pick(['any', 'child', 'adult'] as const, params.get('age')) ?? 'any') as AgeKey;
   const name = params.get('name') ?? '';
-  const [draft, setDraft] = useState(name);
-  useEffect(() => setDraft(name), [name]);
 
   function update(next: Record<string, string | undefined>) {
     const query = new URLSearchParams(params);
@@ -49,7 +47,7 @@ function BrowseCases() {
   }
 
   // The API needs 3+ characters to search by name; shorter input is ignored rather than rejected.
-  const filters: PublicCaseFilters = { status, region, ...AGES[age], name: name.trim().length >= 3 ? name.trim() : undefined };
+  const filters: PublicCaseFilters = { status, region, ...AGES[age], name: name.trim().length >= MIN_NAME_LENGTH ? name.trim() : undefined };
   const query = usePublicCases(filters);
   const cases = query.data?.pages.flatMap((page) => page.content ?? []) ?? [];
 
@@ -58,17 +56,8 @@ function BrowseCases() {
       <h1 className="text-2xl font-semibold sm:text-3xl">Browse Cases</h1>
 
       <div className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
-        <form role="search" className="w-full sm:w-auto" onSubmit={(event) => {
-          event.preventDefault();
-          update({ name: draft.trim() || undefined });
-        }}>
-          <label className="flex h-9 items-center gap-2 rounded-full border border-border bg-muted px-3 text-sm sm:w-56">
-            <Search className="size-4 text-muted-foreground" aria-hidden />
-            <span className="sr-only">Search case or person</span>
-            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Search case or person"
-              className="min-w-0 flex-1 bg-transparent placeholder:text-muted-foreground focus:outline-none" />
-          </label>
-        </form>
+        <CaseSearch label="Search case or person" value={name} filters={{ status, region, ...AGES[age] }}
+          onSearch={(next) => update({ name: next || undefined })} className="w-full sm:w-auto" boxClassName="sm:w-56" />
         <div className="max-w-full overflow-x-auto">
           <Segmented label="Case status" options={[...STATUS_OPTIONS]} value={status ?? 'ALL'}
             onChange={(value) => update({ status: value === 'ALL' ? undefined : value })} />
@@ -86,7 +75,7 @@ function BrowseCases() {
         </select>
       </div>
 
-      {name.trim().length > 0 && name.trim().length < 3 && (
+      {name.trim().length > 0 && name.trim().length < MIN_NAME_LENGTH && (
         <p className="text-sm text-muted-foreground">Type at least 3 characters to search by name.</p>
       )}
       {query.isError && <p className="text-sm text-destructive">{errorMessage(query.error)}</p>}
