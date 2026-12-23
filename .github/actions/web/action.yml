@@ -1,0 +1,10 @@
+name: Web
+description: Node 22 and pnpm (version from package.json), with the locked packages installed
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with: { node-version: 22, cache: pnpm }
+    - shell: bash
+      run: pnpm install --frozen-lockfile

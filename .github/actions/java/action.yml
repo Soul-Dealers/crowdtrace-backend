@@ -1,0 +1,10 @@
+name: Java
+description: Java 21 and Maven, with Maven's downloads cached
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v4
+      with: { distribution: temurin, java-version: 21, cache: maven }
+    # Maven Central sometimes refuses GitHub's runners; without this, one refused download fails the whole job.
+    - shell: bash
+      run: for i in 1 2 3 4; do ./mvnw -v && exit 0; sleep $((i * 10)); done; exit 1

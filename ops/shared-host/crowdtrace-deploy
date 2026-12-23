@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Puts one built LastSeen jar live on the shared server. If it does not become healthy, the previous one goes back.
+# setup-ci.sh installs this root-owned at /usr/local/bin/crowdtrace-deploy. GitHub's key is forced to run it, so that
+# key can do nothing else. deploy.sh runs it too.
+#
+#   status                          prints the commit that is live
+#   <commit sha> <sha256> < jar     deploys the jar
+set -euo pipefail
+umask 022
+# A dropped connection must not stop a deploy halfway, with the service down.
+trap '' HUP PIPE
+say() { echo "$*" 2>/dev/null || true; }
+die() { say "!! $*"; exit 1; }
+
+DIR=/opt/crowdtrace
+MAX_BYTES=$((300 * 1024 * 1024))
+
+# The request is data, never shell code.
+read -r SHA CHECKSUM EXTRA <<< "${SSH_ORIGINAL_COMMAND:-$*}" || true
+cd "$DIR"
+if [ "$SHA" = status ]; then cat deployed-commit 2>/dev/null || true; exit 0; fi
+[[ "$SHA" =~ ^[0-9a-f]{40}$ && "$CHECKSUM" =~ ^[0-9a-f]{64}$ && -z "$EXTRA" ]] || die "expected: <commit sha> <sha256>"
+
+exec 9> deploy.lock
+flock -n 9 || die "another deploy is running"
+rm -f .incoming.*
+incoming=$(mktemp .incoming.XXXXXX)
+trap 'rm -f "$incoming"' EXIT
+head -c "$((MAX_BYTES + 1))" > "$incoming"
+[ "$(stat -c %s "$incoming")" -le "$MAX_BYTES" ] || die "the jar is larger than $MAX_BYTES bytes"
+echo "$CHECKSUM  $incoming" | sha256sum -c --quiet - >/dev/null 2>&1 || die "the jar did not arrive intact; nothing deployed"
+
+crashes() { systemctl show -p NRestarts --value crowdtrace; }
+healthy() {
+  local before; before=$(crashes)
+  for _ in $(seq 60); do
+    curl -fsS -m 3 -o /dev/null http://127.0.0.1:8081/actuator/health/readiness 2>/dev/null && return 0
+    [ "$(crashes)" = "$before" ] || return 1
+    sleep 2
+  done
+  return 1
+}
+if [ -f crowdtrace.jar ]; then
+  # Putting the old jar back does not undo database migrations; this backup does.
+  sudo -n systemctl start crowdtrace-backup || die "backup failed, nothing deployed: journalctl -u crowdtrace-backup"
+  say "   database backed up"
+  # A second name for the running jar, so there is never a moment without one.
+  ln -f crowdtrace.jar crowdtrace.jar.previous
+fi
+chmod 644 "$incoming"
+mv "$incoming" crowdtrace.jar
+if sudo -n systemctl restart crowdtrace && healthy; then
+  echo "$SHA" > deployed-commit
+  say "   healthy"
+  exit 0
+fi
+# GitHub's logs are public, so the application's own log lines stay on the server.
+say "!! The new version did not become healthy. See: ssh vhi journalctl -u crowdtrace -n 100"
+if [ -f crowdtrace.jar.previous ]; then
+  ln -f crowdtrace.jar crowdtrace.jar.failed
+  mv crowdtrace.jar.previous crowdtrace.jar
+  sudo -n systemctl restart crowdtrace || true
+  if healthy; then say "!! Put the previous version back; it is healthy."; else say "!! The previous version is not healthy either."; fi
+else
+  # Without a jar the service stays stopped instead of restarting forever.
+  mv crowdtrace.jar crowdtrace.jar.failed
+  sudo -n systemctl restart crowdtrace || true
+fi
+exit 1

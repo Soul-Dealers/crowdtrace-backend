@@ -1,0 +1,133 @@
+name: Backend
+
+# Test, build and verify run side by side; deploy waits for all of them.
+# Every PR and push to main or dev runs all of it: main only accepts a PR whose checks passed, and GitHub would wait
+# forever for a check that a path filter had skipped. A PR can edit this file, so CODEOWNERS routes changes to it to the
+# owner.
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+concurrency:
+  group: backend-${{ github.ref }}
+  # On main a run may be deploying, so it finishes; only the newest waiting run goes next.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Uses embedded PostgreSQL, no Docker.
+  test:
+    name: 'Backend: test'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/java
+      - run: ./mvnw -B test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: surefire-reports, path: target/surefire-reports }
+
+  # The tests tagged docker, which need the runner's Docker.
+  storage-test:
+    name: 'Backend: test file storage'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/java
+      - run: ./mvnw -B test -Dgroups=docker -Dtest.excludedGroups=
+      # Fail if the filter silently matched nothing.
+      - run: ls target/surefire-reports/TEST-*S3FileStorageTest.xml
+
+  build:
+    name: 'Backend: build'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/java
+      - run: ./mvnw -B package -DskipTests
+      # The jar that deploy puts live.
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with: { name: api-jar, path: target/*-SNAPSHOT.jar, if-no-files-found: error, retention-days: 7 }
+
+  # The real website against the real API, in a browser.
+  e2e:
+    name: 'Backend: verify in browser'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/java
+      - uses: ./.github/actions/web
+      - run: ./mvnw -B -q test-compile # warm the build so the server starts inside Playwright's timeout
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm --filter web test:e2e
+        env: { CI: 'true' }
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: playwright-report, path: apps/web/playwright-report }
+
+  production-smoke:
+    name: 'Backend: verify production setup'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Boots the production stack (Caddy, backups, monitoring) and walks the runbook steps (CT-038).
+      - run: ops/production/smoke.sh
+
+  monitoring-smoke:
+    name: 'Backend: verify monitoring'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Builds the app image, starts it with Prometheus and Grafana, and checks scraping, provisioning and alerts.
+      - run: ops/monitoring/smoke.sh
+
+  # Puts the API live on every push to main that changes it. ops/shared-host/crowdtrace-deploy does the work on the
+  # server: backup, restart, health check, and the previous version back if that fails.
+  deploy:
+    name: 'Backend: deploy'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [test, storage-test, build, e2e, production-smoke, monitoring-smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Set up SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host api\n  HostName %s\n  User edem\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 15\n' "$HOST" > ~/.ssh/config
+      # Compared with what is live, not with the last push, so a failed or skipped deploy is caught up by the next one.
+      - name: Did the API change since the live version?
+        id: changed
+        run: |
+          live=$(ssh api status)
+          if [ -n "$live" ] && git merge-base --is-ancestor HEAD "$live"; then
+            echo "This version or a newer one is already live (${live:0:7})." | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ -n "$live" ] && git diff --quiet "$live" HEAD -- src pom.xml .mvn mvnw; then
+            echo "The API is unchanged since ${live:0:7}; nothing to deploy." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changed.outputs.deploy
+        uses: actions/download-artifact@v4
+        with: { name: api-jar }
+      - name: Deploy
+        if: steps.changed.outputs.deploy
+        run: |
+          jar=$(ls *-SNAPSHOT.jar)
+          ssh api "$GITHUB_SHA $(sha256sum "$jar" | cut -d' ' -f1)" < "$jar"
+          curl -fsS --retry 5 --retry-all-errors -m 15 -o /dev/null https://api.lastseen.uk/api/public/cases
+          echo "${GITHUB_SHA:0:7} is live on https://api.lastseen.uk" | tee -a "$GITHUB_STEP_SUMMARY"
