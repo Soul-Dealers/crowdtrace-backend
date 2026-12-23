@@ -871,7 +871,7 @@ public class OpenApiConfig {
 
     private Schema loginResponseSchema() {
         return new ObjectSchema()
-                .description("Identity and short-lived bearer token returned by a successful login.")
+                .description("Identity and 30-day bearer token returned by a successful login.")
                 .addProperties("displayName", new StringSchema())
                 .addProperties("email", new StringSchema().format("email"))
                 .addProperties("role", new StringSchema()._enum(List.of("REGISTERED_USER", "MODERATOR", "SUPER_ADMIN")))

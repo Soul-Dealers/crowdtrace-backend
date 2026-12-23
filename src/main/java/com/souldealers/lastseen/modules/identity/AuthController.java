@@ -57,7 +57,7 @@ public class AuthController {
 
     @Operation(
             summary = "Login",
-            description = "Exchanges credentials for a short-lived access token",
+            description = "Exchanges credentials for an access token that lasts 30 days",
             tags = "Authentication")
     @SecurityRequirements
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Access token issued",

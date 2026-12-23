@@ -1,7 +1,9 @@
-# ADR-002: Short-Lived Access Tokens with Logout Revocation, No Refresh Token
+# ADR-002: Single Access Token with Logout Revocation, No Refresh Token
 
 - **Status:** Accepted
 - **Date:** 2026-09-29
+- **Amended:** 2026-12-23. The lifetime went from 15 minutes to 30 days, because signing in every 15 minutes was
+  unusable. The rest of the decision stands.
 
 ## Context
 
@@ -22,12 +24,13 @@ deployable; it has no offline or long-lived background sessions that a refresh t
 
 ## Decision
 
-Authentication uses a single short-lived signed JWT access token. There is no refresh token and no
+Authentication uses a single signed JWT access token. There is no refresh token and no
 `/refresh` endpoint.
 
 Three mechanisms revoke a credential before it expires:
 
-1. **Expiry.** `jwt.access-token-expiry` bounds every token's lifetime (900s in dev and test).
+1. **Expiry.** `jwt.access-token-expiry` bounds every token's lifetime: 30 days, not extended by use
+   (900s in test).
 2. **Logout.** `POST /api/v1/auth/logout` records the presented token in `revoked_tokens` via
    `TokenRevocationService`; `JwtFilter` rejects it for the remainder of its lifetime.
    `ExpiredCredentialCleanupJob` purges rows once they can no longer be replayed.
@@ -51,8 +54,9 @@ All authentication endpoints live under the versioned prefix `/api/v1/auth`. The
 
 ### Negative
 
-- Users re-authenticate every 15 minutes of inactivity. Acceptable for a web client; revisit if a
-  mobile or offline client is added.
+- Users sign in again every 30 days, even if active.
+- A stolen token works for up to 30 days unless the user resets their password or is deactivated. Logging out
+  ends only the token presented, so other devices stay signed in.
 - `revoked_tokens` is a write on every logout and a read on every authenticated request. Bounded by
   the token lifetime and pruned by `ExpiredCredentialCleanupJob`, but it is state on the hot path.
 - Reversing this decision means introducing a refresh credential and its rotation rules, not just
@@ -64,5 +68,6 @@ All authentication endpoints live under the versioned prefix `/api/v1/auth`. The
 - `CurrentUserProfileTest.logoutRevokesTheCurrentJwt` — logout invalidates the presented token.
 - `TokenRevocationRaceTest` — concurrent revocation of the same token.
 - `JwtExpiryTest` — expiry is enforced.
+- `JwtLifetimeTest` — a token lasts 30 days unless configured otherwise.
 - `OpenApiContractTest` — no `/refresh` path is published under either prefix.
 - `CanonicalPathTest` — every auth endpoint is mapped exactly once, under `/api/v1/auth`.

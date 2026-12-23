@@ -1748,7 +1748,7 @@
         "type" : "object"
       },
       "LoginResponse" : {
-        "description" : "Identity and short-lived bearer token returned by a successful login.",
+        "description" : "Identity and 30-day bearer token returned by a successful login.",
         "properties" : {
           "displayName" : {
             "type" : "string"
@@ -10198,7 +10198,7 @@
     },
     "/api/v1/auth/login" : {
       "post" : {
-        "description" : "Exchanges credentials for a short-lived access token",
+        "description" : "Exchanges credentials for an access token that lasts 30 days",
         "operationId" : "login",
         "requestBody" : {
           "content" : {
