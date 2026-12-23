@@ -51,15 +51,16 @@ Without it the new version refuses to start and `deploy.sh` puts the old one bac
 
 ## Later
 
-- **New version:** push to `main`. The `Verify` workflow tests it, then its `deploy-api` job ships the tested jar if the
-  API changed since the live version. The server backs up first and puts the old version back if the new one does not
+- **New version:** push to `main`. The `Backend` workflow tests, builds and verifies it, then ships the jar if
+  the API changed since the live version. The server backs up first and puts the old version back if the new one does not
   become healthy. That does not undo database migrations; restore the backup if the old version needs it.
-- **Deploy again, or by hand:** Actions, Verify, Run workflow on `main`; or `ops/shared-host/deploy.sh` from a laptop.
+- **Deploy again, or by hand:** Actions, Backend, Run workflow on `main`; or `ops/shared-host/deploy.sh` from a laptop.
 - **What is live:** `ssh vhi crowdtrace-deploy status`
 - **GitHub's key:** it can only run `/usr/local/bin/crowdtrace-deploy`. Run `ops/shared-host/setup-ci.sh` to replace it,
   or after changing that script, which is not updated by a deploy. Everyone who can push to `main` can deploy.
-- **Website:** `web-deploy.yml` ships it to Vercel on every push to `main` (live) and `dev` (preview) that changes it. It
-  does not wait for the API, so a change to both shows on the website a few minutes before the API has it.
+- **Website:** the `Frontend` workflow lints, typechecks, tests and builds it, then ships it to Vercel on every push to
+  `main` (live) and `dev` (preview). It does not wait for the API, so a change to both shows on the website a few minutes
+  before the API has it.
 - **Logs:** `ssh vhi journalctl -u crowdtrace -f`
 - **Change a setting or key:** edit `/etc/crowdtrace/app.env` with sudo, then `sudo systemctl restart crowdtrace`.
   Backup settings are in `/etc/crowdtrace/backup.env` and need no restart. Values are described in `environment.md`.
