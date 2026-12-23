@@ -15,7 +15,7 @@ git worktree add -q --detach "$build/src" "$commit"
 (cd "$build/src" && ./mvnw -B -q package -DskipTests)
 
 echo "== Uploading"
-scp -q "$build"/src/target/lastseen-*-SNAPSHOT.jar "$SSH_HOST:/opt/crowdtrace/crowdtrace.jar.new"
+scp -q "$build"/src/target/*-SNAPSHOT.jar "$SSH_HOST:/opt/crowdtrace/crowdtrace.jar.new"
 
 echo "== Starting $commit"
 ssh "$SSH_HOST" bash -s <<'REMOTE'
